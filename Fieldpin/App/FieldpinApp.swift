@@ -9,6 +9,7 @@ struct FieldpinApp: App {
     var body: some Scene {
         WindowGroup {
             AppShell(model: model, link: model.watch)
+                .environmentObject(model.coffee)
                 .onOpenURL { url in
                     if url.scheme == "fieldpin-ciq" { model.watch.handleURL(url) }
                 }
@@ -18,6 +19,7 @@ struct FieldpinApp: App {
 
 @MainActor
 final class FieldpinModel: ObservableObject {
+    let coffee = CoffeeTip()
     let watch = WatchLink()
     let home = HomeModel()
     let routes = RouteModel()
@@ -87,14 +89,17 @@ struct AppShell: View {
             if new == .camera { model.camera.quickOpen(on: link) }
             if old == .camera { model.camera.close() }
             if old == .routes { model.routes.stop() }
+            model.maps.showMap(new == .routes && phase == .active)
         }
         .onChange(of: launch.pending, initial: true) { _, _ in followShortcut() }
         .onChange(of: phase) { _, new in
             if new == .active { link.checkReturn(); followShortcut() }
             if new == .background { model.routes.stop() }
+            model.maps.showMap(tab == .routes && new == .active)
         }
         .onChange(of: link.connected, initial: true) { _, ready in
             if ready { model.maps.notifyWatch() }
+            model.maps.showMap(ready && tab == .routes && phase == .active)
         }
         .onChange(of: link.identity) { _, new in
             model.home.selectWatch(new)

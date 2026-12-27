@@ -81,20 +81,43 @@ struct HomePage: View {
         } message: { Text("Sign out on this iPhone and remove Roomtap access and favorites.") }
     }
 
+    private var introduction: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Home Assistant").font(.sign(36, style: .largeTitle))
+                .tracking(-0.8).accessibilityAddTraits(.isHeader)
+            if !typing {
+                Text("Control lights and fans from your watch.")
+                    .foregroundStyle(Color.ink.opacity(0.76)).fixedSize(horizontal: false, vertical: true)
+                Link(destination: URL(string: "https://www.home-assistant.io/")!) {
+                    HStack(spacing: 8) {
+                        Image("HomeAssistantMark").resizable().scaledToFit()
+                            .frame(width: 22, height: 22).accessibilityHidden(true)
+                        Text("What is Home Assistant?")
+                            .fixedSize(horizontal: false, vertical: true)
+                        Image(systemName: "arrow.up.right").imageScale(.small).accessibilityHidden(true)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .accessibilityHint("Opens home-assistant.io")
+                .accessibilityIdentifier("home.learn")
+            }
+        }
+    }
+
     private var setup: some View {
         GeometryReader { size in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if !type.isAccessibilitySize && !typing {
-                        let fraction = type >= .xxLarge ? 0.32 : 0.41
+                        let fraction = type >= .xxLarge ? 0.21 : 0.30
                         let extra = server?.localHTTP == true ? 68.0 : (server == nil ? 0 : 30.0)
                         Image("HomeDial").resizable().scaledToFit()
                             .frame(maxWidth: .infinity)
                             .frame(height: min(320, max(80, size.size.height * fraction - extra)))
                             .accessibilityHidden(true)
                     }
-                    Text("Home Assistant").font(.sign(36, style: .largeTitle))
-                        .tracking(-0.8).accessibilityAddTraits(.isHeader)
+                    introduction
                     Text("Enter your server’s IP address or domain.")
                         .foregroundStyle(Color.ink.opacity(0.76)).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 12) {

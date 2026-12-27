@@ -9,6 +9,40 @@ final class CameraFeedTests: XCTestCase {
                              from: .stillcue, now: 50_000))
     }
 
+    func testPaintCountsAreBoundedAndOnlyValidOnFramePolls() throws {
+        func read(_ number: Any, operation: String = "frame") -> Packet? {
+            Packet(["v": 1, "op": operation, "i": 3, "x": 192, "sid": 44, "id": 77, "t": 50_000,
+                    "q": number], from: .stillcue, now: 50_000)
+        }
+        XCTAssertNil(try request().previewPaints)
+        let report = try XCTUnwrap(read(1_203_500)?.previewPaints)
+        XCTAssertEqual(report.frames, 12)
+        XCTAssertEqual(report.milliseconds, 3500)
+        for value: Any in [0, false, "103000", 3_000, 102_999, 120_001, 120_103_000] {
+            XCTAssertNil(read(value))
+        }
+        XCTAssertNil(read(103_000, operation: "photo"))
+    }
+
+    func testBinaryWireRequiresConfirmationAndKeepsTextCompatibility() throws {
+        var data = Data([96, 50])
+        for _ in 0..<36 { data.append(contentsOf: [40, 162, 138, 0]) }
+        let bytes = data.base64EncodedString()
+        let later = instant.addingTimeInterval(0.1)
+        for version in 2...5 {
+            var feed = try XCTUnwrap(CameraFeed(packet: request(side: 192, live: version), session: 44,
+                                                sample: instant, now: instant))
+            XCTAssertEqual(feed.probe, version == 4 ? Data([0, 19, 127, 128, 255]) : nil)
+            XCTAssertEqual(feed.binary, version == 5)
+            XCTAssertEqual(feed.regions, version > 2)
+            let frame = try XCTUnwrap(feed.next(sample: later, bytes: bytes, now: later))
+            if version == 5 { XCTAssertEqual(frame["jpg"] as? Data, data) }
+            else { XCTAssertEqual(frame["jpg"] as? String, bytes) }
+        }
+        XCTAssertNil(try CameraFeed.requestedFormat(request(side: 192, live: 7), session: 44))
+        XCTAssertNil(try CameraFeed.requestedFormat(request(side: 32, live: 5), session: 44))
+    }
+
     func testWarmupAndFirstFrameUseTheSameCodec() throws {
         let sync = try XCTUnwrap(Packet(["v": 1, "op": "sync", "sid": 0, "id": 70, "t": 50_000],
                                         from: .stillcue, now: 50_000))

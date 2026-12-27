@@ -1,7 +1,11 @@
 import SwiftUI
+import StoreKit
 
 struct Guide: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var phase
+    @EnvironmentObject private var coffee: CoffeeTip
+    @State private var tip: Product?
     private var version: String { info("CFBundleShortVersionString") }
     private var build: String { info("CFBundleVersion") }
     private var date: String { info("FieldpinBuildDate") }
@@ -40,17 +44,25 @@ struct Guide: View {
                     NavigationLink("Credits and licenses") {
                         List {
                             MapCredits()
+                            Link("Home Assistant logo", destination: URL(string: "https://github.com/bradleyseanf/fieldpin-ios/blob/main/licenses/home-assistant.md")!)
                             Link("Gabarito typeface", destination: URL(string: "https://github.com/bradleyseanf/fieldpin-ios/blob/main/licenses/gabarito-OFL.txt")!)
                             Link("Garmin Connect IQ SDK", destination: URL(string: "https://github.com/garmin/connectiq-companion-app-sdk-ios")!)
                             Link("Fieldpin MIT license", destination: URL(string: "https://github.com/bradleyseanf/fieldpin-ios/blob/main/LICENSE")!)
                         }.navigationTitle("Credits and licenses").navigationBarTitleDisplayMode(.inline)
                     }
                 }
+                if let tip { CoffeeTipSection(product: tip) }
             }
             .scrollContentBackground(.hidden).background(Color.paper)
             .navigationTitle("About Fieldpin").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }.tint(.pine)
+        .task(id: phase) {
+            guard phase == .active else { return }
+            let offer = await CoffeeTip.product()
+            if !Task.isCancelled { tip = offer }
+        }
+        .onDisappear { coffee.dismissFeedback() }
     }
 }
 

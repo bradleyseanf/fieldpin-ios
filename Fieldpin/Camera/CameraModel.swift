@@ -44,10 +44,18 @@ final class CameraModel: ObservableObject {
     private struct Sample {
         let time: Date
         let variants: [Int: String]
+        var source: ViewfinderSample?
     }
-    private var budget = 1_360
+    private var sequence: ViewfinderSequence?
+    private var preparing: Task<Void, Never>?
+    private var budget = ViewfinderJPEG.maxBytes
     private var sentAt: Date?
-    private var image: Sample?
+    private var lastWasPatch = false
+    private var recent = [Sample]()
+    private var image: Sample? {
+        didSet { if image == nil { recent.removeAll(keepingCapacity: true) } }
+    }
+    private var widerTransfers = true
     private var format: CameraFeed.Format?
     private var feed: CameraFeed?
     private var feedReady = false
@@ -100,7 +108,8 @@ final class CameraModel: ObservableObject {
         #else
         target = watch
         requestedPreview = watch != nil && preview
-        budget = 1_360
+        budget = ViewfinderJPEG.maxBytes
+        widerTransfers = true
         phase = .opening
         let session = UUID()
         id = session
@@ -210,6 +219,16 @@ final class CameraModel: ObservableObject {
             sendingPreview = false
             image = nil
             stopFeed()
+        case .viewfinder(let time, let source):
+            if requestedPreview, format == .jpeg {
+                if !sendingPreview { fieldSignal("previewReady"); sendingPreview = true }
+                if let image, image.source != nil, feed?.smooth == true {
+                    recent.append(image)
+                    if recent.count > 3 { recent.removeFirst() }
+                }
+                image = Sample(time: time, variants: [192: source.scan.base64EncodedString()], source: source)
+                sendLatestIfReady()
+            }
         case .frame(let time, let variants):
             if requestedPreview, let format, variants[format == .jpeg ? 192 : 48] != nil {
                 if !sendingPreview { fieldSignal("previewReady"); sendingPreview = true }
@@ -307,6 +326,17 @@ final class CameraModel: ObservableObject {
         fields["preview"] = requestedPreview ? 1 : 0
         if requestedPreview {
             fields["codec"] = 2
+            fields["tiles"] = 1
+            if packet.operation == "sync" {
+                fields["wire"] = 1
+                fields["motion"] = 1
+            }
+            #if FIELD_RADIO_CHECK
+            if packet.operation == "sync" { fields["bench"] = 1 }
+            if packet.session == gate.id, let stats = packet.previewPaints {
+                previewReport(frames: stats.frames, milliseconds: stats.milliseconds)
+            }
+            #endif
             if let id, let selected = CameraFeed.requestedFormat(packet, session: gate.id) {
                 if selected != format {
                     image = nil
@@ -322,10 +352,20 @@ final class CameraModel: ObservableObject {
            let side = packet.value, (0..<1).contains(now.timeIntervalSince(image.time)), phase != .busy {
             if let permission = CameraFeed(packet: packet, session: gate.id, sample: image.time, now: now),
                let bytes = image.variants[side] {
-                fields[permission.key] = bytes
+                if permission.binary, let scan = image.source?.scan {
+                    fields[permission.key] = scan
+                    fieldSignal("binaryKey")
+                } else {
+                    fields[permission.key] = bytes
+                    if let probe = permission.probe { fields["probe"] = probe }
+                }
                 feed = permission
+                if permission.regions, let first = image.source {
+                    sequence = ViewfinderSequence(first: first)
+                }
                 recipient = link
                 fields["live"] = permission.limit
+                lastWasPatch = false
                 sentAt = now
                 fieldSignal(permission.native ? "jpegSent" : (side == 48 ? "previewSent" : "previewSmall"))
             } else if let rgb = image.variants[side], [24, 32, 48].contains(side), packet.index == nil {
@@ -342,6 +382,10 @@ final class CameraModel: ObservableObject {
 
     private func stopFeed() {
         transmission = UUID()
+        preparing?.cancel()
+        preparing = nil
+        sequence = nil
+        recent.removeAll(keepingCapacity: true)
         recipient = nil
         feedReady = false
         feed = nil
@@ -351,14 +395,17 @@ final class CameraModel: ObservableObject {
     private func delivered(ticket: UUID, ok: Bool) {
         guard ticket == transmission, feed != nil else { return }
         guard ok else {
-            if feed?.native == true { budget = 870 }
+            if feed?.smooth == true && widerTransfers { widerTransfers = false }
+            else if feed?.native == true { budget = 970 }
             stopFeed()
             return
         }
-        if feed?.native == true, let sentAt {
+        // A tiny patch cannot estimate the cost of a complete frame.
+        if feed?.native == true, !lastWasPatch, let sentAt {
             let elapsed = Date().timeIntervalSince(sentAt)
-            if elapsed > 0.75 { budget = max(760, budget - 185) }
-            else if elapsed < 0.41 { budget = min(1_360, budget + 95) }
+            if elapsed > 0.70 && feed?.smooth == true { widerTransfers = false }
+            else if elapsed > 0.75 { budget = max(760, budget - 185) }
+            else if elapsed < 0.41 { budget = min(ViewfinderJPEG.maxBytes, budget + 95) }
         }
         feedReady = true
         sendLatestIfReady()
@@ -367,20 +414,57 @@ final class CameraModel: ObservableObject {
     // At most one image is in flight. Drop superseded samples rather than
     // building a Bluetooth queue that could delay the next shutter command.
     private func sendLatestIfReady() {
-        guard var stream = feed, feedReady else { return }
+        guard let stream = feed, feedReady, preparing == nil else { return }
         guard showing, sendingPreview, phase != .busy, gate.id == stream.session,
               UIApplication.shared.applicationState == .active, stream.active(at: Date()),
               let link = recipient, link.connected, link.identity == target, target != nil else {
             stopFeed()
             return
         }
-        guard let image, let bytes = image.variants[stream.side],
-              let packet = stream.next(sample: image.time, bytes: bytes) else { return }
+        guard let image, let bytes = image.variants[stream.side] else { return }
+        let ticket = transmission
+        if stream.regions, let sequence, let frame = image.source {
+            // A single, bounded encode off the main actor. A shutter command,
+            // session change or tab switch invalidates the result immediately.
+            let rich = stream.smooth && widerTransfers
+            let earlier = rich ? recent.last(where: {
+                let gap = image.time.timeIntervalSince($0.time)
+                return gap >= 0.105 && stream.acceptsEarlier($0.time, sample: image.time)
+            }) : nil
+            preparing = Task { [weak self] in
+                let result = await Task.detached(priority: .userInitiated) {
+                    var next = sequence
+                    var lead: (Date, Data)?
+                    if let earlier, let prior = earlier.source, frame.moved(from: prior) {
+                        lead = (earlier.time, prior.scan)
+                    }
+                    let latest = rich && lead == nil ? frame.detailed() : frame
+                    let data = next.encode(latest, index: stream.sent + 1)
+                    return (data, next, lead)
+                }.value
+                guard !Task.isCancelled, let self, ticket == self.transmission else { return }
+                self.preparing = nil
+                self.deliver(bytes: result.0.base64EncodedString(), time: image.time,
+                             sequence: result.1, patch: result.0.first == 1, ticket: ticket, earlier: result.2)
+            }
+        } else {
+            deliver(bytes: bytes, time: image.time, sequence: nil, patch: false, ticket: ticket)
+        }
+    }
+
+    private func deliver(bytes: String, time: Date, sequence: ViewfinderSequence?, patch: Bool, ticket: UUID,
+                         earlier: (Date, Data)? = nil) {
+        guard ticket == transmission, var stream = feed, feedReady, showing, sendingPreview,
+              phase != .busy, gate.id == stream.session, UIApplication.shared.applicationState == .active,
+              let link = recipient, link.connected, link.identity == target, target != nil,
+              let packet = stream.next(sample: time, bytes: bytes, earlier: earlier) else { return }
+        self.sequence = sequence
         feed = stream
         feedReady = false
-        let ticket = transmission
+        lastWasPatch = patch && packet["prev"] == nil
         sentAt = Date()
-        fieldSignal(stream.native ? "jpegFrame" : "liveFrame")
+        if packet["prev"] != nil { fieldSignal("pairedFrame") }
+        fieldSignal(patch ? "regionFrame" : stream.native ? "jpegFrame" : "liveFrame")
         link.send(packet, to: .stillcue, transient: true) { [weak self] success in
             self?.delivered(ticket: ticket, ok: success)
         }

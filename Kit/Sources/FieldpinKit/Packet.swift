@@ -25,6 +25,7 @@ public struct Packet {
     public let index: Int?
     public let value: Int?
     public let mapDigest: String?
+    public let previewPaints: (frames: Int, milliseconds: Int)?
 
     public init?(_ raw: [AnyHashable: Any], from peer: Peer, now: Int = Packet.now) {
         guard raw.count <= 8, Self.integer(raw["v"]) == 1,
@@ -63,6 +64,12 @@ public struct Packet {
         case (.wayloom, "done"): break
         default: return nil
         }
+        if raw["q"] != nil {
+            guard peer == .stillcue, op == "frame", sid > 0, let packed = Self.integer(raw["q"]),
+                  (1...1200).contains(packed / 100_000),
+                  (3_000...20_000).contains(packed % 100_000) else { return nil }
+            previewPaints = (packed / 100_000, packed % 100_000)
+        } else { previewPaints = nil }
         self.mapDigest = digest
         self.peer = peer
         self.id = id

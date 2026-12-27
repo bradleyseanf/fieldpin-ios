@@ -73,6 +73,10 @@ final class FieldpinTests: XCTestCase {
         tap(app.buttons["dashboard.controls"])
         XCTAssertTrue(app.tabBars.buttons["Controls"].isSelected)
         XCTAssertTrue(app.textFields["home.address"].waitForExistence(timeout: 5))
+        let learn = app.descendants(matching: .any)["home.learn"]
+        XCTAssertTrue(learn.waitForExistence(timeout: 3))
+        XCTAssertEqual(learn.label, "What is Home Assistant?")
+        XCTAssertGreaterThanOrEqual(learn.frame.height, 44)
         XCTAssertFalse(app.buttons["home.signin"].isEnabled)
         XCTAssertEqual(app.secureTextFields.count, 0)
         capture("Controls")

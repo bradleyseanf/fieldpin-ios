@@ -5,39 +5,55 @@ import Foundation
 /// the selected watch requests a frame for the current foreground session.
 public struct ViewfinderSampler {
     private var prior: [Int] = []
-    private var moved: TimeInterval = 0
+    private var previous: Planes?
+    private var sampled: TimeInterval?
+    private var profile = 0
     public init() {}
 
-    /// The camera and the small conversion buffers are both NV12. Let vImage
-    /// low-pass the full sensor image before shrinking it to the watch.
     public mutating func image(y: vImage_Buffer, uv: vImage_Buffer, video: Bool, hd: Bool,
                                time: TimeInterval, limit: Int = ViewfinderJPEG.maxBytes) -> Data? {
-        guard let square = Planes.crop(y: y, uv: uv), let source = square.resized(192),
+        sample(y: y, uv: uv, video: video, hd: hd, time: time, limit: limit)?.scan
+    }
+
+    /// Downsample before measuring motion. Filter only small fluctuations
+    /// between nearby samples, never carry a scene across an interruption.
+    public mutating func sample(y: vImage_Buffer, uv: vImage_Buffer, video: Bool, hd: Bool,
+                                time: TimeInterval, limit: Int = ViewfinderJPEG.maxBytes) -> ViewfinderSample? {
+        guard let square = Planes.crop(y: y, uv: uv),
               time.isFinite, (512...ViewfinderJPEG.maxBytes).contains(limit) else { return nil }
+        // On the Venu 4 the round trip dominates the cost of each message.
+        // Do not discard detail just because the photographer moves.
+        let budget = limit
+        let target = budget >= 1_180 ? 160 : (budget >= 900 ? 144 : budget >= 720 ? 112 : 96)
+        guard var source = square.resized(target) else { return nil }
         let grid = source.signature()
-        if prior.isEmpty || time < moved || zip(prior, grid).reduce(0, { $0 + abs($1.0 - $1.1) }) > grid.count * 6 {
-            moved = time
-        }
-        prior = grid
-        let elapsed = time - moved
-        let budget = min(limit, elapsed < 0.35 ? 760 : (elapsed < 0.9 ? 1010 : 1360))
-        let widths: [Int]
-        if budget <= 800 { widths = [112, 96, 80, 64] }
-        else if budget <= 1100 { widths = [144, 112, 96, 80, 64] }
-        else { widths = [192, 160, 128, 112, 96, 80, 64] }
-        var candidate: Data?
-        for size in widths {
-            guard var planes = size == 192 ? source : source.resized(size) else { continue }
-            planes.normalize(video: video, hd: hd)
-            guard let data = ViewfinderJPEG.pack(side: size, y: planes.y, uv: planes.uv, budget: budget) else {
-                continue
+        let format = (video ? 1 : 0) + (hd ? 2 : 0)
+        let age = sampled.map { time - $0 } ?? 0
+        if !prior.isEmpty, profile == format, age > 0, age < 0.22,
+           let previous, previous.side == source.side {
+            let difference = zip(prior, grid).reduce(0) { $0 + abs($1.0 - $1.1) }
+            let drift = zip(prior, grid).reduce(0) { $0 + ($1.0 - $1.1) }
+            if difference <= grid.count * 2 && abs(drift) < grid.count {
+                source.quiet(using: previous)
             }
-            // A very coarse quantizer is less useful than slightly fewer
-            // pixels, especially while the phone is moving.
-            if data[1] >= 22 || size <= 80 { return data }
-            candidate = data
         }
-        return candidate
+        profile = format
+        sampled = time
+        previous = source
+        prior = grid
+        source.normalize(video: video, hd: hd)
+        if let scan = ViewfinderJPEG.detailedScan(side: target, y: source.y, uv: source.uv, budget: budget) {
+            return ViewfinderSample(scan: scan, y: source.y, uv: source.uv)
+        }
+        // Even a pathological, noisy input must yield a complete scan.
+        for size in ViewfinderJPEG.sides.reversed() where size < target {
+            guard var planes = square.resized(size) else { continue }
+            planes.normalize(video: video, hd: hd)
+            if let data = ViewfinderJPEG.pack(side: size, y: planes.y, uv: planes.uv, budget: budget) {
+                return ViewfinderSample(scan: data, y: planes.y, uv: planes.uv)
+            }
+        }
+        return nil
     }
 
     private struct Crop {
@@ -85,16 +101,18 @@ public struct ViewfinderSampler {
                                           height: size / 2, width: size / 2, rowBytes: uv.rowBytes))
         }
 
-        func resized(_ side: Int) -> Planes? {
-            y.withUnsafeBytes { a in
-                uv.withUnsafeBytes { b -> Planes? in
-                    let n = UInt(self.side)
-                    let light = vImage_Buffer(data: UnsafeMutableRawPointer(mutating: a.baseAddress),
-                                              height: n, width: n, rowBytes: self.side)
-                    let color = vImage_Buffer(data: UnsafeMutableRawPointer(mutating: b.baseAddress),
-                                              height: n / 2, width: n / 2, rowBytes: self.side)
-                    return Crop(y: light, uv: color).resized(side)
-                }
+        // A hard change remains exact. The small noise floor decays with
+        // each sample so a stationary phone gets a steadier, cleaner key.
+        mutating func quiet(using prior: Planes) {
+            for i in y.indices {
+                let a = Int(y[i]), b = Int(prior.y[i])
+                let d = abs(a - b)
+                if d <= 5 { y[i] = UInt8((a + 2*b + 1) / 3) }
+                else if d <= 10 { y[i] = UInt8((2*a + b + 1) / 3) }
+            }
+            for i in uv.indices {
+                let a = Int(uv[i]), b = Int(prior.uv[i])
+                if abs(a - b) <= 7 { uv[i] = UInt8((a + 2*b + 1) / 3) }
             }
         }
 

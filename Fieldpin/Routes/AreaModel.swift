@@ -54,6 +54,9 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     @Published var problem: String?
     @Published private(set) var needsSettings = false
     let showMaps = PassthroughSubject<Void, Never>()
+    private var visit = MapVisit()
+    private var assist: CLLocationManager?
+    private var assistTimeout: Task<Void, Never>?
     private var marker: MapStart?
     private var markerExpiry: Task<Void, Never>?
     private weak var link: WatchLink?
@@ -82,8 +85,55 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
         catch { problem = "Unlock the iPhone to open your map." }
     }
 
+    func showMap(_ visible: Bool) {
+        visit.show(visible)
+        if visible { refreshStart() }
+        else { stopAssist(); setMarker(nil) }
+    }
+
+    private func refreshStart(explicit: Bool = false) {
+        guard visit.visible, assist == nil, authorized, !busy, link?.connected == true,
+              UIApplication.shared.applicationState == .active else { return }
+        // Never prompt for permission or contact a tile server on a return visit.
+        let manager = CLLocationManager()
+        let allowed = manager.authorizationStatus == .authorizedWhenInUse ||
+            manager.authorizationStatus == .authorizedAlways
+        guard visit.begin(eligible: allowed, alreadyFresh: marker?.packet() != nil, explicit: explicit)
+        else { return }
+        assist = manager
+        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        manager.delegate = self
+        manager.requestLocation()
+        assistTimeout = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(12))
+            if !Task.isCancelled { self?.stopAssist() }
+        }
+    }
+
+    private func stopAssist() {
+        assistTimeout?.cancel()
+        assistTimeout = nil
+        assist?.delegate = nil
+        assist?.stopUpdatingLocation()
+        assist = nil
+    }
+
+    private func finishAssist(_ location: CLLocation?) {
+        stopAssist()
+        guard visit.visible, UIApplication.shared.applicationState == .active,
+              let location, let area = map, authorized, !busy, let link, link.connected,
+              let hint = MapStart(map: area, latitude: location.coordinate.latitude,
+                                  longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy,
+                                  stamp: Int(location.timestamp.timeIntervalSince1970)) else { return }
+        setMarker(hint)
+        if jobs[.wayloom] == nil {
+            link.send(["op": "areaReady", "v": 1, "t": Packet.now], to: .wayloom, transient: true)
+        }
+    }
+
     func useMyArea() {
         guard !busy else { return }
+        stopAssist()
         problem = nil
         needsSettings = false
         requestedLocation = false
@@ -100,6 +150,13 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if manager === assist {
+            if manager.authorizationStatus != .authorizedAlways && manager.authorizationStatus != .authorizedWhenInUse {
+                stopAssist()
+                setMarker(nil)
+            }
+            return
+        }
         guard manager === locator, step == .locating else { return }
         switch manager.authorizationStatus {
         case .denied, .restricted:
@@ -115,11 +172,13 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        if manager === assist { stopAssist(); return }
         guard manager === locator else { return }
         fail("Can’t find your area. Move near a window or outside and try again.")
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        if manager === assist { finishAssist(locations.last); return }
         guard manager === locator, step == .locating else { return }
         guard let fix = locations.last, fix.horizontalAccuracy >= 0,
               abs(fix.timestamp.timeIntervalSinceNow) <= 120 else {
@@ -149,6 +208,7 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     }
 
     func cancel() {
+        stopAssist()
         generation = UUID()
         stopLocating()
         download?.cancel()
@@ -263,6 +323,7 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
         if request, foreground, link.connected, link.identity != nil, packet.value == 1,
            abs(packet.timestamp - Packet.now) <= 10 {
             showMaps.send()
+            refreshStart(explicit: true)
         }
         guard peer == .wayloom || peer == .wayrun, let identity = link.identity,
               var item = saved, item.recipient == identity else {
@@ -278,7 +339,7 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
             link.send(idle, to: peer, transient: true)
             return
         }
-        if request, foreground, let pin = marker?.packet() {
+        if request, foreground, visit.visible, let pin = marker?.packet() {
             fields["pin"] = pin
         }
         expiry[peer]?.cancel()

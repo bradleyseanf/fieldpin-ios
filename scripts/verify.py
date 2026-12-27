@@ -74,10 +74,10 @@ def bundle(path, settings):
             "Missing or different privacy manifest.")
     require((path / "Gabarito.ttf").is_file() and (path / "Assets.car").is_file(), "Check art and font.")
     forbidden = {".p8", ".key", ".p12", ".mobileprovision", ".cer", ".der", ".gpx", ".log", ".heic",
-                 ".mov", ".token", ".xcconfig", ".env", ".pem"}
+                 ".mov", ".token", ".xcconfig", ".env", ".pem", ".storekit", ".xctest"}
     for item in path.rglob("*"):
         require(item.suffix.lower() not in forbidden and item.name not in
-                {"Reservoir.json", "area.json", "FieldpinRadio.txt", ".env"}, "Unexpected file in CI bundle.")
+                {"Reservoir.json", "area.json", "FieldpinRadio.txt", "PreviewCounts.txt", "PreviewDelivery.txt", ".env"}, "Unexpected file in CI bundle.")
 
 
 if __name__ == "__main__":

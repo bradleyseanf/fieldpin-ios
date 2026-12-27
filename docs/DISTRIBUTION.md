@@ -16,6 +16,10 @@ Use an iPhone with a current Garmin Connect installation and test both Venu 4 si
 | Roomtap | Use a separate safe test system. Verify sign-in, cancellation, a dimmer, color selection, a delayed light response, lost connectivity, token renewal and sign-out. |
 | Accessibility | Check VoiceOver, larger Dynamic Type, high contrast, Reduce Motion, and light and dark appearance. |
 
+## Optional tips
+
+The free app works without a product in App Store Connect. [Test and prepare the tip](SUPPORT.md) before making the listing available. Keep test products out of a distribution archive.
+
 ## Apple distribution
 
 1. Confirm that the intended Apple Developer Program team is active in Xcode. Use that team for a Release archive. Keep private keys and profiles on the signing machine.

@@ -20,6 +20,8 @@ jobs:
           fetch-depth: 0
       - name: Check for credentials
         run: scripts/check-secrets.sh
+      - name: Test release checks without credentials
+        run: python3 -B scripts/gate_test.py
       - name: Keep certificates and personal team IDs out of the project
         run: |
           scripts/check-project.sh
@@ -27,8 +29,8 @@ jobs:
   build:
     needs: source
     # This SDK includes both Intel and Apple silicon simulator slices.
-    runs-on: macos-26-intel
-    timeout-minutes: 30
+    runs-on: macos-26
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,6 +39,8 @@ jobs:
         run: xcrun swift test --package-path Kit
       - name: Build for iPhone and run the Simulator UI tests
         run: scripts/ci.sh
+      - name: Test optional tips on a supported simulator
+        run: scripts/test-tips.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name != 'pull_request'
         with:
@@ -46,3 +50,15 @@ jobs:
             build/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
+
+  publish:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner
+    needs: build
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/publish.yml

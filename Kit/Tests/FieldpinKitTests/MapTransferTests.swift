@@ -24,6 +24,22 @@ final class MapTransferTests: XCTestCase {
         return try XCTUnwrap(Packet(data, from: peer, now: timestamp))
     }
 
+    func testNoLocationUpdatesOffScreenOrOnBackgroundPolls() {
+        var request = MapVisit()
+        XCTAssertFalse(request.begin(eligible: true, alreadyFresh: false, explicit: true, now: 1))
+        request.show(true)
+        XCTAssertFalse(request.begin(eligible: false, alreadyFresh: false, now: 2))
+        XCTAssertFalse(request.begin(eligible: true, alreadyFresh: true, now: 3))
+        XCTAssertTrue(request.begin(eligible: true, alreadyFresh: false, now: 4))
+        XCTAssertFalse(request.begin(eligible: true, alreadyFresh: false, explicit: true, now: 5))
+        XCTAssertFalse(request.begin(eligible: true, alreadyFresh: false, now: 200))
+        XCTAssertTrue(request.begin(eligible: true, alreadyFresh: false, explicit: true, now: 201))
+        request.show(false)
+        XCTAssertFalse(request.begin(eligible: true, alreadyFresh: false, now: 500))
+        request.show(true)
+        XCTAssertTrue(request.begin(eligible: true, alreadyFresh: false, now: 501))
+    }
+
     func testStartMarkerIsCoarseShortLivedAndSeparateFromStreets() throws {
         let area = try fixture()
         let before = try area.encoded()

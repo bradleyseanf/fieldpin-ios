@@ -1,4 +1,4 @@
-# Fieldpin 1.1.0 (build 10)
+# Fieldpin 1.1.0 (build 12)
 
 One companion for [Wayloom](https://github.com/bradleyseanf/garmin-wayloom/releases/latest), [Stillcue](https://github.com/bradleyseanf/garmin-stillcue/releases/latest) and [Roomtap](https://github.com/bradleyseanf/garmin-roomtap/releases/latest).
 
@@ -10,7 +10,7 @@ Pair your watch during setup. Go to **Home** for the three main actions or **Wat
 
 Save nearby streets directly from **Maps**. Open Wayloom to transfer your area and walk offline. The optional Wayloom Workout field brings streets into a Garmin activity.
 
-Use the camera full screen with a continuous zoom dial, tap to focus and a color viewfinder on your watch. Bluetooth speed and image detail vary. Keep Fieldpin’s camera open while using Stillcue.
+Use the camera full screen with a continuous zoom dial, tap to focus and a color viewfinder on your watch. The viewfinder is for framing. A Venu 4 test showed about three frames per second with visible blur and delay. Keep Fieldpin’s camera open while using Stillcue.
 
 Enter your Home Assistant address in **Controls** and sign in on your server. Change both color and brightness on supported lights. Credentials stay in the iPhone Keychain and are sent only to your server.
 

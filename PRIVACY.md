@@ -14,7 +14,7 @@ Your watch choice, camera preferences and Home Assistant connection use the iPho
 
 **Use my area** and **Update my area** request a location while you use Fieldpin. Your phone downloads public tiles directly from [OpenFreeMap](https://openfreemap.org/). The provider receives your IP address, an app identifier and tile coordinates that reveal the approximate area. Fieldpin sends the provider no precise GPS fix, live trail, imported route or watch identity.
 
-For up to two minutes during setup, the selected watch can receive an iPhone location estimate rounded to a 50 m grid. This estimate stays in memory. The watch uses its own GPS for tracking. The standalone Wayloom trail ends when you exit. If you use the optional workout field, Garmin controls activity recording and any sharing you enabled in Garmin Connect.
+With permission, opening Maps can refresh the selected watch’s starting point once. Tapping the target on Wayloom while waiting for GPS can also request a refresh with Maps open. This iPhone estimate is rounded to a 50 m grid, stays in memory and expires after two minutes. Refreshing the point on a saved map makes no tile request. The watch uses its own GPS for tracking. The standalone Wayloom trail ends when you exit. If you use the optional workout field, Garmin controls activity recording and any sharing you enabled in Garmin Connect.
 
 The saved area contains simplified streets, paths and water, an approximate map center, the date and transfer information for your chosen watch. Maps and imported courses use protected local files excluded from iPhone backups. Remove them in **Maps**. Original imports remain in Files. Deleting a phone copy leaves the watch copy in place.
 
@@ -33,6 +33,10 @@ Fieldpin stores the server address, credentials, favorites and sharing choice in
 You can choose up to eight favorites. Only selected labels, states and supported controls are shared with Roomtap. Your watch never receives the server token. **Share with Roomtap** allows control while the iPhone is locked if the Bluetooth connection is available. Switch it off in **Controls** to stop sharing.
 
 Choose **Remove connection** to delete the local connection and favorites. Fieldpin also asks the server to revoke access. If that fails, end the Fieldpin session under **Profile → Security** in Home Assistant. Do this before giving away a device. Keychain entries may survive app deletion.
+
+## Optional tips
+
+Opening About checks for a one-time tip in Apple’s App Store. If available, the price is supplied by Apple. Payment and purchase history stay with Apple. Fieldpin verifies the transaction on the device and keeps no separate purchase history. A tip unlocks no features.
 
 ## Contact
 

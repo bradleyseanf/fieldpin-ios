@@ -10,6 +10,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         case ready(device: AVCaptureDevice, zoom: ZoomScale, movie: Bool)
         case magnification(Int)
         case frame(Date, [Int: String])
+        case viewfinder(Date, ViewfinderSample)
         case noPreview
         case recording
         case saving
@@ -331,6 +332,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                     self.movie.startRecording(to: file, recordingDelegate: self)
                 } catch { self.emit(.error("Check available storage."), id: id) }
             case "flip":
+                self.sampler = ViewfinderSampler()
+                self.lastFrameTime = .invalid
                 let position: AVCaptureDevice.Position = input.device.position == .front ? .back : .front
                 guard let device = Self.lens(position),
                       let alternate = try? AVCaptureDeviceInput(device: device) else {
@@ -422,7 +425,7 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
         let sampledAt = Date()
         guard output === frames, let id = current, sampledAt <= previewUntil else { return }
         let stamp = CMSampleBufferGetPresentationTimeStamp(buffer)
-        if lastFrameTime.isValid, stamp >= lastFrameTime, (stamp - lastFrameTime).seconds < (nativePreview ? 0.095 : 0.22) { return }
+        if lastFrameTime.isValid, stamp >= lastFrameTime, (stamp - lastFrameTime).seconds < (nativePreview ? 0.063 : 0.22) { return }
         guard let pixels = CMSampleBufferGetImageBuffer(buffer),
               CVPixelBufferGetPlaneCount(pixels) == 2,
               CVPixelBufferLockBaseAddress(pixels, .readOnly) == kCVReturnSuccess else { return }
@@ -446,9 +449,9 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
         if nativePreview {
             let y = vImage_Buffer(data: lumaBase, height: UInt(height), width: UInt(width), rowBytes: rowY)
             let uv = vImage_Buffer(data: chromaBase, height: UInt(height / 2), width: UInt(width / 2), rowBytes: rowUV)
-            if let jpeg = sampler.image(y: y, uv: uv, video: video, hd: hd,
-                                        time: stamp.seconds, limit: byteLimit) {
-                emit(.frame(sampledAt, [192: jpeg.base64EncodedString()]), id: id)
+            if let sample = sampler.sample(y: y, uv: uv, video: video, hd: hd,
+                                           time: stamp.seconds, limit: byteLimit) {
+                emit(.viewfinder(sampledAt, sample), id: id)
                 return
             }
             // A malformed pixel buffer is not a reason to renegotiate.

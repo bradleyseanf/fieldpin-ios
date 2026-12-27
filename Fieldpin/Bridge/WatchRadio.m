@@ -154,10 +154,51 @@
 - (void)send:(NSDictionary *)packet app:(NSUUID *)appID transient:(BOOL)transient completion:(void (^)(BOOL))completion {
     IQApp *app = self.apps[appID];
     if (!app || !self.connected) { completion(NO); return; }
-    [self.sdk sendMessage:packet toApp:app progress:nil completion:^(IQSendMessageResult result) {
-        dispatch_async(dispatch_get_main_queue(), ^{ completion(result == IQSendMessageResult_Success); });
-    } isTransient:transient];
+    IQSendMessageProgress progress = nil;
+#if FIELD_RADIO_CHECK
+    // The development build measures only size, duration and delivery code.
+    // Never write the image, a wall-clock timestamp, a key or a device ID.
+    BOOL preview = packet[@"jpg"] != nil;
+    BOOL binary = [packet[@"jpg"] isKindOfClass:NSData.class];
+    __block uint32_t size = 0;
+    CFAbsoluteTime start = CFAbsoluteTimeGetCurrent();
+    if (preview) {
+        progress = ^(uint32_t sent, uint32_t total) {
+            dispatch_async(dispatch_get_main_queue(), ^{ size = total; });
+        };
+    }
+#endif
+    @try {
+        [self.sdk sendMessage:packet toApp:app progress:progress completion:^(IQSendMessageResult result) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+#if FIELD_RADIO_CHECK
+                if (preview) {
+                    int elapsed = (int)((CFAbsoluteTimeGetCurrent() - start) * 1000);
+                    [self measureBytes:size binary:binary elapsed:elapsed result:result];
+                }
+#endif
+                completion(result == IQSendMessageResult_Success);
+            });
+        } isTransient:transient];
+    } @catch (__unused NSException *exception) {
+        // The watch can renegotiate the wire format. Never replay an action.
+        completion(NO);
+    }
 }
+
+#if FIELD_RADIO_CHECK
+- (void)measureBytes:(uint32_t)size binary:(BOOL)binary elapsed:(int)elapsed result:(NSInteger)result {
+    if (size > 8192 || elapsed < 0 || elapsed > 60000) { return; }
+    NSURL *cache = [NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject;
+    if (!cache) { return; }
+    NSURL *file = [cache URLByAppendingPathComponent:@"PreviewDelivery.txt"];
+    NSString *prior = [NSString stringWithContentsOfURL:file encoding:NSUTF8StringEncoding error:nil] ?: @"";
+    if (prior.length > 6144) { prior = [prior substringFromIndex:prior.length - 6144]; }
+    NSString *line = [NSString stringWithFormat:@"%@%d %u %d %ld\n", prior, binary ? 1 : 0, size, elapsed, (long)result];
+    [[line dataUsingEncoding:NSUTF8StringEncoding] writeToURL:file
+        options:NSDataWritingAtomic | NSDataWritingFileProtectionComplete error:nil];
+}
+#endif
 
 - (void)needsToInstallConnectMobile {
     dispatch_async(dispatch_get_main_queue(), ^{ if (self.installRequired) { self.installRequired(); } });

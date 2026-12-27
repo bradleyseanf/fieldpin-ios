@@ -308,3 +308,15 @@ func fieldSignal(_ event: StaticString) {
         .write(to: log, options: [.atomic, .completeFileProtection])
     #endif
 }
+
+#if FIELD_RADIO_CHECK
+// Count new images drawn by the watch. No pictures, timestamps or identifiers.
+@MainActor
+func previewReport(frames: Int, milliseconds: Int) {
+    guard (1...1200).contains(frames), (3_000...20_000).contains(milliseconds) else { return }
+    let log = URL.cachesDirectory.appending(path: "PreviewCounts.txt")
+    let prior = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
+    try? Data((String(prior.suffix(2_048)) + "\(frames) \(milliseconds)\n").utf8)
+        .write(to: log, options: [.atomic, .completeFileProtection])
+}
+#endif

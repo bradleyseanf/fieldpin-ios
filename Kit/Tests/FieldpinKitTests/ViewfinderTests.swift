@@ -27,7 +27,7 @@ final class ViewfinderTests: XCTestCase {
     }
 
     private func decode(_ raw: Data) throws -> [UInt8] {
-        XCTAssertLessThanOrEqual(raw.count, 1_392)
+        XCTAssertLessThanOrEqual(raw.count, ViewfinderJPEG.maxDetailBytes)
         let source = try XCTUnwrap(CGImageSourceCreateWithData(restore(raw) as CFData, nil))
         let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0,
             [kCGImageSourceShouldCacheImmediately: true] as CFDictionary))
@@ -106,18 +106,18 @@ final class ViewfinderTests: XCTestCase {
             }
         }
         var sampler = ViewfinderSampler()
-        func frame(_ t: Double) throws -> Data {
+        func frame(_ t: Double, budget: Int = ViewfinderJPEG.maxBytes) throws -> Data {
             try y.withUnsafeMutableBytes { luma in
                 try uv.withUnsafeMutableBytes { chroma in
                     let y = vImage_Buffer(data: luma.baseAddress, height: UInt(h), width: UInt(w), rowBytes: stride)
                     let c = vImage_Buffer(data: chroma.baseAddress, height: UInt(h / 2), width: UInt(w / 2), rowBytes: stride)
-                    return try XCTUnwrap(sampler.image(y: y, uv: c, video: true, hd: true, time: t))
+                    return try XCTUnwrap(sampler.image(y: y, uv: c, video: true, hd: true, time: t, limit: budget))
                 }
             }
         }
         let first = try frame(0), settled = try frame(1.2)
-        XCTAssertLessThanOrEqual(first.count, 760)
-        XCTAssertTrue(first[0] < settled[0])
+        XCTAssertLessThanOrEqual(first.count, 1_392)
+        XCTAssertEqual(first[0], settled[0])
         let rgba = try decode(settled), side = Int(settled[0])
         for row in [side / 8, side / 2, side * 7 / 8] {
             let center = (row * side + side / 2) * 4
@@ -126,7 +126,12 @@ final class ViewfinderTests: XCTestCase {
             XCTAssertLessThan(rgba[center + 2], 15)
         }
         y = Array(repeating: 205, count: stride * h)
-        XCTAssertLessThan(try frame(1.3)[0], settled[0])
+        XCTAssertEqual(try frame(1.3)[0], settled[0])
+        for (i, budget) in [512, 920, 1392, 720, 1392].enumerated() {
+            let resized = try frame(1.4 + Double(i) / 12, budget: budget)
+            XCTAssertLessThanOrEqual(resized.count, budget)
+            _ = try decode(resized)
+        }
     }
 
     func testNativeBurstExpiresAndCannotChangeProtocol() throws {
@@ -152,5 +157,151 @@ final class ViewfinderTests: XCTestCase {
             XCTAssertNil(feed.next(sample: next, bytes: raw, now: next))
         }
         XCTAssertFalse(feed.active(at: now.addingTimeInterval(2)))
+    }
+
+    // Move a bright or saturated square in an otherwise gray test card.
+    private func card(_ side: Int = 160, tiles: [Int], color: Bool = false,
+                      value: UInt8 = 128) throws -> ViewfinderSample {
+        var y = [UInt8](repeating: value, count: side * side)
+        var uv = [UInt8](repeating: 128, count: y.count / 2)
+        for tile in tiles {
+            let start = tile / (side / 16) * 16, x = tile % (side / 16) * 16
+            if color {
+                for row in (start / 2)..<(start / 2 + 8) {
+                    for col in stride(from: x + 1, to: x + 16, by: 2) { uv[row*side + col] = 205 }
+                }
+            } else {
+                for row in start..<(start + 16) {
+                    for col in x..<(x + 16) { y[row*side + col] = 201 }
+                }
+            }
+        }
+        let data = try XCTUnwrap(ViewfinderJPEG.pack(side: side, y: y, uv: uv, budget: 1_360))
+        return ViewfinderSample(scan: data, y: y, uv: uv)
+    }
+
+    func testLostUpdatesReconstructFromTheLastFullImage() throws {
+        let first = try card(tiles: [])
+        var sequence = ViewfinderSequence(first: first)
+        let abandoned = sequence.encode(try card(tiles: [44]), index: 1)
+        XCTAssertEqual(Array(abandoned.prefix(5)), [1, 0, 160, 1, 44])
+        let update = sequence.encode(try card(tiles: [36, 54], color: true), index: 3)
+        XCTAssertEqual(Array(update.prefix(6)), [1, 0, 160, 2, 36, 54])
+        var direct = ViewfinderSequence(first: first)
+        XCTAssertEqual(update, direct.encode(try card(tiles: [36, 54], color: true), index: 3))
+        XCTAssertTrue(CameraFeed.validUpdate(update, after: 2))
+        XCTAssertEqual(sequence.key, 0)
+        let pixels = try decode(Data(update.dropFirst(6)))
+        for x in [8, 24] {
+            let pixel = (8 * 64 + x) * 4
+            XCTAssertGreaterThan(pixels[pixel], 210)
+            XCTAssertLessThan(pixels[pixel + 1], 100)
+        }
+        let pan = try card(tiles: [], value: 50)
+        XCTAssertEqual(sequence.encode(pan, index: 4), pan.scan)
+        XCTAssertEqual(sequence.key, 4)
+        let moved = sequence.encode(try card(tiles: [22], value: 50), index: 5)
+        XCTAssertEqual(Array(moved.prefix(5)), [1, 4, 160, 1, 22])
+        XCTAssertFalse(CameraFeed.validUpdate(moved, after: 3))
+        let smaller = try card(96, tiles: [13])
+        XCTAssertEqual(sequence.encode(smaller, index: 6), smaller.scan)
+    }
+
+    func testPatchDimensionsAndNoiseFloor() throws {
+        let first = try card(192, tiles: [])
+        XCTAssertNil(try card(192, tiles: [], value: 130).patch(on: first, key: 0))
+        XCTAssertNil(try card(192, tiles: [77]).patch(on: first, key: 6))
+        for (count, width) in [(1, 64), (16, 64), (17, 80), (25, 80), (26, 96), (36, 96)] {
+            let tiles = Array(48..<(48 + count))
+            let update = try XCTUnwrap(card(192, tiles: tiles).patch(on: first, key: 2))
+            XCTAssertEqual(Array(update.prefix(4)), [1, 2, 192, UInt8(count)])
+            XCTAssertEqual(Array(update[4..<(count+4)]), tiles.map(UInt8.init))
+            XCTAssertEqual(Int(update[4+count]), width)
+            XCTAssertTrue(CameraFeed.validUpdate(update, after: 3))
+            XCTAssertLessThanOrEqual(update.count, 810)
+            _ = try decode(Data(update.dropFirst(count + 4)))
+        }
+        XCTAssertNil(try card(192, tiles: Array(48...84)).patch(on: first, key: 1))
+    }
+
+    func testRegionsRequireNegotiationAndValidBounds() throws {
+        let date = Date(timeIntervalSince1970: 500)
+        let next = date.addingTimeInterval(0.2)
+        func grant(_ version: Int) throws -> CameraFeed {
+            let request = try XCTUnwrap(Packet(["op": "frame", "v": 1, "sid": 13, "id": 81, "t": 500,
+                                                "x": 192, "i": version], from: .stillcue, now: 500))
+            return try XCTUnwrap(CameraFeed(packet: request, session: 13, sample: date, now: date))
+        }
+        var modern = try grant(3), legacy = try grant(2)
+        let first = try card(tiles: [])
+        let update = try XCTUnwrap(card(tiles: [33, 55]).patch(on: first, key: 0))
+        XCTAssertTrue(modern.regions)
+        XCTAssertFalse(legacy.regions)
+        for (i, bad) in [(1, 1), (2, 64), (3, 0), (3, 37), (5, 33), (5, 100), (6, 80), (7, 79)] {
+            var data = update
+            data[i] = UInt8(bad)
+            XCTAssertNil(modern.next(sample: next, bytes: data.base64EncodedString(), now: next))
+        }
+        XCTAssertFalse(CameraFeed.validUpdate(Data(update.prefix(68)), after: 0))
+        XCTAssertNil(legacy.next(sample: next, bytes: update.base64EncodedString(), now: next))
+        XCTAssertNotNil(legacy.next(sample: next, bytes: first.scan.base64EncodedString(), now: next))
+        XCTAssertEqual(modern.sent, 0)
+        XCTAssertNotNil(modern.next(sample: next, bytes: update.base64EncodedString(), now: next))
+    }
+
+    func testSharpScansAreBoundedAndIndependentlyDecodable() throws {
+        let side = 160
+        var seed = UInt64(3)
+        for kind in 0..<4 {
+            var y = [UInt8](), uv = [UInt8]()
+            for i in 0..<(side*side) {
+                seed = seed &* 6_364_136_223_846_793_005 &+ 1
+                let v = UInt8(truncatingIfNeeded: seed >> 40)
+                switch kind {
+                case 0: y.append(i.isMultiple(of: 2) ? 0 : 255)
+                case 1: y.append((i % side + i / side).isMultiple(of: 2) ? 255 : 0)
+                case 2: y.append(v)
+                default: y.append(UInt8(76 + i % side))
+                }
+                if i.isMultiple(of: 2) { uv.append(kind == 2 ? v : 128) }
+            }
+            let sharp = try XCTUnwrap(ViewfinderJPEG.detailedScan(side: side, y: y, uv: uv, budget: 1392))
+            XCTAssertLessThanOrEqual(sharp.count, 1392)
+            _ = try decode(sharp)
+            let sample = ViewfinderSample(scan: sharp, y: y, uv: uv)
+            _ = try decode(sample.detailed().scan)
+            XCTAssertFalse(sample.moved(from: sample))
+        }
+        let start = try card(tiles: [])
+        XCTAssertTrue(try card(tiles: [32, 33, 44]).moved(from: start))
+        XCTAssertFalse(try card(96, tiles: []).moved(from: start))
+    }
+
+    func testCompanionExposureCannotOutliveNegotiation() throws {
+        let date = Date(timeIntervalSince1970: 500)
+        func grant(_ version: Int) throws -> CameraFeed {
+            let request = try XCTUnwrap(Packet(["op": "frame", "v": 1, "sid": 13, "id": 81, "t": 500,
+                                                "x": 192, "i": version], from: .stillcue, now: 500))
+            return try XCTUnwrap(CameraFeed(packet: request, session: 13, sample: date, now: date))
+        }
+        let original = try card(tiles: [34]).scan
+        let current = try card(tiles: [46]).scan
+        let early = date.addingTimeInterval(0.2)
+        let next = date.addingTimeInterval(0.33)
+        let payload = current.base64EncodedString()
+        for v in 2...6 {
+            var stream = try grant(v)
+            let packet = try XCTUnwrap(stream.next(sample: next, bytes: payload, earlier: (early, original), now: next))
+            XCTAssertEqual(packet["prev"] as? Data, v == 6 ? original : nil)
+            XCTAssertFalse(stream.acceptsEarlier(early, sample: next))
+        }
+        for prior in [date, next, date.addingTimeInterval(0.01), next.addingTimeInterval(1)] {
+            var stream = try grant(6)
+            let packet = try XCTUnwrap(stream.next(sample: next, bytes: payload, earlier: (prior, original), now: next))
+            XCTAssertNil(packet["prev"])
+        }
+        var stream = try grant(6)
+        let packet = try XCTUnwrap(stream.next(sample: next, bytes: payload, earlier: (early, current), now: next))
+        XCTAssertNil(packet["prev"])
     }
 }

@@ -1,5 +1,6 @@
 name: Publish Fieldpin source
 on:
+  workflow_call:
   workflow_dispatch:
 permissions: {}
 concurrency:

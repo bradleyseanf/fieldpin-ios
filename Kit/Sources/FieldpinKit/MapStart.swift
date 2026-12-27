@@ -29,3 +29,28 @@ public struct MapStart: Sendable {
         Self.recent(stamp, now) ? [x, y, stamp] : nil
     }
 }
+
+/// Refresh the starting point only for a deliberate visit to Maps or a
+/// fresh, explicit request from Wayloom. Radio polling alone cannot start GPS.
+public struct MapVisit: Sendable {
+    public init() {}
+
+    public private(set) var visible = false
+    private var asked = false
+    private var last: Int?
+
+    public mutating func show(_ active: Bool) {
+        if !active { asked = false }
+        visible = active
+    }
+
+    public mutating func begin(eligible: Bool, alreadyFresh: Bool, explicit: Bool = false,
+                               now: Int = Packet.now) -> Bool {
+        guard visible, eligible, !alreadyFresh, !asked || explicit, (1...Int(Int32.max)).contains(now)
+        else { return false }
+        if let last, now >= last, now - last < 30 { return false }
+        last = now
+        asked = true
+        return true
+    }
+}

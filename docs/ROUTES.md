@@ -1,6 +1,6 @@
 # Maps
 
-Open Wayloom outside. The blue position marker and lime trail use your watch’s GPS. The map faces north. Tap to zoom. Tap **×**, swipe right or press Back to exit.
+Open Wayloom outside. The blue position marker and lime trail use your watch’s GPS. The map faces north. Drag or tap to move, use **+** and **−** to zoom and tap the target to recenter. Tap **×** or press Back to exit.
 
 ## Save streets offline
 
@@ -10,7 +10,7 @@ Open Wayloom outside. The blue position marker and lime trail use your watch’s
 
 A trail works without downloaded streets. **Get map** can take you to Maps while Fieldpin is open. After a new pairing, use **Send to watch** to authorize that watch. **Remove map** deletes the phone copy. The watch copy is independent.
 
-If you see **Last location** or **Approximate**, allow time for a fresh fix. A temporary phone estimate can appear during map setup. Only fresh watch positions draw the trail. Sync the watch in Garmin Connect and step outside with a clear view of the sky. Check the watch’s own Run activity if Wayloom cannot get a fix. [Garmin GPS help](https://www8.garmin.com/manuals/webhelp/GUID-2CF5620C-E585-4E0A-9CC3-9565533EEE4D/EN-US/GUID-475E6349-9762-452A-B5B0-43AD12F8F68A.html)
+If you see **Last location** or **Approximate**, allow time for a fresh fix. Open Maps to refresh the temporary iPhone estimate on your saved area. A hollow ring is an estimate. A solid blue dot and **GPS ready** confirm a live watch fix. Only fresh watch positions draw the trail. Sync the watch in Garmin Connect and step outside with a clear view of the sky. Check the watch’s own Run activity if Wayloom cannot get a fix. [Garmin GPS help](https://www8.garmin.com/manuals/webhelp/GUID-2CF5620C-E585-4E0A-9CC3-9565533EEE4D/EN-US/GUID-475E6349-9762-452A-B5B0-43AD12F8F68A.html)
 
 ## During a Garmin workout
 

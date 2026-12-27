@@ -3,7 +3,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 project=Fieldpin.xcodeproj
 build=(xcodebuild -project "$project" -scheme Fieldpin -derivedDataPath "$PWD/build" -onlyUsePackageVersionsFromResolvedFile)
-"${build[@]}" -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
 
 # Use an isolated simulator for the UI checks. It has no accounts or paired
 # devices and can be discarded as soon as the test ends.
@@ -20,12 +19,26 @@ else:
 ')"
 read -r runtime kind <<< "$pair"
 device="$(xcrun simctl create "Fieldpin CI" "$kind" "$runtime")"
+boot_pid=
 cleanup() {
+  if [[ -n "$boot_pid" ]]; then
+    kill "$boot_pid" 2>/dev/null || true
+    wait "$boot_pid" 2>/dev/null || true
+  fi
   xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
   xcrun simctl delete "$device"
 }
 trap cleanup EXIT
-xcrun simctl bootstatus "$device" -b
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Overlap the first boot with the unsigned iPhone build. Both must succeed
+# before Xcode runs the UI tests on this simulator.
+xcrun simctl bootstatus "$device" -b &
+boot_pid=$!
+"${build[@]}" -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+wait "$boot_pid"
+boot_pid=
 "${build[@]}" -configuration Debug -destination "platform=iOS Simulator,id=$device" \
   -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=NO test
 python3 -B scripts/verify.py build/Build/Products/Release-iphoneos/Fieldpin.app \

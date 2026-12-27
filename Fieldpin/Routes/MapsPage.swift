@@ -101,7 +101,7 @@ struct MapsPage: View {
         if !model.jobs.isEmpty { return "Keep your watch nearby." }
         if link.model == nil { return "Pair your watch to use this map offline." }
         if !model.authorized { return "Send this map to your selected watch." }
-        if model.installed(.wayloom) { return "Open Wayloom for your live position and track." }
+        if model.installed(.wayloom) { return "Open Wayloom. A blue dot means GPS is ready." }
         if !link.connected { return "Saved here. Open Wayloom when your watch reconnects." }
         return "Open Wayloom on your watch to finish syncing."
     }
@@ -171,11 +171,11 @@ private struct MapHelp: View {
                     Text("To see streets inside a Garmin activity, add the optional Wayloom Workout data field. Open its screen once near Fieldpin.")
                 } header: { Text("Before heading out").foregroundStyle(Color.quietInk) }
                 Section {
-                    Text("Your watch shows north up, your position and the path you’ve traveled. Streets and paths are simplified. Some details may be missing.")
-                    Text("Use Planned routes for turn cues. Nearby maps alone don’t calculate directions or reroute you.")
+                    Text("A solid blue dot means the watch has GPS. Drag or tap a street to move. Tap the target to follow yourself.")
+                    Text("The map faces north. Streets are simplified. Planned routes add turn cues without automatic rerouting.")
                 } header: { Text("On the move").foregroundStyle(Color.quietInk) }
                 Section {
-                    Text("For up to two minutes, Wayloom can show an iPhone estimate rounded to a 50 m grid. Only watch GPS draws the trail.")
+                    Text("Opening Maps can refresh the hollow ring on Wayloom. This iPhone estimate is rounded to 50 m and expires after two minutes. Only watch GPS draws the trail.")
                     Text("Your iPhone requests nine public tiles from OpenFreeMap. The service sees the area, your IP address and the app name. No track or exact GPS fix is sent.")
                     Link("OpenFreeMap privacy", destination: URL(string: "https://openfreemap.org/privacy/")!)
                     MapCredits()
