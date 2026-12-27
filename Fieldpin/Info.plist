@@ -35,8 +35,10 @@
     <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
     <key>UIAppFonts</key><array><string>Gabarito.ttf</string></array>
     <key>UIBackgroundModes</key><array><string>bluetooth-central</string></array>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>With Automatic map sync on, Fieldpin can replace your saved streets when you leave the area, even in the background. OpenFreeMap sees your rough area and IP address.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>Save nearby streets and send a temporary location estimate to your watch while GPS starts. OpenFreeMap receives only a rough area.</string>
+    <string>Save nearby streets and send a temporary location estimate to your watch while GPS starts. OpenFreeMap sees your rough area and IP address when you download streets.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>Connect your chosen Garmin watch to send maps and routes, control the camera and use your Home Assistant favorites.</string>
     <key>NSCameraUsageDescription</key>

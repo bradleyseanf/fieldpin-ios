@@ -6,11 +6,19 @@ Open Wayloom outside. The blue position marker and lime trail use your watch’s
 
 1. In Fieldpin, open **Maps** and tap **Use my area**. Allow location and wait for the streets to appear.
 2. Open Wayloom on your paired watch. Keep your phone nearby with Fieldpin open for the first transfer.
-3. When the watch says **Map saved**, you can leave your phone behind. Use **Update my area** before traveling elsewhere.
+3. When the watch says **Map saved**, you can leave your phone behind. Tap **Update my area** when you arrive somewhere new.
 
-A trail works without downloaded streets. **Get map** can take you to Maps while Fieldpin is open. After a new pairing, use **Send to watch** to authorize that watch. **Remove map** deletes the phone copy. The watch copy is independent.
+A trail works without downloaded streets. If you saved a map before Fieldpin 1.2, tap **Update my area** once to add street and trail names. With Wayloom 1.3 or newer the name above the scale follows your position, even when you pan. It appears only for a clear GPS match. Some places have no name on the map.
+
+On the watch, tap **Get streets** if no area has been saved or **Update area** outside your map. Keep Fieldpin open on the phone. After a new pairing, use **Send to watch** to authorize that watch. **Remove map** deletes the phone copy. The watch copy is independent.
 
 If you see **Last location** or **Approximate**, allow time for a fresh fix. Open Maps to refresh the temporary iPhone estimate on your saved area. A hollow ring is an estimate. A solid blue dot and **GPS ready** confirm a live watch fix. Only fresh watch positions draw the trail. Sync the watch in Garmin Connect and step outside with a clear view of the sky. Check the watch’s own Run activity if Wayloom cannot get a fix. [Garmin GPS help](https://www8.garmin.com/manuals/webhelp/GUID-2CF5620C-E585-4E0A-9CC3-9565533EEE4D/EN-US/GUID-475E6349-9762-452A-B5B0-43AD12F8F68A.html)
+
+## Automatic map sync
+
+After saving an area, you can turn on **Automatic map sync**. It starts off. Fieldpin checks your current area when you open Maps and can refresh maps older than a week. With **Always** and **Precise Location** enabled for Fieldpin and **Background App Refresh** available, iOS can also wake Fieldpin near the edge of the map. This uses the same OpenFreeMap downloads as a manual update. See [privacy](../PRIVACY.md#maps).
+
+Background updates can be delayed. Open **Maps** after a trip to check. Open Wayloom near the phone for the transfer. Each device keeps one area and replaces it only when the new copy is ready. Replacing a map leaves the current walk visible. If you switch sync off, the last map stays available.
 
 ## During a Garmin workout
 
@@ -18,7 +26,7 @@ Use [Wayloom Workout](https://github.com/bradleyseanf/garmin-wayloom/blob/main/d
 
 ## Map data
 
-When you save or refresh your area, your phone requests a small group of public tiles from [OpenFreeMap](https://openfreemap.org/). The service sees the approximate area and your IP address. Fieldpin simplifies streets, paths and water locally for the watch. The downloaded area is intended for orientation. It can omit details and does not calculate directions to destinations. Map data © [OpenMapTiles](https://openmaptiles.org/) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](../licenses/ODbL-1.0.txt).
+When you save or refresh your area, your phone requests a small group of public tiles from [OpenFreeMap](https://openfreemap.org/). The service sees the approximate area and your IP address. Fieldpin simplifies streets, paths and water and matches available names locally. The downloaded area is intended for orientation. It can omit details and does not calculate directions to destinations. Map data © [OpenMapTiles](https://openmaptiles.org/) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](../licenses/ODbL-1.0.txt).
 
 ## Optional planned routes
 

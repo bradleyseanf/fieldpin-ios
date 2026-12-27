@@ -39,6 +39,9 @@ final class CameraModel: ObservableObject {
     @Published var settingsNeeded = false
 
     private var gate = SessionGate()
+    // A watch-enabled session can still have a movie started on the phone.
+    private enum WatchMovie { case none, requested, disconnected }
+    private var watchMovie = WatchMovie.none
     private var opening: Task<Void, Never>?
     private var id: UUID?
     private struct Sample {
@@ -46,6 +49,7 @@ final class CameraModel: ObservableObject {
         let variants: [Int: String]
         var source: ViewfinderSample?
     }
+    private let finder = FinderLink()
     private var sequence: ViewfinderSequence?
     private var preparing: Task<Void, Never>?
     private var budget = ViewfinderJPEG.maxBytes
@@ -163,6 +167,7 @@ final class CameraModel: ObservableObject {
         opening = nil
         id = nil
         gate = SessionGate()
+        watchMovie = .none
         target = nil
         requestedPreview = false
         sendingPreview = false
@@ -183,7 +188,15 @@ final class CameraModel: ObservableObject {
         format = nil
         gate = SessionGate()
         image = nil
-        if phase == .video { perform("stop") }
+        if watchMovie == .requested { watchMovie = .disconnected }
+        stopDisconnectedMovie()
+    }
+
+    // A disconnect can precede AVCapture's didStartRecording. Keep that
+    // cancellation through a reconnect, then stop exactly once when possible.
+    private func stopDisconnectedMovie() {
+        guard watchMovie == .disconnected, phase == .video else { return }
+        if !perform("stop") { close() }
     }
 
     private func inform(_ text: String) {
@@ -219,6 +232,12 @@ final class CameraModel: ObservableObject {
             sendingPreview = false
             image = nil
             stopFeed()
+        case .finder(let time, let shot):
+            if requestedPreview, finder.display == shot.display, phase != .busy,
+               UIApplication.shared.applicationState == .active {
+                if !sendingPreview { fieldSignal("previewReady"); sendingPreview = true }
+                finder.add(shot, at: time)
+            }
         case .viewfinder(let time, let source):
             if requestedPreview, format == .jpeg {
                 if !sendingPreview { fieldSignal("previewReady"); sendingPreview = true }
@@ -238,16 +257,20 @@ final class CameraModel: ObservableObject {
         case .recording:
             phase = .video
             videoBegan = Date()
+            stopDisconnectedMovie()
         case .saving:
+            watchMovie = .none
             phase = .busy
             notice = "Saving"
         case .saved:
+            watchMovie = .none
             fieldSignal("saved")
             phase = .ready
             videoBegan = nil
             receipt = (Date(), "saved")
             inform("Saved to Photos")
         case .error(let text):
+            watchMovie = .none
             fieldSignal("cameraError")
             phase = .ready
             videoBegan = nil
@@ -274,6 +297,10 @@ final class CameraModel: ObservableObject {
 
     @discardableResult
     func perform(_ action: String) -> Bool {
+        perform(action, fromWatch: false)
+    }
+
+    private func perform(_ action: String, fromWatch: Bool) -> Bool {
         guard let id, UIApplication.shared.applicationState == .active else { return false }
         if action == "stop" {
             guard phase == .video else { return false }
@@ -283,6 +310,7 @@ final class CameraModel: ObservableObject {
         }
         stopFeed()
         if action == "flip" { image = nil }
+        watchMovie = action == "start" && fromWatch ? .requested : .none
         phase = .busy
         receipt = nil
         showNotice?.cancel()
@@ -293,9 +321,10 @@ final class CameraModel: ObservableObject {
 
     func handle(_ packet: Packet, link: WatchLink) {
         guard packet.peer == .stillcue else { return }
-        stopFeed()
         let active = showing && target != nil && link.identity == target &&
             UIApplication.shared.applicationState == .active
+        let screen = active && requestedPreview ? FinderFeed.screen(packet, session: gate.id) : nil
+        stopFeed(preserving: packet.operation == "frame" ? screen : nil)
         var fields = packet.reply("camera", session: active ? gate.id : 0)
         guard active else {
             fields["mode"] = "off"
@@ -309,7 +338,7 @@ final class CameraModel: ObservableObject {
             if !gate.consume(packet) {
                 fieldSignal(packet.session != gate.id ? "sessionMismatch" : "timingOrDuplicate")
                 rejected = true
-            } else if !(packet.zoomTenths.map { magnify($0) } ?? perform(packet.operation)) {
+            } else if !(packet.zoomTenths.map { magnify($0) } ?? perform(packet.operation, fromWatch: true)) {
                 fieldSignal("cameraBusy")
                 rejected = true
             } else {
@@ -337,7 +366,16 @@ final class CameraModel: ObservableObject {
                 previewReport(frames: stats.frames, milliseconds: stats.milliseconds)
             }
             #endif
-            if let id, let selected = CameraFeed.requestedFormat(packet, session: gate.id) {
+            if let id, let screen {
+                if packet.operation == "sync" {
+                    fields["detail"] = 1
+                    fields["probe"] = FinderFeed.probe
+                }
+                image = nil
+                format = nil
+                finder.warm(screen)
+                engine.requestFrames(id: id, native: true, budget: budget, display: screen)
+            } else if let id, let selected = CameraFeed.requestedFormat(packet, session: gate.id) {
                 if selected != format {
                     image = nil
                     format = selected
@@ -348,6 +386,16 @@ final class CameraModel: ObservableObject {
         fields["seconds"] = Int(max(0, now.timeIntervalSince(videoBegan ?? now)))
         if rejected { fields["result"] = "check" }
         else if let receipt, now.timeIntervalSince(receipt.0) < 6 { fields["result"] = receipt.1 }
+        if screen != nil, phase != .busy, link.connected, let id,
+           let stream = FinderFeed(packet, session: gate.id, now: now) {
+            finder.start(stream, headers: fields, on: link) { [weak self, weak link] in
+                guard let self, self.id == id, self.requestedPreview, self.showing, self.phase != .busy,
+                      self.gate.id == stream.session, self.target != nil,
+                      let link, self.target == link.identity, link.connected else { return false }
+                return UIApplication.shared.applicationState == .active
+            }
+            return
+        }
         if sendingPreview, let image, packet.operation == "frame", packet.session == gate.id,
            let side = packet.value, (0..<1).contains(now.timeIntervalSince(image.time)), phase != .busy {
             if let permission = CameraFeed(packet: packet, session: gate.id, sample: image.time, now: now),
@@ -380,7 +428,8 @@ final class CameraModel: ObservableObject {
         }
     }
 
-    private func stopFeed() {
+    private func stopFeed(preserving screen: Int? = nil) {
+        finder.retire(preserving: screen)
         transmission = UUID()
         preparing?.cancel()
         preparing = nil

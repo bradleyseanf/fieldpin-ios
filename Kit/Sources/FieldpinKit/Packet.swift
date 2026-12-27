@@ -25,10 +25,11 @@ public struct Packet {
     public let index: Int?
     public let value: Int?
     public let mapDigest: String?
+    public let reference: Int?
     public let previewPaints: (frames: Int, milliseconds: Int)?
 
     public init?(_ raw: [AnyHashable: Any], from peer: Peer, now: Int = Packet.now) {
-        guard raw.count <= 8, Self.integer(raw["v"]) == 1,
+        guard raw.count <= (raw["r"] == nil ? 8 : 9), Self.integer(raw["v"]) == 1,
               let op = raw["op"] as? String, op.utf8.count <= 12,
               let id = Self.integer(raw["id"]), id > 0,
               let t = Self.integer(raw["t"]), abs(t - now) <= 60,
@@ -45,7 +46,7 @@ public struct Packet {
                 digest = value
             }
         case (.wayloom, "apart"), (.wayrun, "apart"):
-            guard sid > 0, let index, (0..<20).contains(index) else { return nil }
+            guard sid > 0, let index, (0..<27).contains(index) else { return nil }
         case (.wayloom, "astored"), (.wayrun, "astored"):
             guard sid > 0 else { return nil }
         case (.stillcue, "sync"), (.roomtap, "sync"), (.wayloom, "sync"): break
@@ -64,6 +65,12 @@ public struct Packet {
         case (.wayloom, "done"): break
         default: return nil
         }
+        if raw["r"] != nil {
+            guard peer == .stillcue, op == "frame", sid > 0, index == 7,
+                  value == 390 || value == 454, let ack = Self.integer(raw["r"]),
+                  (1...65_535).contains(ack), raw.count < 9 || raw["q"] != nil else { return nil }
+            reference = ack
+        } else { reference = nil }
         if raw["q"] != nil {
             guard peer == .stillcue, op == "frame", sid > 0, let packed = Self.integer(raw["q"]),
                   (1...1200).contains(packed / 100_000),

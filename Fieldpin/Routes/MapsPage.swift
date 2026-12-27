@@ -66,7 +66,7 @@ struct MapsPage: View {
         .alert("Map unavailable", isPresented: Binding(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
             if model.needsSettings {
                 Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
-            } else {
+            } else if model.retryDownload {
                 Button("Try again") { model.useMyArea() }
             }
             Button("Cancel", role: .cancel) { model.problem = nil }
@@ -101,9 +101,39 @@ struct MapsPage: View {
         if !model.jobs.isEmpty { return "Keep your watch nearby." }
         if link.model == nil { return "Pair your watch to use this map offline." }
         if !model.authorized { return "Send this map to your selected watch." }
-        if model.installed(.wayloom) { return "Open Wayloom. A blue dot means GPS is ready." }
+        if model.installed(.wayloom) {
+            if model.map?.supportsNames == false { return "Update once to add street and trail names." }
+            return "A blue dot means GPS is ready."
+        }
         if !link.connected { return "Saved here. Open Wayloom when your watch reconnects." }
         return "Open Wayloom on your watch to finish syncing."
+    }
+
+    private var syncDetail: String {
+        if model.deferred { return "Update paused. Your last map is still available." }
+        switch model.coverage {
+        case .disabled: return "Replace this map as you travel. OpenFreeMap sees your rough area and IP address."
+        case .permission: return "Allow Precise Location to refresh nearby streets."
+        case .foreground: return "Updates when you open Maps. For background updates, allow Always and Background App Refresh."
+        case .background: return "Updates near the edge of this area, even in the background."
+        case .failed: return "Background updates paused. Open Maps to refresh."
+        }
+    }
+
+    private var automaticSync: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Toggle("Automatic map sync", isOn: Binding(get: { model.automatic },
+                                                        set: { model.setAutomatic($0) }))
+                .font(.headline).tint(.pine).frame(minHeight: 44)
+                .accessibilityIdentifier("area.automatic")
+                .disabled(!model.automatic && model.busy)
+            Text(syncDetail).font(.subheadline).foregroundStyle(Color.quietInk)
+                .fixedSize(horizontal: false, vertical: true)
+            if model.coverage == .permission || model.coverage == .foreground {
+                Button("Location settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+                    .font(.headline).frame(minHeight: 44)
+            }
+        }
     }
 
     private func savedArea(_ area: NearbyArea) -> some View {
@@ -116,7 +146,7 @@ struct MapsPage: View {
                                 Image(systemName: "arrow.up.left.and.arrow.down.right")
                                     .padding(13).background(.thinMaterial, in: Circle()).padding(13)
                             }
-                            .frame(height: max(235, min(space.size.height * 0.51, 425)))
+                            .frame(height: max(204, min(space.size.height * 0.405, 364)))
                             .clipShape(RoundedRectangle(cornerRadius: 27))
                     }.accessibilityLabel("Explore saved map").privacySensitive()
                     VStack(alignment: .leading, spacing: 8) {
@@ -144,6 +174,7 @@ struct MapsPage: View {
                             Text(date, format: .dateTime.month(.abbreviated).day().year())
                         }.font(.footnote).foregroundStyle(Color.quietInk)
                     }
+                    if model.authorized { automaticSync }
                     Button { about = true } label: { MapAttribution() }.buttonStyle(.plain)
                 }
                 .padding(.horizontal, 22).padding(.top, 12).padding(.bottom, 32)
@@ -168,14 +199,16 @@ private struct MapHelp: View {
             List {
                 Section {
                     Text("Tap Use my area and open Wayloom on your watch. The map transfers automatically. Once saved, you can leave your phone behind.")
+                    Text("Automatic map sync is off by default. Turn it on to replace this area as you travel. With Always access, iOS can wake Fieldpin near the edge. Otherwise, open Maps to check.")
                     Text("To see streets inside a Garmin activity, add the optional Wayloom Workout data field. Open its screen once near Fieldpin.")
                 } header: { Text("Before heading out").foregroundStyle(Color.quietInk) }
                 Section {
-                    Text("A solid blue dot means the watch has GPS. Drag or tap a street to move. Tap the target to follow yourself.")
+                    Text("The blue dot shows your GPS position. A green line traces your walk until you exit. Drag to look around. Tap the target to return.")
+                    Text("When your position matches a named street or trail, its name appears above the scale.")
                     Text("The map faces north. Streets are simplified. Planned routes add turn cues without automatic rerouting.")
                 } header: { Text("On the move").foregroundStyle(Color.quietInk) }
                 Section {
-                    Text("Opening Maps can refresh the hollow ring on Wayloom. This iPhone estimate is rounded to 50 m and expires after two minutes. Only watch GPS draws the trail.")
+                    Text("Opening Maps can refresh the hollow ring on Wayloom. This iPhone estimate is rounded to 50 m and expires after two minutes. Only watch GPS draws the trail. Background map updates never send a location marker.")
                     Text("Your iPhone requests nine public tiles from OpenFreeMap. The service sees the area, your IP address and the app name. No track or exact GPS fix is sent.")
                     Link("OpenFreeMap privacy", destination: URL(string: "https://openfreemap.org/privacy/")!)
                     MapCredits()

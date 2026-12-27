@@ -241,8 +241,9 @@ public struct RoutePackage: Sendable {
         self.init(encoded: try trail.encoded())
     }
 
-    public init(_ area: NearbyArea) throws {
-        self.init(encoded: try area.encoded())
+    public init(_ area: NearbyArea, names: Bool = false) throws {
+        let bytes = try names ? area.encodedWithNames() : area.encoded()
+        self.init(encoded: bytes)
     }
 
     private init(encoded data: Data) {

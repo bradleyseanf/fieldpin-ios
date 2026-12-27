@@ -1,7 +1,7 @@
 import Foundation
 
 // A bounded reader for the line and polygon subset of Mapbox Vector Tile 2.1.
-// Raw tiles are short-lived. Only simplified drawing coordinates are retained.
+// Raw tiles are short-lived. Only drawing coordinates and verified local names survive.
 private struct Proto {
     let bytes: [UInt8]
     var index: Int
@@ -77,12 +77,16 @@ struct VectorTile {
         let kind: MapLine.Kind
         let points: [GridPoint]
         let weight: Int
+        let road: MapNames.Road
+        let name: MapNames.Source
     }
+    private(set) var labels: [Shape] = []
     private var commands = 0
     private var output: [Shape] = []
     private var featureCount = 0
 
     mutating func decode(_ data: Data, at tile: AreaGrid.Tile, for area: AreaGrid) throws -> [Shape] {
+        self = VectorTile()
         var all = try Proto(data)
         var layers = 0
         while all.more {
@@ -105,7 +109,8 @@ struct VectorTile {
             if key == 10 { name = try p.string(); break }
             try p.skip(key)
         }
-        guard name == "water" || name == "transportation" else { return }
+        let labelsOnly = name == "transportation_name"
+        guard name == "water" || name == "transportation" || labelsOnly else { return }
         var keys: [String] = []
         var values: [String] = []
         var extent = 4096
@@ -137,19 +142,21 @@ struct VectorTile {
                 featureCount += 1
                 guard featureCount < 65_536 else { throw AreaError.invalid }
                 if featureCount % 128 == 0 { try Task.checkCancellation() }
-                try feature(try p.block(), water: name == "water", keys: keys, values: values,
-                            extent: extent, tile: tile, area: area)
+                try feature(try p.block(), water: name == "water", labelsOnly: labelsOnly,
+                            keys: keys, values: values, extent: extent, tile: tile, area: area)
             } else { try p.skip(key) }
         }
     }
 
-    private mutating func feature(_ input: Proto, water: Bool, keys: [String], values: [String],
-                                  extent: Int, tile: AreaGrid.Tile, area: AreaGrid) throws {
+    private mutating func feature(_ input: Proto, water: Bool, labelsOnly: Bool,
+                                  keys: [String], values: [String], extent: Int, tile: AreaGrid.Tile, area: AreaGrid) throws {
         var p = input
         var type = 0
         var geometry: Proto?
         var road = ""
         var sub = ""
+        var localName: String?
+        var conflicting = false
         var hidden = false
         while p.more {
             let key = try p.word()
@@ -162,6 +169,9 @@ struct VectorTile {
                     let k = try tags.word(), v = try tags.word()
                     guard count <= 128, k < keys.count, v < values.count else { throw AreaError.invalid }
                     switch keys[k] {
+                    case "name":
+                        if let localName, localName != values[v] { conflicting = true }
+                        localName = values[v]
                     case "class": road = values[v]
                     case "subclass": sub = values[v]
                     case "brunnel" where values[v] == "tunnel": hidden = true
@@ -189,13 +199,17 @@ struct VectorTile {
             default: return
             }
         }
+        guard !labelsOnly || localName != nil else { return }
+        let name = MapNames.Source(water ? nil : localName, conflicting: conflicting)
+        let descriptor = MapNames.Road(category: road, subtype: sub)
         var x = 0, y = 0
         var points: [GridPoint] = []
         func flush(_ closed: Bool) throws {
             guard points.count >= (water ? 3 : 2), closed == water else { return }
             if closed, let first = points.first, first != points.last { points.append(first) }
-            guard output.count < 40_000 else { throw AreaError.invalid }
-            output.append(Shape(kind: kind, points: points, weight: weight))
+            guard output.count + labels.count < 40_000 else { throw AreaError.invalid }
+            let shape = Shape(kind: kind, points: points, weight: weight, road: descriptor, name: name)
+            if labelsOnly { labels.append(shape) } else { output.append(shape) }
         }
         while path.more {
             let packed = try path.word()

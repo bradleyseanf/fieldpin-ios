@@ -47,7 +47,7 @@ def source():
     require(info["NSAppTransportSecurity"] == {"NSAllowsLocalNetworking": True}, "Review transport policy.")
     require(info["UIBackgroundModes"] == ["bluetooth-central"], "Unexpected background mode.")
     keys = {k[2:-16] for k in info if k.startswith("NS") and k.endswith("UsageDescription") and info[k].strip()}
-    require(keys == {"BluetoothAlways", "LocationWhenInUse", "Camera", "PhotoLibraryAdd", "Microphone",
+    require(keys == {"BluetoothAlways", "LocationWhenInUse", "LocationAlwaysAndWhenInUse", "Camera", "PhotoLibraryAdd", "Microphone",
                      "LocalNetwork"}, "Review permissions and their explanations.")
     schemes = {s for item in info["CFBundleURLTypes"] for s in item["CFBundleURLSchemes"]}
     require(schemes == {"fieldpin-ciq", "com.bradleyseanf.fieldpin"}, "Review callback schemes.")

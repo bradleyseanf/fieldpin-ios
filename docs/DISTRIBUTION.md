@@ -11,6 +11,7 @@ Use an iPhone with a current Garmin Connect installation and test both Venu 4 si
 | Setup | Cancel, select, confirm, relaunch and forget a watch. A replacement watch needs a new sharing choice. |
 | Privacy | Deny each permission, then restore it. Verify that the UI remains usable. No camera access after leaving the viewfinder. |
 | Wayloom | Download a public area, interrupt and resume the transfer, get a fresh outdoor fix, disconnect the phone and exit the map with Back. |
+| Maps on the move | Check a street, a trail and an ambiguous intersection. Pan away and recenter. Test an upgrade from a nameless area. Check opt-in, foreground-only updates, a real boundary crossing, a locked phone, switching watches and opting out. |
 | Wayloom Workout | Open the one-field data screen during an activity. Confirm the field receives its own map and Garmin records only one activity. |
 | Stillcue | Test selfie, rear lens, the dial, local tap focus, timer, shutter, Photos, silent video and microphone. Check live view after slow delivery, stop, reconnect and lock. |
 | Roomtap | Use a separate safe test system. Verify sign-in, cancellation, a dimmer, color selection, a delayed light response, lost connectivity, token renewal and sign-out. |

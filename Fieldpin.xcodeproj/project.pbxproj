@@ -23,6 +23,7 @@
 		4CCA2D422FC3DC14B9E16371 /* FieldpinTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B90750ED37D0E5F40342A4E /* FieldpinTests.swift */; };
 		51C530E203E40746CDF5F392 /* MapsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44945C86E008D934568908A7 /* MapsPage.swift */; };
 		643E2DC26B8549708B5C9F22 /* RouteMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FDE5C04523EFB15B23833D /* RouteMap.swift */; };
+		672FEE81900AFBE0A0901A36 /* AreaBoundary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C0643266316791092169F75 /* AreaBoundary.swift */; };
 		67AA26E5999AB1826979ECE2 /* CoffeeTip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F8829D5F6C2B1211D649E94 /* CoffeeTip.swift */; };
 		6BF7C740C7F57D1782694FE9 /* OpenCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1639D5771F3D377E01D323F0 /* OpenCamera.swift */; };
 		787A55B000D74F48E257E56D /* LightSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CDCF53443278124A585F082 /* LightSheet.swift */; };
@@ -42,6 +43,7 @@
 		DE6D5066A6E0DDBDCD1D313F /* PrivateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A01B18631031B0CBDA23B7 /* PrivateStore.swift */; };
 		EBA1D9F82D9336CA9339584A /* ConnectIQ in Frameworks */ = {isa = PBXBuildFile; productRef = 51D8038D859E4F350727C8DB /* ConnectIQ */; };
 		F610E1F9E6D304485F4E8A8D /* CaptureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92C295E7B94F9D9F98B2423 /* CaptureEngine.swift */; };
+		F891FF1CB6C6575ABF05D7AD /* FinderLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BE3ABFE4FB6B7EACF15FEEB /* FinderLink.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,6 +71,7 @@
 		1639D5771F3D377E01D323F0 /* OpenCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCamera.swift; sourceTree = "<group>"; };
 		211AD4926B260A2A117DF8F1 /* HomeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModel.swift; sourceTree = "<group>"; };
 		2BA793BB99D50B4A3B9F56C9 /* WatchRadio.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WatchRadio.h; sourceTree = "<group>"; };
+		2C0643266316791092169F75 /* AreaBoundary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaBoundary.swift; sourceTree = "<group>"; };
 		2CCE2B749CF98F845A7C6AFF /* CameraModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraModel.swift; sourceTree = "<group>"; };
 		384DA25E5EDFD02E77D0639E /* HomePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomePage.swift; sourceTree = "<group>"; };
 		3B90750ED37D0E5F40342A4E /* FieldpinTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldpinTests.swift; sourceTree = "<group>"; };
@@ -81,6 +84,7 @@
 		50F690C7B65F07EEB5AFBE78 /* AreaModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaModel.swift; sourceTree = "<group>"; };
 		57F929895155968941BB1709 /* Gabarito.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Gabarito.ttf; sourceTree = "<group>"; };
 		587AE524AE94AF1BD480ABBE /* RouteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteModel.swift; sourceTree = "<group>"; };
+		5BE3ABFE4FB6B7EACF15FEEB /* FinderLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderLink.swift; sourceTree = "<group>"; };
 		5E088C2359A8F7F4623F90FF /* Host.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Host.swift; sourceTree = "<group>"; };
 		67AE3D3901676DFF539A72B3 /* Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guide.swift; sourceTree = "<group>"; };
 		6AEEF5FAD33F448BB27E0709 /* WatchRadio.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WatchRadio.m; sourceTree = "<group>"; };
@@ -215,6 +219,7 @@
 				2CCE2B749CF98F845A7C6AFF /* CameraModel.swift */,
 				FD7B21DEADB7B155007F698F /* CameraPage.swift */,
 				F92C295E7B94F9D9F98B2423 /* CaptureEngine.swift */,
+				5BE3ABFE4FB6B7EACF15FEEB /* FinderLink.swift */,
 				1639D5771F3D377E01D323F0 /* OpenCamera.swift */,
 				F223AEBDB5EE523C851B534A /* Viewfinder.swift */,
 				4C05A3F998F8A793740C834D /* ZoomDial.swift */,
@@ -237,6 +242,7 @@
 		EEC118D33510987E0B865170 /* Routes */ = {
 			isa = PBXGroup;
 			children = (
+				2C0643266316791092169F75 /* AreaBoundary.swift */,
 				50F690C7B65F07EEB5AFBE78 /* AreaModel.swift */,
 				44945C86E008D934568908A7 /* MapsPage.swift */,
 				12FDE5C04523EFB15B23833D /* RouteMap.swift */,
@@ -443,6 +449,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				672FEE81900AFBE0A0901A36 /* AreaBoundary.swift in Sources */,
 				3B0356EE16449888C4C32DDE /* AreaModel.swift in Sources */,
 				06C60ACB462123EC4A79A2CB /* CameraModel.swift in Sources */,
 				125CFE70394D99D94B87182F /* CameraPage.swift in Sources */,
@@ -451,6 +458,7 @@
 				C6426E14F7C76199E0A111C8 /* Dashboard.swift in Sources */,
 				4BBB586628EB8DD8BBD4979B /* Design.swift in Sources */,
 				78EE8D6899BE799F8BC93CCF /* FieldpinApp.swift in Sources */,
+				F891FF1CB6C6575ABF05D7AD /* FinderLink.swift in Sources */,
 				33C5881BE3ABB5BBF2AD011E /* Guide.swift in Sources */,
 				2E61596D98F015E8AC345327 /* HomeModel.swift in Sources */,
 				458A5BA63E7C7833A346EFD8 /* HomePage.swift in Sources */,
@@ -625,11 +633,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				FIELDPIN_BUILD_DATE = "2026-12-27";
 				INFOPLIST_FILE = Fieldpin/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin;
 				PRODUCT_NAME = Fieldpin;
 				SDKROOT = iphoneos;
@@ -643,11 +651,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				FIELDPIN_BUILD_DATE = "2026-12-27";
 				INFOPLIST_FILE = Fieldpin/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin;
 				PRODUCT_NAME = Fieldpin;
 				SDKROOT = iphoneos;

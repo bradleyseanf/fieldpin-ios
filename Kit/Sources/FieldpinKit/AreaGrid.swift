@@ -58,7 +58,7 @@ struct AreaGrid: Sendable {
 
 public enum NearbyMaps {
     private static let host = "https://tiles.openfreemap.org/planet"
-    private static let agent = "Fieldpin/1.1 (https://github.com/bradleyseanf/fieldpin-ios)"
+    private static let agent = "Fieldpin/1.2 (https://github.com/bradleyseanf/fieldpin-ios)"
 
     private static func request(_ url: URL) -> URLRequest {
         var request = URLRequest(url: url, timeoutInterval: 16)
@@ -81,8 +81,8 @@ public enum NearbyMaps {
         return String(token)
     }
 
-    // Only called by a deliberate download gesture, never on app launch, during
-    // a workout, in a background task or when the watch requests a saved area.
+    // The caller gates downloads on an explicit gesture or the selected
+    // watch’s opt-in. A radio poll alone cannot request new tiles.
     public static func download(latitude: Double, longitude: Double,
                                 progress: @escaping @Sendable (Int) async -> Void) async throws -> NearbyArea {
         let grid = try AreaGrid(latitude: latitude, longitude: longitude)

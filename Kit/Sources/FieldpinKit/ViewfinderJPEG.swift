@@ -5,6 +5,8 @@ import Foundation
 public enum ViewfinderJPEG {
     public static let maxBytes = 1_392
     static let maxDetailBytes = 2_304
+    static let finderLimit = 2_720
+    static let finderSides = sides + [208, 224, 240]
     public static let sides = [64, 80, 96, 112, 128, 144, 160, 176, 192]
 
     /// Inputs are centered, upright, full-range Y and interleaved CbCr.
@@ -211,9 +213,11 @@ extension ViewfinderJPEG {
 
     /// Inputs are square full-range JPEG planes. Use the simpler packer
     /// for tile atlases. A very small budget can still require a smaller side.
-    static func packSharp(side: Int, y: [UInt8], uv: [UInt8], budget: Int, quality: Int = 20) -> Data? {
-        guard sides.contains(side), y.count == side * side, uv.count == side * side / 2,
-            (128...maxDetailBytes).contains(budget), (13...78).contains(quality)
+    static func packSharp(side: Int, y: [UInt8], uv: [UInt8], budget: Int, quality: Int = 20, atlas: Bool = false,
+                          weights: [Float]? = nil) -> Data? {
+        guard finderSides.contains(side), weights == nil || weights?.count == side * side / 256,
+            y.count == side * side, uv.count == side * side / 2,
+            (128...finderLimit).contains(budget), (13...78).contains(quality)
         else { return nil }
         let radius = Double(side) / 2
         let light = quantizers(JPEGTables.luma, quality: quality)
@@ -224,15 +228,28 @@ extension ViewfinderJPEG {
         var previous = [0, 0, 0]
         // A mild Laplacian boost in the luma DCT. DC is unchanged and
         // higher frequencies get more contrast before bilinear enlargement.
+        let focus = atlas || side > 192 || budget > maxDetailBytes
+        let opening = !atlas && side == 192 && budget > maxDetailBytes
+        let stabilizer: [Float] = JPEGTables.zigzag.map {
+            guard focus else { return 1 }
+            let u = $0 % 8, v = $0 / 8
+            switch u * u + v * v {
+            case 1: return atlas ? 5 : opening ? 8 : 14
+            case 2: return atlas ? 2.5 : opening ? 3 : 4
+            case 4, 5: return 1.6
+            default: return 1
+            }
+        }
         let adj: [Double] = JPEGTables.zigzag.map {
             let u = Double($0 % 8) * Double.pi / 8
             let v = Double($0 / 8) * Double.pi / 8
-            return 1.0 + 0.24 * (2.0 - cos(u) - cos(v))
+            return 1.0 + (opening ? 0.095 : focus ? 0.065 : 0.24) * (2.0 - cos(u) - cos(v))
         }
         terms.reserveCapacity(side * side / 3)
         blocks.reserveCapacity(side * side / 256 * 6)
         for row in stride(from: 0, to: side, by: 16) {
             for col in stride(from: 0, to: side, by: 16) {
+                let blockWeight = weights?[(row / 16) * (side / 16) + col / 16] ?? 1
                 for i in 0..<6 {
                     let channel = max(0, i - 3)
                     let luma = channel == 0
@@ -244,11 +261,16 @@ extension ViewfinderJPEG {
                     let v = Double(r + b) - radius
                     let dx = max(0, abs(u) - Double(b) - 1)
                     let dy = max(0, abs(v) - Double(b) - 1)
-                    let visible = dx * dx + dy * dy <= radius * radius
+                    let visible = atlas || dx * dx + dy * dy <= radius * radius
                     let d = (u * u + v * v) / (radius * radius)
-                    // Center blocks can spend up to three times as many
-                    // bits for equal squared-error reduction as rim blocks.
-                    let w = (luma ? 1.0 : 0.8) * (1 + 2 * max(0, 1.0 - d * 1.3))
+                    // Keep more detail near the center on full refreshes,
+                    // especially when motion prevents native tile reuse.
+                    let w: Double
+                    if opening {
+                        w = 1 + 8 * max(0, 1 - d * 2.5)
+                    } else {
+                        w = (luma ? 1.0 : (focus ? 1.35 : 0.8)) * (atlas ? 1 : 1 + (focus ? 0.75 : 2) * max(0, 1.0 - d * 1.3))
+                    }
                     var dc = previous[channel]
                     let start = terms.count
                     if visible {
@@ -267,7 +289,7 @@ extension ViewfinderJPEG {
                             terms.append(
                                 Term(
                                     value: k, index: j, size: Int.bitWidth - abs(k).leadingZeroBitCount,
-                                    benefit: Float(saved)))
+                                    benefit: Float(saved) * stabilizer[j]))
                         }
                     }
                     let delta = dc - previous[channel]
@@ -276,7 +298,7 @@ extension ViewfinderJPEG {
                     blocks.append(
                         CodingBlock(
                             dc: delta, light: luma, start: start, end: terms.count,
-                            dcBits: (luma ? lightDC : colorDC)[n].length + n, weight: Float(w)))
+                            dcBits: (luma ? lightDC : colorDC)[n].length + n, weight: Float(w) * blockWeight))
                 }
             }
         }

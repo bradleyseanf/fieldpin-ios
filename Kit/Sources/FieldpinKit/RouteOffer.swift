@@ -24,12 +24,12 @@ public struct RouteOffer {
         expires = now + 300
     }
 
-    public init(map: NearbyArea, peer: Peer, watch: Data, now: Int = Packet.now) throws {
+    public init(map: NearbyArea, peer: Peer, watch: Data, names: Bool = false, now: Int = Packet.now) throws {
         guard peer == .wayloom || peer == .wayrun else { throw AreaError.invalid }
         self.watch = watch
         self.peer = peer
         area = true
-        package = try RoutePackage(map)
+        package = try RoutePackage(map, names: names)
         id = Packet.freshID()
         expires = now + 300
     }

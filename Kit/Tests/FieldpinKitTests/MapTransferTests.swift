@@ -125,4 +125,42 @@ final class MapTransferTests: XCTestCase {
         XCTAssertNotNil(job.respond(ack, watch: recipient, now: timestamp))
         XCTAssertTrue(job.complete)
     }
+
+    func testNamedAreasNegotiateBothProductsAndUseAll27Chunks() throws {
+        let base = try fixture()
+        let road = MapLine(kind: .street, points: (0..<6).map { GridPoint(x: 0, y: $0 * 10) })
+        let lines = Array(repeating: road, count: 740)
+        let names: [String?] = lines.indices.map { "Long Meadow Scenic Drive Extension \($0)" }
+        let area = NearbyArea(origin: base.origin, radius: base.radius, lines: lines, labels: names)
+        let legacy = try RoutePackage(area)
+        let named = try RoutePackage(area, names: true)
+        XCTAssertNotEqual(legacy.digest, named.digest)
+        XCTAssertLessThanOrEqual(legacy.size, 18_000)
+        XCTAssertEqual(named.pieces.count, 27)
+        XCTAssertLessThanOrEqual(named.size, 24_300)
+        XCTAssertEqual(try RoutePackage(base, names: true).digest, fixtureHash)
+        for peer in [Peer.wayloom, .wayrun] {
+            var old = try RouteOffer(map: area, peer: peer, watch: recipient, now: timestamp)
+            let unchanged = try packet(peer, "area", hash: legacy.digest)
+            XCTAssertEqual(old.respond(unchanged, watch: recipient, now: timestamp)?["op"] as? String, "current")
+            let start = try packet(peer, "area", index: 2, hash: legacy.digest)
+            var job = try RouteOffer(map: area, peer: peer, watch: recipient, names: start.index == 2, now: timestamp)
+            let offer = try XCTUnwrap(job.respond(start, watch: recipient, now: timestamp))
+            XCTAssertEqual(offer["n"] as? Int, 27)
+            XCTAssertEqual(offer["hash"] as? String, named.digest)
+            var received = Data()
+            for i in 0..<job.count {
+                let request = try packet(peer, "apart", job.id, index: i)
+                let part = try XCTUnwrap(job.respond(request, watch: recipient, now: timestamp))
+                let chunk = try XCTUnwrap(part["data"] as? String)
+                received.append(try XCTUnwrap(Data(base64Encoded: chunk)))
+            }
+            XCTAssertEqual(received, try area.encodedWithNames())
+            let ack = try packet(peer, "astored", job.id)
+            XCTAssertNotNil(job.respond(ack, watch: recipient, now: timestamp))
+            XCTAssertTrue(job.complete)
+            XCTAssertNil(Packet(["v": 1, "op": "apart", "id": 18, "t": timestamp,
+                                 "sid": job.id, "i": 27], from: peer, now: timestamp))
+        }
+    }
 }

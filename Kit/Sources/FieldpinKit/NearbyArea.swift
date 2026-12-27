@@ -4,6 +4,32 @@ public struct NearbyArea: Codable, Sendable {
     let origin: Projection
     public let radius: Int
     public let lines: [MapLine]
+    /// Parallel to lines. A missing array identifies a pre-label download.
+    public let labels: [String?]?
+    public var supportsNames: Bool { labels != nil }
+
+    init(origin: Projection, radius: Int, lines: [MapLine], labels: [String?]? = nil) {
+        self.origin = origin
+        self.radius = radius
+        self.lines = lines
+        self.labels = labels
+    }
+
+    public init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        origin = try fields.decode(Projection.self, forKey: .origin)
+        radius = try fields.decode(Int.self, forKey: .radius)
+        lines = try fields.decode([MapLine].self, forKey: .lines)
+        labels = try fields.decodeIfPresent([String?].self, forKey: .labels)
+        if let labels {
+            guard labels.count == lines.count else { throw AreaError.invalid }
+            for i in labels.indices {
+                if let value = labels[i] {
+                    guard lines[i].kind != .water, MapNames.clean(value) == value else { throw AreaError.invalid }
+                }
+            }
+        }
+    }
 
     public static func restore(_ bytes: Data) throws -> Self {
         guard bytes.count <= 400_000, let area = try? JSONDecoder().decode(Self.self, from: bytes) else {
@@ -57,6 +83,9 @@ public struct NearbyArea: Codable, Sendable {
 struct AreaBuilder {
     private struct Pick {
         let line: MapLine
+        let trace: ArraySlice<GridPoint>
+        let road: MapNames.Road
+        var name: MapNames.Source
         let score: Int
         let cell: Int
         let distance: Int
@@ -64,8 +93,9 @@ struct AreaBuilder {
     }
     private let grid: AreaGrid
     private var pool: [Pick] = []
+    private var names = MapNames()
     private var total = 0
-    private var unique = Set<[Int]>()
+    private var unique: [[Int]: Int] = [:]
     private var loaded = Set<AreaGrid.Tile>()
 
     init(grid: AreaGrid) { self.grid = grid }
@@ -74,6 +104,7 @@ struct AreaBuilder {
         guard grid.tiles.contains(tile), loaded.insert(tile).inserted else { throw AreaError.invalid }
         var source = VectorTile()
         let features = try source.decode(data, at: tile, for: grid)
+        for label in source.labels { try names.add(label) }
         for shape in features {
             total += shape.points.count
             guard total <= 800_000 else { throw AreaError.invalid }
@@ -91,18 +122,21 @@ struct AreaBuilder {
                 let end = min(start + (water ? 59 : 40), line.count - 1)
                 // Keep geometry two meters apart on the actual watch grid.
                 var compact: [GridPoint] = []
-                for p in line[start...end] {
+                let trace = line[start...end]
+                for p in trace {
                     let q = GridPoint(x: p.x / 2 * 2, y: p.y / 2 * 2)
                     if q != compact.last { compact.append(q) }
                 }
                 start = end
                 guard compact.count >= (water ? 4 : 2) else { continue }
-                try consider(compact, kind: shape.kind, weight: shape.weight)
+                try consider(compact, trace: trace, shape: shape)
             }
         }
     }
 
-    private mutating func consider(_ path: [GridPoint], kind: MapLine.Kind, weight: Int) throws {
+    private mutating func consider(_ path: [GridPoint], trace: ArraySlice<GridPoint>,
+                                   shape: VectorTile.Shape) throws {
+        let kind = shape.kind, weight = shape.weight
         var lowX = 4096, lowY = 4096, highX = -4096, highY = -4096
         var key = [kind.rawValue]
         var length = 0.0
@@ -116,15 +150,28 @@ struct AreaBuilder {
             previous = p
         }
         let radius = grid.radius
-        guard length >= 8, lowX <= radius, highX >= -radius, lowY <= radius, highY >= -radius,
-              unique.insert(key).inserted else { return }
+        guard length >= 8, lowX <= radius, highX >= -radius, lowY <= radius, highY >= -radius else { return }
+        if let index = unique[key] {
+            // Buffered tiles can contain a second copy of the same line.
+            // Keep WM1's first geometry, but never resolve a name by tile order.
+            let existing = pool[index].name
+            if !pool[index].road.matches(shape.road) ||
+                (existing != .absent && shape.name != .absent && shape.name != existing) {
+                pool[index].name = .rejected
+            } else if existing == .absent {
+                pool[index].name = shape.name
+            }
+            return
+        }
         guard pool.count < 100_000 else { throw AreaError.invalid }
+        unique[key] = pool.count
         let x = (lowX + highX) / 2, y = (lowY + highY) / 2
         let cell = (x + 4096) / 360 + 32 * ((y + 4096) / 360)
         let dx = max(0, lowX, -highX), dy = max(0, lowY, -highY)
         let distance = Int(hypot(Double(dx), Double(dy)))
         let score = weight * 160 + Int(min(500, length)) + (kind == .water ? 350 : 0) - min(250, path.count * 5)
-        pool.append(Pick(line: MapLine(kind: kind, points: path), score: score, cell: cell, distance: distance))
+        pool.append(Pick(line: MapLine(kind: kind, points: path), trace: trace, road: shape.road,
+                         name: shape.name, score: score, cell: cell, distance: distance))
     }
 
     func finish() throws -> NearbyArea {
@@ -142,17 +189,23 @@ struct AreaBuilder {
             ranked.append((rank, index))
         }
         var left = Trail.maxBytes - 16
-        var result: [MapLine] = []
+        var result: [Pick] = []
         for (_, index) in ranked.sorted(by: { $0.0 > $1.0 }) {
             if left < 8 || result.count >= 740 { break }
             let pick = pool[index]
             guard pick.cost <= left else { continue }
             left -= pick.cost
-            result.append(pick.line)
+            result.append(pick)
         }
-        guard result.contains(where: { $0.kind != .water }) else { throw AreaError.empty }
+        guard result.contains(where: { $0.line.kind != .water }) else { throw AreaError.empty }
         func order(_ kind: MapLine.Kind) -> Int { kind == .water ? 0 : kind.rawValue }
-        let sorted = result.sorted { order($0.kind) < order($1.kind) }
-        return NearbyArea(origin: grid.origin, radius: grid.radius, lines: sorted)
+        let sorted = result.sorted { order($0.line.kind) < order($1.line.kind) }
+        let labels = try sorted.map { pick -> String? in
+            try Task.checkCancellation()
+            guard pick.line.kind != .water else { return nil }
+            if pick.name != .absent { return pick.name.text }
+            return names.match(pick.trace, road: pick.road)
+        }
+        return NearbyArea(origin: grid.origin, radius: grid.radius, lines: sorted.map(\.line), labels: labels)
     }
 }

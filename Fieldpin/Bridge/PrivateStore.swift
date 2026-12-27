@@ -3,7 +3,7 @@ import Security
 
 /// Never synchronized to iCloud or restored onto another phone.
 enum PrivateStore {
-    enum Slot: String { case watch, home, handoff, camera }
+    enum Slot: String { case watch, home, handoff, camera, areaSync }
     enum Failure: Error { case unavailable }
 
     private static func query(_ slot: Slot) -> [String: Any] {

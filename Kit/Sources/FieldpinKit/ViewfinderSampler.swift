@@ -56,7 +56,7 @@ public struct ViewfinderSampler {
         return nil
     }
 
-    private struct Crop {
+    struct Crop {
         var y: vImage_Buffer
         var uv: vImage_Buffer
 
@@ -77,7 +77,7 @@ public struct ViewfinderSampler {
         }
     }
 
-    private struct Planes {
+    struct Planes: Sendable {
         let side: Int
         var y: [UInt8]
         var uv: [UInt8]

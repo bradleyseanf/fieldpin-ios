@@ -10,6 +10,8 @@ private struct SavedArea: Codable {
     let date: Date
     var recipient: Data?
     var installed: Set<String> = []
+    // Existing files have no opt-in, even if iOS already allows location.
+    var automatic: Bool?
 
     private static var directory: URL {
         URL.applicationSupportDirectory.appending(component: "Nearby", directoryHint: .isDirectory)
@@ -22,20 +24,25 @@ private struct SavedArea: Codable {
         guard attributes.isRegularFile == true, attributes.isSymbolicLink != true,
               let size = attributes.fileSize, (1...400_000).contains(size) else { throw AreaError.invalid }
         let value = try JSONDecoder().decode(Self.self, from: Data(contentsOf: file))
-        _ = try value.area.encoded()
+        _ = try value.area.encodedWithNames()
         return value
     }
 
     func write() throws {
         var folder = Self.directory
+        _ = try area.encodedWithNames()
+        let optedIn = automatic == true && recipient != nil
+        let protection: FileProtectionType = optedIn ? .completeUntilFirstUserAuthentication : .complete
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
-                                                attributes: [.protectionKey: FileProtectionType.complete])
+                                                attributes: [.protectionKey: protection])
+        try FileManager.default.setAttributes([.protectionKey: protection], ofItemAtPath: folder.path)
         var flags = URLResourceValues()
         flags.isExcludedFromBackup = true
         try folder.setResourceValues(flags)
         let data = try JSONEncoder().encode(self)
         guard data.count <= 400_000 else { throw AreaError.storage }
-        try data.write(to: Self.file, options: [.atomic, .completeFileProtection])
+        try data.write(to: Self.file, options: [.atomic, optedIn ?
+            .completeFileProtectionUntilFirstUserAuthentication : .completeFileProtection])
     }
 
     static func remove() throws {
@@ -66,6 +73,21 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     private var expiry: [Peer: Task<Void, Never>] = [:]
     private var generation = UUID()
     private var requestedLocation = false
+    private var waitingForUnlock = false
+    private var unlock: AnyCancellable?
+    @Published private(set) var retryDownload = false
+    private var access: CLLocationManager?
+    private let boundary = AreaBoundary()
+    private var watched: AreaRefresh?
+    private var automaticFetch: AreaRefresh.Trigger?
+    private var checking: AreaRefresh.Trigger?
+    private var time: UIBackgroundTaskIdentifier = .invalid
+    private var timeGeneration = UUID()
+    enum Coverage { case disabled, permission, foreground, background, failed }
+    @Published private(set) var coverage: Coverage = .disabled
+    @Published private(set) var deferred = false
+    var automatic: Bool { saved?.automatic == true && authorized }
+
 
     var map: NearbyArea? { saved?.area }
     var date: Date? { saved?.date }
@@ -81,32 +103,86 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
 
     func configure(_ link: WatchLink) {
         self.link = link
-        do { saved = try SavedArea.read() }
-        catch { problem = "Unlock the iPhone to open your map." }
+        unlock = NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)
+            .sink { [weak self] _ in
+                Task { @MainActor in self?.resume() }
+            }
+        restore()
+    }
+
+    private func restore() {
+        do {
+            var item = try SavedArea.read()
+            // Require both the saved preference and an independent,
+            // device-bound receipt. A failed rewrite after opt-out cannot
+            // re-enable monitoring on the next launch.
+            if item?.automatic == true {
+                do {
+                    let consent = try PrivateStore.load(.areaSync)
+                    if consent == nil || consent != item?.recipient { item?.automatic = false }
+                } catch {
+                    item?.automatic = false
+                    if !UIApplication.shared.isProtectedDataAvailable {
+                        waitingForUnlock = true
+                        return
+                    }
+                }
+            }
+            saved = item
+            waitingForUnlock = saved == nil && !UIApplication.shared.isProtectedDataAvailable
+        } catch {
+            waitingForUnlock = !UIApplication.shared.isProtectedDataAvailable
+            if !waitingForUnlock { problem = "Couldn’t open the saved area. Download it again." }
+        }
+        if !waitingForUnlock { synchronizeBoundary() }
+    }
+
+    func resume() {
+        if waitingForUnlock && UIApplication.shared.isProtectedDataAvailable {
+            restore()
+            notifyWatch(forcePrimary: true)
+        } else if !waitingForUnlock { synchronizeBoundary() }
+    }
+
+    func selectionChanged() {
+        if let item = saved, item.recipient != nil, !authorized { forgetRecipient() }
+        else if !waitingForUnlock { synchronizeBoundary() }
     }
 
     func showMap(_ visible: Bool) {
+        let entering = !visit.visible && visible
         visit.show(visible)
-        if visible { refreshStart() }
-        else { stopAssist(); setMarker(nil) }
+        if visible {
+            if entering { notifyWatch(forcePrimary: true) }
+            refreshStart()
+        } else {
+            if automaticFetch == .visit { cancel() }
+            if checking != .exit { stopAssist() }
+            setMarker(nil)
+        }
     }
 
     private func refreshStart(explicit: Bool = false) {
-        guard visit.visible, assist == nil, authorized, !busy, link?.connected == true,
+        guard visit.visible, assist == nil, authorized, !busy, link?.connected == true || automatic,
               UIApplication.shared.applicationState == .active else { return }
-        // Never prompt for permission or contact a tile server on a return visit.
+        // A watch request alone can never start a background location check.
         let manager = CLLocationManager()
         let allowed = manager.authorizationStatus == .authorizedWhenInUse ||
             manager.authorizationStatus == .authorizedAlways
         guard visit.begin(eligible: allowed, alreadyFresh: marker?.packet() != nil, explicit: explicit)
         else { return }
+        requestFix(manager, trigger: automatic ? .visit : nil)
+    }
+
+    private func requestFix(_ manager: CLLocationManager, trigger: AreaRefresh.Trigger?) {
+        checking = trigger
         assist = manager
         manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
         manager.delegate = self
         manager.requestLocation()
         assistTimeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(12))
-            if !Task.isCancelled { self?.stopAssist() }
+            if !Task.isCancelled { self?.finishAssist(nil) }
         }
     }
 
@@ -116,12 +192,34 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
         assist?.delegate = nil
         assist?.stopUpdatingLocation()
         assist = nil
+        checking = nil
     }
 
     private func finishAssist(_ location: CLLocation?) {
+        let trigger = checking
         stopAssist()
-        guard visit.visible, UIApplication.shared.applicationState == .active,
-              let location, let area = map, authorized, !busy, let link, link.connected,
+        defer { if automaticFetch == nil { endTime() } }
+        guard let area = map, authorized, !busy, let link else { return }
+        let visible = visit.visible && UIApplication.shared.applicationState == .active
+        guard let location else {
+            if trigger != nil && automatic { deferred = true }
+            return
+        }
+        if let trigger, let date, automatic, trigger == .exit || visible {
+            let decision = AreaRefresh(area).decision(
+                trigger: trigger, enabled: automatic, selected: authorized, precise: precise,
+                backgroundAllowed: backgroundAllowed, latitude: location.coordinate.latitude,
+                longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy,
+                timestamp: location.timestamp, saved: date)
+            deferred = decision == .retryOnVisit
+            if decision == .refresh {
+                fetch(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude,
+                      accuracy: location.horizontalAccuracy, stamp: Int(location.timestamp.timeIntervalSince1970),
+                      trigger: trigger)
+                return
+            }
+        }
+        guard visible, link.connected,
               let hint = MapStart(map: area, latitude: location.coordinate.latitude,
                                   longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy,
                                   stamp: Int(location.timestamp.timeIntervalSince1970)) else { return }
@@ -133,7 +231,9 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
 
     func useMyArea() {
         guard !busy else { return }
+        retryDownload = false
         stopAssist()
+        endTime()
         problem = nil
         needsSettings = false
         requestedLocation = false
@@ -150,9 +250,14 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if manager === access {
+            synchronizeBoundary()
+            return
+        }
         if manager === assist {
             if manager.authorizationStatus != .authorizedAlways && manager.authorizationStatus != .authorizedWhenInUse {
                 stopAssist()
+                endTime()
                 setMarker(nil)
             }
             return
@@ -172,7 +277,7 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        if manager === assist { stopAssist(); return }
+        if manager === assist { finishAssist(nil); return }
         guard manager === locator else { return }
         fail("Can’t find your area. Move near a window or outside and try again.")
     }
@@ -204,6 +309,7 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     private func fail(_ message: String) {
         stopLocating()
         step = .idle
+        retryDownload = !needsSettings
         problem = message
     }
 
@@ -213,6 +319,8 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
         stopLocating()
         download?.cancel()
         download = nil
+        automaticFetch = nil
+        endTime()
         step = .idle
     }
 
@@ -228,7 +336,9 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
         }
     }
 
-    private func fetch(latitude: Double, longitude: Double, accuracy: Double, stamp: Int) {
+    private func fetch(latitude: Double, longitude: Double, accuracy: Double, stamp: Int,
+                       trigger: AreaRefresh.Trigger? = nil) {
+        automaticFetch = trigger
         step = .loading(0)
         let token = UUID()
         generation = token
@@ -240,17 +350,33 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
                 }
                 try Task.checkCancellation()
                 guard let self, self.generation == token else { return }
-                let item = SavedArea(area: area, date: Date(), recipient: intended)
+                guard self.link?.identity == intended,
+                      trigger == nil || (self.automatic && self.precise &&
+                          (trigger == .exit ? self.backgroundAllowed :
+                            self.visit.visible && UIApplication.shared.applicationState == .active)) else {
+                    self.cancel()
+                    return
+                }
+                let item = SavedArea(area: area, date: Date(), recipient: intended, automatic: self.automatic)
                 do { try item.write() } catch { throw AreaError.storage }
                 self.stopTransfers()
                 self.saved = item
-                self.setMarker(self.authorized ? MapStart(map: area, latitude: latitude, longitude: longitude,
+                self.deferred = false
+                self.setMarker(self.authorized && self.visit.visible && trigger != .exit ? MapStart(map: area, latitude: latitude, longitude: longitude,
                                                            accuracy: accuracy, stamp: stamp) : nil)
                 self.download = nil
                 self.step = .idle
-                self.notifyWatch(open: true)
+                self.automaticFetch = nil
+                self.synchronizeBoundary()
+                self.notifyWatch(open: trigger == nil)
+                self.endTime()
             } catch {
                 guard !Task.isCancelled, let self, self.generation == token else { return }
+                if trigger != nil {
+                    self.deferred = true
+                    self.cancel()
+                    return
+                }
                 self.fail((error as? AreaError ?? .unavailable).localizedDescription)
             }
         }
@@ -261,25 +387,30 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     }
 
     func send() {
+        needsSettings = false
+        retryDownload = false
         guard var item = saved, let identity = link?.identity else { return }
         if item.recipient != identity {
             setMarker(nil)
+            item.automatic = false
             item.recipient = identity
             item.installed = []
             do { try item.write() } catch { problem = AreaError.storage.localizedDescription; return }
             saved = item
+            synchronizeBoundary()
         }
         notifyWatch(open: true)
     }
 
-    func notifyWatch(open: Bool = false) {
+    func notifyWatch(open: Bool = false, forcePrimary: Bool = false) {
         guard authorized, let link, link.connected else { return }
         let hint: [String: Any] = ["op": "areaReady", "t": Packet.now, "v": 1]
-        for peer in [Peer.wayloom, Peer.wayrun] where jobs[peer] == nil && (open || !installed(peer)) {
+        for peer in [Peer.wayloom, Peer.wayrun] where jobs[peer] == nil &&
+            (open || (forcePrimary && peer == .wayloom) || !installed(peer)) {
             link.send(hint, to: peer, transient: true)
         }
-        openTask?.cancel()
         guard open else { return }
+        openTask?.cancel()
         openTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled, let self, self.authorized, self.jobs.isEmpty,
@@ -296,26 +427,39 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     }
 
     func forgetRecipient() {
+        needsSettings = false
+        retryDownload = false
         setMarker(nil)
         cancel()
         stopTransfers()
         guard var area = saved else { return }
+        try? PrivateStore.delete(.areaSync)
+        area.automatic = false
         area.recipient = nil
         area.installed = []
         saved = area
+        synchronizeBoundary()
         do { try area.write() }
         catch { problem = "Unlock your iPhone to save the change." }
     }
 
     func remove() {
+        needsSettings = false
+        retryDownload = false
         setMarker(nil)
         cancel()
         stopTransfers()
-        do { try SavedArea.remove(); saved = nil }
+        do {
+            try SavedArea.remove()
+            try? PrivateStore.delete(.areaSync)
+            saved = nil
+            synchronizeBoundary()
+        }
         catch { problem = "Couldn’t remove this map. Unlock the iPhone and try again." }
     }
 
     func handle(_ packet: Packet, link: WatchLink) {
+        if waitingForUnlock && UIApplication.shared.isProtectedDataAvailable { restore() }
         let peer = packet.peer
         let idle = packet.reply("idle", session: 0)
         let foreground = UIApplication.shared.applicationState == .active
@@ -333,7 +477,7 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
         var state = jobs[peer]
         if packet.operation == "area" {
             openTask?.cancel()
-            state = try? RouteOffer(map: item.area, peer: peer, watch: identity)
+            state = try? RouteOffer(map: item.area, peer: peer, watch: identity, names: packet.index == 2)
         }
         guard var job = state, var fields = job.respond(packet, watch: identity) else {
             link.send(idle, to: peer, transient: true)
@@ -359,5 +503,129 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
             }
         }
         link.send(fields, to: peer, transient: true)
+    }
+}
+
+// The system monitors one circular boundary, only for the currently
+// selected watch. There is no continuous background location session.
+extension AreaModel {
+    private var precise: Bool {
+        guard let access else { return false }
+        return (access.authorizationStatus == .authorizedAlways ||
+                access.authorizationStatus == .authorizedWhenInUse) &&
+            access.accuracyAuthorization == .fullAccuracy
+    }
+
+    private var backgroundAllowed: Bool {
+        precise && access?.authorizationStatus == .authorizedAlways &&
+            UIApplication.shared.backgroundRefreshStatus == .available
+    }
+
+    func setAutomatic(_ enabled: Bool) {
+        needsSettings = false
+        retryDownload = false
+        guard var item = saved, let recipient = item.recipient, authorized, automatic != enabled else { return }
+        item.automatic = enabled
+        if enabled {
+            do {
+                try PrivateStore.save(recipient, in: .areaSync)
+                try item.write()
+            } catch {
+                try? PrivateStore.delete(.areaSync)
+                problem = "Couldn’t enable sync. Check iPhone storage."
+                return
+            }
+        } else {
+            stopAutomatic()
+            let revoked = (try? PrivateStore.delete(.areaSync)) != nil
+            do { try item.write() }
+            catch {
+                if !revoked {
+                    needsSettings = true
+                    problem = "Couldn’t save your choice. Turn off location access in Settings before restarting."
+                }
+            }
+        }
+        saved = item
+        synchronizeBoundary()
+        // No Always prompt until someone turns on this exact switch.
+        guard enabled, let access else { return }
+        if access.authorizationStatus == .authorizedWhenInUse {
+            access.requestAlwaysAuthorization()
+        } else if access.authorizationStatus == .notDetermined {
+            access.requestWhenInUseAuthorization()
+        }
+        if visit.visible && !busy && precise {
+            if assist == nil { requestFix(CLLocationManager(), trigger: .visit) }
+            else if checking == nil { checking = .visit }
+        }
+    }
+
+    private func stopAutomatic() {
+        if automaticFetch != nil { cancel() }
+        if checking != nil { stopAssist() }
+        endTime()
+        watched = nil
+        boundary.stop()
+        access?.delegate = nil
+        access = nil
+        deferred = false
+        coverage = .disabled
+    }
+
+    private func synchronizeBoundary() {
+        guard automatic, let map else { stopAutomatic(); return }
+        if access == nil {
+            let monitor = CLLocationManager()
+            access = monitor
+            monitor.delegate = self
+        }
+        guard backgroundAllowed else {
+            if automaticFetch == .exit || (automaticFetch != nil && !precise) { cancel() }
+            if checking == .exit || (checking != nil && !precise) { stopAssist(); endTime() }
+            watched = nil
+            boundary.stop()
+            coverage = precise ? .foreground : .permission
+            return
+        }
+        let region = AreaRefresh(map)
+        guard watched != region else { return }
+        watched = region
+        coverage = .background
+        boundary.watch(latitude: region.latitude, longitude: region.longitude, radius: region.radius,
+                       onExit: { [weak self] in self?.didExit(region) },
+                       onFailure: { [weak self] in
+            guard let self, self.watched == region else { return }
+            self.watched = nil
+            self.coverage = .failed
+        })
+    }
+
+    private func didExit(_ region: AreaRefresh) {
+        guard automatic, backgroundAllowed, watched == region, !busy, assist == nil,
+              time == .invalid else { return }
+        let token = UUID()
+        timeGeneration = token
+        time = UIApplication.shared.beginBackgroundTask(withName: "Update nearby streets") { [weak self] in
+            Task { @MainActor in
+                guard let self, self.timeGeneration == token, self.time != .invalid else { return }
+                self.deferred = true
+                self.cancel()
+            }
+        }
+        guard time != .invalid || UIApplication.shared.applicationState == .active else {
+            deferred = true
+            return
+        }
+        requestFix(CLLocationManager(), trigger: .exit)
+    }
+
+    private func endTime() {
+        if time != .invalid {
+            let id = time
+            time = .invalid
+            timeGeneration = UUID()
+            UIApplication.shared.endBackgroundTask(id)
+        }
     }
 }

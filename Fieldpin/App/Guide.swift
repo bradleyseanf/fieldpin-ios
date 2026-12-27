@@ -33,7 +33,7 @@ struct Guide: View {
                 Section {
                     Text("No Fieldpin account or analytics. Watch pairing and Home Assistant access stay in this iPhone’s Keychain.")
                     Text("At sign-in, Home Assistant checks Fieldpin’s public app address on GitHub. You sign in on your server.")
-                    Text("OpenFreeMap receives an area and your IP address when you save streets. Wayloom’s live trail stays on your watch.")
+                    Text("OpenFreeMap sees your rough area and IP address on map downloads. Automatic map sync is optional. Your live trail stays on your watch.")
                     Text("Photos and video save to Photos. The live view stays between your devices.")
                     Link("Privacy policy", destination: URL(string: "https://github.com/bradleyseanf/fieldpin-ios/blob/main/PRIVACY.md")!)
                         .accessibilityIdentifier("guide.privacy")

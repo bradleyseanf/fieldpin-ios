@@ -6,13 +6,20 @@ Fieldpin is a SwiftUI app for iPhone on iOS 17 or later. Use a current Xcode wit
 
 ```sh
 xcrun swift test --package-path Kit
+bash Tests/FinderLink/run.sh
+bash Tests/MovieLifecycle/run.sh
+bash Tests/AreaBoundary/run.sh
+bash Tests/AreaIntegration/run.sh
+BOUNDARY_FAKES=Tests/AreaBoundary/Fakes.swift bash Tests/AreaIntegration/run.sh
 scripts/check-project.sh
 python3 -B scripts/verify.py
 scripts/ci.sh
 scripts/test-tips.sh
 ```
 
-The last command builds an unsigned iPhone target, runs the navigation test on a new disposable iOS Simulator, verifies the packaged metadata and saves a simulator ZIP and SHA-256 file under `build/`. A simulated phone cannot check a real Garmin radio or camera. See [testing on devices](DISTRIBUTION.md).
+The camera tests use an isolated receiver and capture engine. They simulate late replies, dropped connections and paused camera requests. The map tests use temporary directories and simulated location changes. They exercise consent, restore after unlock, boundary events, lost permissions, storage failures and interrupted transfers without accessing your maps or location.
+
+`scripts/ci.sh` builds an unsigned iPhone target, runs the navigation test on a new disposable iOS Simulator, verifies the packaged metadata and saves a simulator ZIP and SHA-256 file under `build/`. A simulated phone cannot check a real Garmin radio or camera. See [testing on devices](DISTRIBUTION.md).
 
 The [optional tip tests](SUPPORT.md) run in a separate, simulator-only host. A production build contains no test offers. The standard simulator ZIP is checked for embedded test bundles, signing material and local development logs.
 
@@ -29,9 +36,11 @@ The [optional tip tests](SUPPORT.md) run in a separate, simulator-only host. A p
 
 The watch opens the connection through the [Garmin iOS SDK](https://github.com/garmin/connectiq-companion-app-sdk-ios). Update both the dependency revision and lockfile together. The watch peers and corresponding manifest UUIDs are defined in `Packet.swift`. Each peer accepts a restricted set of operations. Frames, commands and map transfers carry short-lived state. No API key or publisher service is required.
 
-Stillcue requests a short burst with one image in flight. Full images use the watch’s native JPEG decoder. Small changes are packed into an atlas referenced to the most recent full image. Binary delivery begins only after the watch confirms a byte-array probe. For motion, compatible versions can include an earlier exposure in the same transfer. When the phone is still, it can use the space for extra detail. The fallback uses text. See [the watch protocol](https://github.com/bradleyseanf/garmin-stillcue/blob/main/docs/DEVELOPMENT.md#camera-checks).
+Wayloom advertises offline name support with `i = 2` on an area request. WM2 adds a bounded dictionary and one name index per line to the same compact geometry as WM1. On older watches Fieldpin sends WM1 unchanged. Both versions require an exact length and SHA-256 match. The watch checks position locally. No reverse geocoding service is involved.
 
-For local development only, defining `FIELD_RADIO_CHECK` in the phone target for Swift and Objective-C enables short protected cache logs for USB diagnostics. They contain fixed state names, sizes, delivery codes, intervals and counts of distinct preview images drawn by the watch. No image data, locations, credentials, device IDs or message bodies are logged. Leave it undefined in distributed builds.
+Stillcue requests short bursts with one transfer in flight. The binary path requires confirmation of a byte-array probe. Version 7 carries a full opening image, then measured motion and changed regions at display resolution. The receiver confirms a reference before the next burst. Losing a reference requires a new complete view. Older versions keep their original binary and text fallbacks. See [the watch protocol](https://github.com/bradleyseanf/garmin-stillcue/blob/main/docs/DEVELOPMENT.md#camera-checks).
+
+For local development only, defining `FIELD_RADIO_CHECK` in the phone target for Swift and Objective-C enables short protected cache logs for USB diagnostics. They contain fixed state names, sizes, delivery codes, intervals and counts of distinct preview updates drawn by the watch. Intermediate motion positions do not increase the count. No image data, locations, credentials, device IDs or message bodies are logged. Leave it undefined in distributed builds.
 
 Home Assistant uses a commit-pinned [client registration file](home-assistant.html). A fork that changes URL schemes needs its own matching registration, callback check, URL types and Garmin handoff settings. Test sign-in, cancellation, expiration and revocation on an isolated instance. Never publish test credentials or use household equipment as fixtures.
 

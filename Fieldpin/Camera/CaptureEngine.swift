@@ -11,6 +11,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         case magnification(Int)
         case frame(Date, [Int: String])
         case viewfinder(Date, ViewfinderSample)
+        case finder(Date, FinderShot)
         case noPreview
         case recording
         case saving
@@ -34,6 +35,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private var photoID: UUID?
     private var lastFrameTime = CMTime.invalid
     private var nativePreview = false
+    private var finderDisplay: Int?
     private var previewUntil = Date.distantPast
     private var sampler = ViewfinderSampler()
     private var byteLimit = 1100
@@ -261,14 +263,15 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     // Only sample when a watch is actively viewing the camera. Dropping
     // the last sample is preferable to delaying a shutter behind a queue.
-    func requestFrames(id: UUID, native: Bool, budget: Int) {
+    func requestFrames(id: UUID, native: Bool, budget: Int, display: Int? = nil) {
         queue.async { [weak self] in
             guard let self, self.current == id else { return }
-            if self.nativePreview != native || self.previewUntil < Date() {
+            if self.nativePreview != native || self.finderDisplay != display || self.previewUntil < Date() {
                 self.sampler = ViewfinderSampler()
                 self.lastFrameTime = .invalid
             }
             self.nativePreview = native
+            self.finderDisplay = display
             self.previewUntil = Date().addingTimeInterval(5)
             self.byteLimit = budget
         }
@@ -277,6 +280,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     func suspendFrames() {
         queue.async { [weak self] in
             self?.previewUntil = .distantPast
+            self?.finderDisplay = nil
             self?.sampler = ViewfinderSampler()
         }
     }
@@ -286,6 +290,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private func stopSession() {
         current = nil
         previewUntil = .distantPast
+        finderDisplay = nil
         sampler = ViewfinderSampler()
         observation?.invalidate()
         observation = nil
@@ -449,6 +454,12 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
         if nativePreview {
             let y = vImage_Buffer(data: lumaBase, height: UInt(height), width: UInt(width), rowBytes: rowY)
             let uv = vImage_Buffer(data: chromaBase, height: UInt(height / 2), width: UInt(width / 2), rowBytes: rowUV)
+            if let finderDisplay {
+                if let shot = FinderShot(light: y, color: uv, video: video, hd: hd, display: finderDisplay) {
+                    emit(.finder(sampledAt, shot), id: id)
+                }
+                return
+            }
             if let sample = sampler.sample(y: y, uv: uv, video: video, hd: hd,
                                            time: stamp.seconds, limit: byteLimit) {
                 emit(.viewfinder(sampledAt, sample), id: id)

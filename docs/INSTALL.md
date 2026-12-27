@@ -24,13 +24,13 @@ If Garmin Connect opens without a choice, sync the watch there, make sure it is 
 
 ## Maps
 
-Open **Maps** and tap **Use my area** once. Allow location, keep Fieldpin open and open Wayloom on your wrist. After **Map saved** you can leave your phone behind. Wayloom also draws a live trail without downloaded streets. [Map help](ROUTES.md)
+Open **Maps** and tap **Use my area** once. Allow location, keep Fieldpin open and open Wayloom on your wrist. After **Map saved** you can leave your phone behind. Wayloom also draws a live trail without downloaded streets. Turn on **Automatic map sync** if you want to replace your area as you travel. [Map help](ROUTES.md)
 
 ## Camera
 
 Open **Camera** in Fieldpin, tap **Open camera** and allow camera and add-to-Photos access. Keep that screen open and your iPhone unlocked. Open Stillcue on the watch. It controls Fieldpin’s camera. Apple’s Camera app is separate.
 
-Tap the white shutter for a photo. Drag the zoom dial on the phone or tap the zoom value on the watch. Tap a face on your phone to follow focus on supported cameras. The watch shows a center crop. Use the arrows on your phone to see the full composition. **Camera options** lets you change **Live view** or enable **Video sound**. The color image updates over Bluetooth and can lag behind the phone.
+Tap the white shutter for a photo. Drag the zoom dial on the phone or tap the zoom value on the watch. Tap a face on your phone to follow focus on supported cameras. The watch shows a center crop. Use the arrows on your phone to see the full composition. **Camera options** lets you change **Live view** or enable **Video sound**. The watch view updates over Bluetooth and can lag behind the phone. Hold the phone steady to let fine detail fill in. Photo quality is independent of the watch view.
 
 After setup you can say “Open the Fieldpin camera” to Siri. Unlock the phone if asked. The shortcut opens the camera without firing the shutter. [Watch controls](https://github.com/bradleyseanf/garmin-stillcue/blob/main/docs/CAMERA.md)
 

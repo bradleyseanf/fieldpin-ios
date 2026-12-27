@@ -37,6 +37,15 @@ jobs:
           persist-credentials: false
       - name: Test FieldpinKit
         run: xcrun swift test --package-path Kit
+      - name: Exercise preview delivery with a simulated watch
+        run: bash Tests/FinderLink/run.sh
+      - name: Check recording ownership across watch disconnects
+        run: bash Tests/MovieLifecycle/run.sh
+      - name: Exercise map permissions, replacements and boundary events
+        run: |
+          bash Tests/AreaBoundary/run.sh
+          bash Tests/AreaIntegration/run.sh
+          BOUNDARY_FAKES=Tests/AreaBoundary/Fakes.swift bash Tests/AreaIntegration/run.sh
       - name: Build for iPhone and run the Simulator UI tests
         run: scripts/ci.sh
       - name: Test optional tips on a supported simulator

@@ -4,8 +4,15 @@ import FieldpinKit
 enum AppTab: String { case home, routes, camera, controls, watch }
 
 @main
+@MainActor
 struct FieldpinApp: App {
-    @StateObject private var model = FieldpinModel()
+    @StateObject private var model: FieldpinModel
+
+    init() {
+        // iOS can resume an opted-in map boundary without presenting a view.
+        let services = FieldpinModel()
+        _model = StateObject(wrappedValue: services)
+    }
     var body: some Scene {
         WindowGroup {
             AppShell(model: model, link: model.watch)
@@ -93,17 +100,18 @@ struct AppShell: View {
         }
         .onChange(of: launch.pending, initial: true) { _, _ in followShortcut() }
         .onChange(of: phase) { _, new in
-            if new == .active { link.checkReturn(); followShortcut() }
+            if new == .active { model.maps.resume(); link.checkReturn(); followShortcut() }
             if new == .background { model.routes.stop() }
             model.maps.showMap(tab == .routes && new == .active)
         }
         .onChange(of: link.connected, initial: true) { _, ready in
-            if ready { model.maps.notifyWatch() }
-            model.maps.showMap(ready && tab == .routes && phase == .active)
+            if ready { model.maps.notifyWatch(forcePrimary: true) }
+            model.maps.showMap(tab == .routes && phase == .active)
         }
         .onChange(of: link.identity) { _, new in
             model.home.selectWatch(new)
             model.camera.selectWatch(new)
+            if new != nil { model.maps.selectionChanged() }
             exploring = false
             if new == nil {
                 model.maps.forgetRecipient()
