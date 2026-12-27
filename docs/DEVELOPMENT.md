@@ -34,6 +34,10 @@ Push to `dev` for [checks](../.github/workflows/ios.yml). Both `dev` and `main` 
 
 For a source release, update the version, build date and build number, regenerate the project and update [the release notes](RELEASE.md). After `dev` passes, fast-forward `main` to the same commit. Once both checks pass, the owner can run **Publish Fieldpin source** on `main`. The job verifies the two branch heads, checks both push runs and creates a fresh release tag. It uses only the job’s short-lived repository token. Apple signing stays on the Mac.
 
+## Design
+
+[Fieldpin design system](DESIGN.md) documents colors, type, layout and interaction rules for both platforms.
+
 ## Credits
 
 The app code and original artwork are [MIT licensed](../LICENSE). Gabarito is distributed under the [SIL Open Font License](../licenses/gabarito-OFL.txt). Maps use OpenFreeMap, OpenMapTiles and OpenStreetMap. See [map data and test fixtures](ROUTES.md#map-data). The Garmin SDK is fetched by Swift Package Manager and has its own license.

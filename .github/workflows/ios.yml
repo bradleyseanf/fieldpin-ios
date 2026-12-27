@@ -26,8 +26,9 @@ jobs:
           python3 -B scripts/verify.py
   build:
     needs: source
-    runs-on: macos-26
-    timeout-minutes: 25
+    # This SDK includes both Intel and Apple silicon simulator slices.
+    runs-on: macos-26-intel
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

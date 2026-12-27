@@ -27,7 +27,7 @@ cleanup() {
 trap cleanup EXIT
 xcrun simctl bootstatus "$device" -b
 "${build[@]}" -configuration Debug -destination "platform=iOS Simulator,id=$device" \
-  -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- test
+  -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=NO test
 python3 -B scripts/verify.py build/Build/Products/Release-iphoneos/Fieldpin.app \
   build/Build/Products/Debug-iphonesimulator/Fieldpin.app
 ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/Fieldpin.app build/Fieldpin-Simulator.zip
