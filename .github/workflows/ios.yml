@@ -1,0 +1,43 @@
+name: Fieldpin
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fieldpin-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check for credentials
+        run: scripts/check-secrets.sh
+      - name: Keep certificates and personal team IDs out of the project
+        run: scripts/check-project.sh
+  build:
+    needs: source
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test FieldpinKit
+        run: xcrun swift test --package-path Kit
+      - name: Compile for iPhone and Simulator
+        run: scripts/ci.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: Fieldpin-simulator-${{ github.sha }}
+          path: build/Fieldpin-Simulator.zip
+          if-no-files-found: error
+          retention-days: 7

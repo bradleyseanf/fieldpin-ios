@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleDevelopmentRegion</key><string>$(DEVELOPMENT_LANGUAGE)</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key><string>$(PRODUCT_BUNDLE_IDENTIFIER).garmin</string>
+            <key>CFBundleURLSchemes</key><array><string>fieldpin-ciq</string></array>
+        </dict>
+    </array>
+    <key>LSApplicationQueriesSchemes</key><array><string>gcm-ciq</string></array>
+    <key>LSRequiresIPhoneOS</key><true/>
+    <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+    <key>UILaunchScreen</key><dict/>
+    <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+    <key>UIAppFonts</key><array><string>Gabarito.ttf</string></array>
+    <key>UIBackgroundModes</key><array><string>bluetooth-central</string></array>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Connect your chosen Garmin watch to send routes, control the camera and use your Home Assistant favorites.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Take photos and video from Stillcue while the camera screen is open.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Include audio in videos when you enable the microphone.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Save the photos and videos you take to your iPhone.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Connect to your Home Assistant server on your Wi-Fi network.</string>
+</dict>
+</plist>

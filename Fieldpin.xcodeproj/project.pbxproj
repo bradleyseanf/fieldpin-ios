@@ -1,0 +1,594 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06C60ACB462123EC4A79A2CB /* CameraModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CCE2B749CF98F845A7C6AFF /* CameraModel.swift */; };
+		07D7CBCA4614F75CFFE2BE64 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84001E301064DADAA9A7CAE0 /* WatchLink.swift */; };
+		125CFE70394D99D94B87182F /* CameraPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7B21DEADB7B155007F698F /* CameraPage.swift */; };
+		2E61596D98F015E8AC345327 /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 211AD4926B260A2A117DF8F1 /* HomeModel.swift */; };
+		38EA05FDCFC9DD80B6A9ACDF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 01193EC79B0D537F8DCDDF29 /* PrivacyInfo.xcprivacy */; };
+		41A69422DD12592DA0DEBD26 /* RoutesPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09E4E848B6FD3AED077E216 /* RoutesPage.swift */; };
+		458A5BA63E7C7833A346EFD8 /* HomePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 384DA25E5EDFD02E77D0639E /* HomePage.swift */; };
+		4BBB586628EB8DD8BBD4979B /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A7D405F84D166173E7BAEF2 /* Design.swift */; };
+		4CCA2D422FC3DC14B9E16371 /* FieldpinTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B90750ED37D0E5F40342A4E /* FieldpinTests.swift */; };
+		643E2DC26B8549708B5C9F22 /* RouteMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FDE5C04523EFB15B23833D /* RouteMap.swift */; };
+		78EE8D6899BE799F8BC93CCF /* FieldpinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 025DD763CBFC0ABC1BD561A8 /* FieldpinApp.swift */; };
+		89B2462089A495348E019231 /* WatchPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4A731370D618A8A1CBC99B /* WatchPage.swift */; };
+		8B78E3A3621F95773A712F4F /* Gabarito.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 57F929895155968941BB1709 /* Gabarito.ttf */; };
+		8E47B24AA2E5B4AEE5AC1C02 /* RouteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 587AE524AE94AF1BD480ABBE /* RouteModel.swift */; };
+		BDB20E8210A264B6E82AADE2 /* FieldpinKit in Frameworks */ = {isa = PBXBuildFile; productRef = A5142FDE158092769E9CDABA /* FieldpinKit */; };
+		BE2E0FB667A37B151CAEA762 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A00C1BF0264D274E7CC32F7 /* Assets.xcassets */; };
+		C57CC196F209CE35E1412C2E /* WatchRadio.m in Sources */ = {isa = PBXBuildFile; fileRef = 6AEEF5FAD33F448BB27E0709 /* WatchRadio.m */; };
+		D03E0D66EF094EA961E6AD2E /* Reservoir.json in Resources */ = {isa = PBXBuildFile; fileRef = BBDEDAFC05E65EC170ACE8BE /* Reservoir.json */; };
+		DE6D5066A6E0DDBDCD1D313F /* PrivateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A01B18631031B0CBDA23B7 /* PrivateStore.swift */; };
+		EBA1D9F82D9336CA9339584A /* ConnectIQ in Frameworks */ = {isa = PBXBuildFile; productRef = 51D8038D859E4F350727C8DB /* ConnectIQ */; };
+		F610E1F9E6D304485F4E8A8D /* CaptureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92C295E7B94F9D9F98B2423 /* CaptureEngine.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6D29F115B8B212C232B9B633 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DB5DDAF0A63A9129EECABC19 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 78F579B0663A0C62AA7BC8D8;
+			remoteInfo = Fieldpin;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		01193EC79B0D537F8DCDDF29 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		01C5752FD743D2C44D59BF07 /* FieldpinUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FieldpinUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		025DD763CBFC0ABC1BD561A8 /* FieldpinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldpinApp.swift; sourceTree = "<group>"; };
+		12FDE5C04523EFB15B23833D /* RouteMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteMap.swift; sourceTree = "<group>"; };
+		211AD4926B260A2A117DF8F1 /* HomeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModel.swift; sourceTree = "<group>"; };
+		2BA793BB99D50B4A3B9F56C9 /* WatchRadio.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WatchRadio.h; sourceTree = "<group>"; };
+		2CCE2B749CF98F845A7C6AFF /* CameraModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraModel.swift; sourceTree = "<group>"; };
+		384DA25E5EDFD02E77D0639E /* HomePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomePage.swift; sourceTree = "<group>"; };
+		3B90750ED37D0E5F40342A4E /* FieldpinTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldpinTests.swift; sourceTree = "<group>"; };
+		41A01B18631031B0CBDA23B7 /* PrivateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateStore.swift; sourceTree = "<group>"; };
+		4A7D405F84D166173E7BAEF2 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
+		57F929895155968941BB1709 /* Gabarito.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Gabarito.ttf; sourceTree = "<group>"; };
+		587AE524AE94AF1BD480ABBE /* RouteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteModel.swift; sourceTree = "<group>"; };
+		6AEEF5FAD33F448BB27E0709 /* WatchRadio.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WatchRadio.m; sourceTree = "<group>"; };
+		6E4A731370D618A8A1CBC99B /* WatchPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPage.swift; sourceTree = "<group>"; };
+		707DD8F3E9CC5D76583C4E60 /* Fieldpin-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Fieldpin-Bridging-Header.h"; sourceTree = "<group>"; };
+		7A00C1BF0264D274E7CC32F7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		84001E301064DADAA9A7CAE0 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
+		A09E4E848B6FD3AED077E216 /* RoutesPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutesPage.swift; sourceTree = "<group>"; };
+		BBDEDAFC05E65EC170ACE8BE /* Reservoir.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Reservoir.json; sourceTree = "<group>"; };
+		C4D6ECABEA6583806CDFBB9A /* Kit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Kit; path = Kit; sourceTree = SOURCE_ROOT; };
+		F14940B116BA90063F2322C0 /* Fieldpin.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Fieldpin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F92C295E7B94F9D9F98B2423 /* CaptureEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureEngine.swift; sourceTree = "<group>"; };
+		FD7B21DEADB7B155007F698F /* CameraPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPage.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D01D420D0962AF41799460A1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EBA1D9F82D9336CA9339584A /* ConnectIQ in Frameworks */,
+				BDB20E8210A264B6E82AADE2 /* FieldpinKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		13FE249A01CE673E2108AC73 /* Fieldpin */ = {
+			isa = PBXGroup;
+			children = (
+				AD61D4C03284986172DBABB0 /* App */,
+				D20DA6C4A379CA88C36FAAC5 /* Bridge */,
+				CEB1859DBDBB63CC059A21CD /* Camera */,
+				8C9E9A856D688720CC0379B8 /* Home */,
+				EF30E8D10D5E7D7453EE365C /* Resources */,
+				EEC118D33510987E0B865170 /* Routes */,
+				01193EC79B0D537F8DCDDF29 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Fieldpin;
+			sourceTree = "<group>";
+		};
+		383000569AB09EF59F95E98F /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				3B90750ED37D0E5F40342A4E /* FieldpinTests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		6F3FDB9D13A7016C46C83A56 = {
+			isa = PBXGroup;
+			children = (
+				13FE249A01CE673E2108AC73 /* Fieldpin */,
+				EED9F8ABAB4EFE7C31C7CFB6 /* Packages */,
+				383000569AB09EF59F95E98F /* UITests */,
+				CE763D7FFEA61303A2B44E72 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8C9E9A856D688720CC0379B8 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				211AD4926B260A2A117DF8F1 /* HomeModel.swift */,
+				384DA25E5EDFD02E77D0639E /* HomePage.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		AD61D4C03284986172DBABB0 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				4A7D405F84D166173E7BAEF2 /* Design.swift */,
+				025DD763CBFC0ABC1BD561A8 /* FieldpinApp.swift */,
+				6E4A731370D618A8A1CBC99B /* WatchPage.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		CE763D7FFEA61303A2B44E72 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F14940B116BA90063F2322C0 /* Fieldpin.app */,
+				01C5752FD743D2C44D59BF07 /* FieldpinUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CEB1859DBDBB63CC059A21CD /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				2CCE2B749CF98F845A7C6AFF /* CameraModel.swift */,
+				FD7B21DEADB7B155007F698F /* CameraPage.swift */,
+				F92C295E7B94F9D9F98B2423 /* CaptureEngine.swift */,
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+		D20DA6C4A379CA88C36FAAC5 /* Bridge */ = {
+			isa = PBXGroup;
+			children = (
+				707DD8F3E9CC5D76583C4E60 /* Fieldpin-Bridging-Header.h */,
+				41A01B18631031B0CBDA23B7 /* PrivateStore.swift */,
+				84001E301064DADAA9A7CAE0 /* WatchLink.swift */,
+				2BA793BB99D50B4A3B9F56C9 /* WatchRadio.h */,
+				6AEEF5FAD33F448BB27E0709 /* WatchRadio.m */,
+			);
+			path = Bridge;
+			sourceTree = "<group>";
+		};
+		EEC118D33510987E0B865170 /* Routes */ = {
+			isa = PBXGroup;
+			children = (
+				12FDE5C04523EFB15B23833D /* RouteMap.swift */,
+				587AE524AE94AF1BD480ABBE /* RouteModel.swift */,
+				A09E4E848B6FD3AED077E216 /* RoutesPage.swift */,
+			);
+			path = Routes;
+			sourceTree = "<group>";
+		};
+		EED9F8ABAB4EFE7C31C7CFB6 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C4D6ECABEA6583806CDFBB9A /* Kit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		EF30E8D10D5E7D7453EE365C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				7A00C1BF0264D274E7CC32F7 /* Assets.xcassets */,
+				57F929895155968941BB1709 /* Gabarito.ttf */,
+				BBDEDAFC05E65EC170ACE8BE /* Reservoir.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		78F579B0663A0C62AA7BC8D8 /* Fieldpin */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F167D20CF8C98FE8F86F14FF /* Build configuration list for PBXNativeTarget "Fieldpin" */;
+			buildPhases = (
+				D2F3CC1A8088CE549A3A5A88 /* Sources */,
+				25197E3728268FE255DB6F9F /* Resources */,
+				D01D420D0962AF41799460A1 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Fieldpin;
+			packageProductDependencies = (
+				51D8038D859E4F350727C8DB /* ConnectIQ */,
+				A5142FDE158092769E9CDABA /* FieldpinKit */,
+			);
+			productName = Fieldpin;
+			productReference = F14940B116BA90063F2322C0 /* Fieldpin.app */;
+			productType = "com.apple.product-type.application";
+		};
+		939D4FA56253E838B19383D0 /* FieldpinUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D2A02AE78A8C7FE8ACDA6A1E /* Build configuration list for PBXNativeTarget "FieldpinUITests" */;
+			buildPhases = (
+				5EA43169A01F8AA0BF2023F6 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				95BA57F93566C76F99EE8523 /* PBXTargetDependency */,
+			);
+			name = FieldpinUITests;
+			packageProductDependencies = (
+			);
+			productName = FieldpinUITests;
+			productReference = 01C5752FD743D2C44D59BF07 /* FieldpinUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DB5DDAF0A63A9129EECABC19 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					78F579B0663A0C62AA7BC8D8 = {
+						ProvisioningStyle = Automatic;
+					};
+					939D4FA56253E838B19383D0 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 78F579B0663A0C62AA7BC8D8;
+					};
+				};
+			};
+			buildConfigurationList = 83E66A6F53B9112BEE2AD913 /* Build configuration list for PBXProject "Fieldpin" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6F3FDB9D13A7016C46C83A56;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E232FFCB5146DC10F277562B /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */,
+				122196044F17A99B50F48422 /* XCLocalSwiftPackageReference "Kit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = CE763D7FFEA61303A2B44E72 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				78F579B0663A0C62AA7BC8D8 /* Fieldpin */,
+				939D4FA56253E838B19383D0 /* FieldpinUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		25197E3728268FE255DB6F9F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE2E0FB667A37B151CAEA762 /* Assets.xcassets in Resources */,
+				8B78E3A3621F95773A712F4F /* Gabarito.ttf in Resources */,
+				38EA05FDCFC9DD80B6A9ACDF /* PrivacyInfo.xcprivacy in Resources */,
+				D03E0D66EF094EA961E6AD2E /* Reservoir.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5EA43169A01F8AA0BF2023F6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4CCA2D422FC3DC14B9E16371 /* FieldpinTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D2F3CC1A8088CE549A3A5A88 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				06C60ACB462123EC4A79A2CB /* CameraModel.swift in Sources */,
+				125CFE70394D99D94B87182F /* CameraPage.swift in Sources */,
+				F610E1F9E6D304485F4E8A8D /* CaptureEngine.swift in Sources */,
+				4BBB586628EB8DD8BBD4979B /* Design.swift in Sources */,
+				78EE8D6899BE799F8BC93CCF /* FieldpinApp.swift in Sources */,
+				2E61596D98F015E8AC345327 /* HomeModel.swift in Sources */,
+				458A5BA63E7C7833A346EFD8 /* HomePage.swift in Sources */,
+				DE6D5066A6E0DDBDCD1D313F /* PrivateStore.swift in Sources */,
+				643E2DC26B8549708B5C9F22 /* RouteMap.swift in Sources */,
+				8E47B24AA2E5B4AEE5AC1C02 /* RouteModel.swift in Sources */,
+				41A69422DD12592DA0DEBD26 /* RoutesPage.swift in Sources */,
+				07D7CBCA4614F75CFFE2BE64 /* WatchLink.swift in Sources */,
+				89B2462089A495348E019231 /* WatchPage.swift in Sources */,
+				C57CC196F209CE35E1412C2E /* WatchRadio.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		95BA57F93566C76F99EE8523 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 78F579B0663A0C62AA7BC8D8 /* Fieldpin */;
+			targetProxy = 6D29F115B8B212C232B9B633 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		286F06BBA5FFF2A7421983E1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Fieldpin;
+			};
+			name = Debug;
+		};
+		802F661708CDFC751CE5D1B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_LANGUAGE = en;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		85D066222B034A21F36F2AD7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Fieldpin/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin;
+				PRODUCT_NAME = Fieldpin;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "Fieldpin/Bridge/Fieldpin-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9A752EFE6BBB49FCD54AA8D9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Fieldpin/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin;
+				PRODUCT_NAME = Fieldpin;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "Fieldpin/Bridge/Fieldpin-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A62CAA3641B5B42980D03FBD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Fieldpin;
+			};
+			name = Release;
+		};
+		ADEBA1FEC9A14F8285BC9A46 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_LANGUAGE = en;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		83E66A6F53B9112BEE2AD913 /* Build configuration list for PBXProject "Fieldpin" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ADEBA1FEC9A14F8285BC9A46 /* Debug */,
+				802F661708CDFC751CE5D1B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D2A02AE78A8C7FE8ACDA6A1E /* Build configuration list for PBXNativeTarget "FieldpinUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				286F06BBA5FFF2A7421983E1 /* Debug */,
+				A62CAA3641B5B42980D03FBD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F167D20CF8C98FE8F86F14FF /* Build configuration list for PBXNativeTarget "Fieldpin" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9A752EFE6BBB49FCD54AA8D9 /* Debug */,
+				85D066222B034A21F36F2AD7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		122196044F17A99B50F48422 /* XCLocalSwiftPackageReference "Kit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Kit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E232FFCB5146DC10F277562B /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/garmin/connectiq-companion-app-sdk-ios.git";
+			requirement = {
+				kind = revision;
+				revision = f0d29ff691d700a132d86205ed9bb091e336c2f7;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		51D8038D859E4F350727C8DB /* ConnectIQ */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E232FFCB5146DC10F277562B /* XCRemoteSwiftPackageReference "connectiq-companion-app-sdk-ios" */;
+			productName = ConnectIQ;
+		};
+		A5142FDE158092769E9CDABA /* FieldpinKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FieldpinKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = DB5DDAF0A63A9129EECABC19 /* Project object */;
+}
