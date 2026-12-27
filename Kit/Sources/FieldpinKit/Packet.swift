@@ -1,9 +1,10 @@
 import Foundation
 import CoreFoundation
 
-public enum Peer: String, CaseIterable {
+public enum Peer: String, CaseIterable, Sendable {
     case stillcue = "4b49239d-cb14-4af3-9b8d-53c1df0851e1"
     case wayloom = "f6acd6aa-7109-40ed-95d3-a8f639cad777"
+    case wayrun = "615fdd93-5d2c-429d-a377-ec0290d24fef"
     case roomtap = "af492ae4-889a-4ff0-bc31-e5b83201d99b"
 
     public var id: UUID { UUID(uuidString: rawValue)! }
@@ -23,6 +24,7 @@ public struct Packet {
     public let session: Int
     public let index: Int?
     public let value: Int?
+    public let mapDigest: String?
 
     public init?(_ raw: [AnyHashable: Any], from peer: Peer, now: Int = Packet.now) {
         guard raw.count <= 8, Self.integer(raw["v"]) == 1,
@@ -32,8 +34,21 @@ public struct Packet {
               let sid = Self.integer(raw["sid"]), sid >= 0 else { return nil }
         let index = Self.integer(raw["i"])
         let value = Self.integer(raw["x"])
+        var digest: String?
         switch (peer, op) {
+        case (.wayloom, "area"), (.wayrun, "area"):
+            guard sid == 0 else { return nil }
+            if raw["hash"] != nil {
+                guard let value = raw["hash"] as? String, value.utf8.count == 44,
+                      let hash = Data(base64Encoded: value), hash.count == 32 else { return nil }
+                digest = value
+            }
+        case (.wayloom, "apart"), (.wayrun, "apart"):
+            guard sid > 0, let index, (0..<20).contains(index) else { return nil }
+        case (.wayloom, "astored"), (.wayrun, "astored"):
+            guard sid > 0 else { return nil }
         case (.stillcue, "sync"), (.roomtap, "sync"), (.wayloom, "sync"): break
+        case (.stillcue, "magnify"): guard let value, (1...100).contains(value) else { return nil }
         case (.stillcue, "zoom"): guard let value, (1...3).contains(value) else { return nil }
         case (.stillcue, "frame"), (.stillcue, "photo"), (.stillcue, "start"),
              (.stillcue, "stop"), (.stillcue, "flip"): break
@@ -41,11 +56,14 @@ public struct Packet {
             guard let index, (0..<8).contains(index), value == 1 || value == 0 else { return nil }
         case (.roomtap, "level"):
             guard let index, (0..<8).contains(index), let value, (1...100).contains(value) else { return nil }
+        case (.roomtap, "color"):
+            guard let index, (0..<8).contains(index), let value, LightColor(packed: value) != nil else { return nil }
         case (.wayloom, "part"):
             guard let index, (0..<32).contains(index) else { return nil }
         case (.wayloom, "done"): break
         default: return nil
         }
+        self.mapDigest = digest
         self.peer = peer
         self.id = id
         self.timestamp = t
@@ -53,6 +71,29 @@ public struct Packet {
         self.operation = op
         self.index = index
         self.value = value
+    }
+
+    /// Stillcue v1 sends x=0 with shutter, lens and recording requests.
+    /// Only a zoom request can change the magnification.
+    public var cameraZoom: Int {
+        guard peer == .stillcue, operation == "zoom", let value else { return 1 }
+        return value
+    }
+
+    public var zoomTenths: Int? {
+        guard peer == .stillcue else { return nil }
+        if operation == "magnify" { return value }
+        return operation == "zoom" ? cameraZoom * 10 : nil
+    }
+
+    public var homeChange: HomeChange? {
+        guard peer == .roomtap, let value else { return nil }
+        switch operation {
+        case "power": return .power(value == 1)
+        case "level": return .brightness(value)
+        case "color": return LightColor(packed: value).map(HomeChange.color)
+        default: return nil
+        }
     }
 
     static func integer(_ raw: Any?) -> Int? {

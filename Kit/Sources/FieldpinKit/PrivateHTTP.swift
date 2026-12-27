@@ -1,13 +1,14 @@
 import Foundation
 
 public enum ServiceError: LocalizedError {
-    case invalidAddress, invalidToken, denied, unavailable, rejected, tooLarge, badData, invalidCommand
+    case invalidAddress, invalidToken, denied, unsupported, unavailable, rejected, tooLarge, badData, invalidCommand
 
     public var errorDescription: String? {
         switch self {
-        case .invalidAddress: return "Use your server’s HTTPS address without a path."
-        case .invalidToken: return "Paste a long-lived access token."
-        case .denied: return "Check the access token and its permissions."
+        case .invalidAddress: return "Enter a local IP or an HTTPS domain without a path."
+        case .invalidToken: return "Sign in to Home Assistant again."
+        case .denied: return "Home Assistant denied access. Sign in again."
+        case .unsupported: return "Check the Home Assistant address and port."
         case .unavailable: return "Can’t reach the server. Check your connection."
         case .rejected: return "The server declined the request."
         case .tooLarge: return "The response is too large."
@@ -41,6 +42,20 @@ private final class DirectOnly: NSObject, URLSessionTaskDelegate {
 public enum PrivateHTTP {
     public static func load(_ request: URLRequest, limit: Int) async throws -> Data {
         guard request.url?.scheme == "https" else { throw ServiceError.invalidAddress }
+        return try await perform(request, limit: limit)
+    }
+
+    static func home(_ request: URLRequest, limit: Int) async throws -> Data {
+        guard let url = request.url, url.scheme == "https" || HomeAddress.isPrivateHTTP(url) else {
+            throw ServiceError.invalidAddress
+        }
+        var request = request
+        if url.scheme == "http" { request.allowsCellularAccess = false }
+        return try await perform(request, limit: limit)
+    }
+
+    private static func perform(_ request: URLRequest, limit: Int) async throws -> Data {
+        try Task.checkCancellation()
         let config = URLSessionConfiguration.ephemeral
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.urlCache = nil
@@ -57,6 +72,8 @@ public enum PrivateHTTP {
                 throw ServiceError.rejected
             }
             if http.statusCode == 401 || http.statusCode == 403 { throw ServiceError.denied }
+            if [404, 405].contains(http.statusCode) { throw ServiceError.unsupported }
+            if http.statusCode == 400 && request.url?.path == "/auth/token" { throw ServiceError.denied }
             guard (200..<300).contains(http.statusCode) else { throw ServiceError.rejected }
             guard response.expectedContentLength <= Int64(limit) else { throw ServiceError.tooLarge }
             var data = Data()

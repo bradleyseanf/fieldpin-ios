@@ -1,0 +1,87 @@
+"""Check the shipped sources, or additionally an assembled app. Needs only Python 3."""
+from datetime import date
+import json
+from pathlib import Path
+import plistlib
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "Fieldpin"
+PROJECT = ROOT / "Fieldpin.xcodeproj"
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit(message)
+
+
+def read_plist(file):
+    with file.open("rb") as data:
+        return plistlib.load(data)
+
+
+def versions():
+    spec = (ROOT / "project.yml").read_text()
+    pbx = (PROJECT / "project.pbxproj").read_text()
+    fields = {}
+    for key, pattern in (
+        ("MARKETING_VERSION", r"\d+\.\d+\.\d+"),
+        ("CURRENT_PROJECT_VERSION", r"[1-9]\d*"),
+        ("FIELDPIN_BUILD_DATE", r"\d{4}-\d\d-\d\d"),
+    ):
+        hits = re.findall(r'^\s*' + key + r': "(' + pattern + r')"\s*$', spec, re.MULTILINE)
+        require(len(hits) == 1, "Check project.yml field " + key)
+        values = re.findall(r'^\s*' + key + r' = "?([^";]+)"?;', pbx, re.MULTILINE)
+        require(len(values) == 2 and set(values) == {hits[0]}, "Regenerate Xcode settings for " + key)
+        fields[key] = hits[0]
+    date.fromisoformat(fields["FIELDPIN_BUILD_DATE"])
+    return fields
+
+
+def source():
+    settings = versions()
+    info = read_plist(APP / "Info.plist")
+    manifest = read_plist(APP / "PrivacyInfo.xcprivacy")
+    require(not manifest["NSPrivacyTracking"] and not manifest["NSPrivacyTrackingDomains"], "Review tracking.")
+    require(info["NSAppTransportSecurity"] == {"NSAllowsLocalNetworking": True}, "Review transport policy.")
+    require(info["UIBackgroundModes"] == ["bluetooth-central"], "Unexpected background mode.")
+    keys = {k[2:-16] for k in info if k.startswith("NS") and k.endswith("UsageDescription") and info[k].strip()}
+    require(keys == {"BluetoothAlways", "LocationWhenInUse", "Camera", "PhotoLibraryAdd", "Microphone",
+                     "LocalNetwork"}, "Review permissions and their explanations.")
+    schemes = {s for item in info["CFBundleURLTypes"] for s in item["CFBundleURLSchemes"]}
+    require(schemes == {"fieldpin-ciq", "com.bradleyseanf.fieldpin"}, "Review callback schemes.")
+    pin = PROJECT / "project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+    dependencies = json.loads(pin.read_text())["pins"]
+    require(len(dependencies) == 1 and dependencies[0]["location"] ==
+            "https://github.com/garmin/connectiq-companion-app-sdk-ios.git", "Review remote dependencies.")
+    revision = dependencies[0]["state"]["revision"]
+    require(re.fullmatch("[0-9a-f]{40}", revision) and revision in (ROOT / "project.yml").read_text()
+            and revision in (PROJECT / "project.pbxproj").read_text(), "Pin the same Garmin SDK in both projects.")
+    require("FIELD_RADIO_CHECK" not in (PROJECT / "project.pbxproj").read_text(),
+            "Keep on-device diagnostics out of published settings.")
+    return settings
+
+
+def bundle(path, settings):
+    require(path.is_dir() and path.name == "Fieldpin.app", "Supply the built app.")
+    info = read_plist(path / "Info.plist")
+    require(info["CFBundleIdentifier"] == "com.bradleyseanf.fieldpin", "Unexpected application.")
+    require(info["CFBundleShortVersionString"] == settings["MARKETING_VERSION"]
+            and info["CFBundleVersion"] == settings["CURRENT_PROJECT_VERSION"]
+            and info["FieldpinBuildDate"] == settings["FIELDPIN_BUILD_DATE"], "Different build metadata.")
+    require(read_plist(path / "PrivacyInfo.xcprivacy") == read_plist(APP / "PrivacyInfo.xcprivacy"),
+            "Missing or different privacy manifest.")
+    require((path / "Gabarito.ttf").is_file() and (path / "Assets.car").is_file(), "Check art and font.")
+    forbidden = {".p8", ".key", ".p12", ".mobileprovision", ".cer", ".der", ".gpx", ".log", ".heic",
+                 ".mov", ".token", ".xcconfig", ".env", ".pem"}
+    for item in path.rglob("*"):
+        require(item.suffix.lower() not in forbidden and item.name not in
+                {"Reservoir.json", "area.json", "FieldpinRadio.txt", ".env"}, "Unexpected file in CI bundle.")
+
+
+if __name__ == "__main__":
+    values = source()
+    for arg in sys.argv[1:]:
+        bundle(Path(arg), values)
+    print("Verified project settings and", len(sys.argv) - 1, "CI app bundles.")

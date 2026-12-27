@@ -2,26 +2,38 @@
 
 Effective 27 December 2026
 
-Fieldpin has no sign-up, advertising, tracking, analytics or publisher-operated backend. The developer receives no photos, routes, sensor histories, credentials or Home Assistant state through the apps. No user data is sold.
+Fieldpin uses no publisher account, relay, tracking, advertising or analytics service. The developer receives no photos, routes, thermometer history, access credentials or Home Assistant state through Fieldpin. No personal data is sold. You choose which services to use.
 
-## Your devices
+## Your watch
 
-Pairing opens Garmin Connect. Fieldpin uses Garmin’s Connect IQ SDK to talk to your chosen watch over Bluetooth. The watch selection and Home connection stay in this iPhone’s non-synchronizing Keychain. **Watch → Forget watch** removes the pairing and turns off Home access for that watch. Garmin Connect is a separate app with [its own privacy policy](https://www.garmin.com/privacy/connect/).
+Pairing opens Garmin Connect. You confirm your selection in Fieldpin. Garmin’s Connect IQ SDK communicates with the watch over Bluetooth. [Garmin Connect has its own privacy policy](https://www.garmin.com/privacy/connect/).
 
-Routes and imported map geometry are processed locally. Saved personal routes use protected app files excluded from device backups. Use the route menu to remove a saved copy and remove watch copies separately. Deleting a copy does not change the original file in Files. The watch uses its GPS for navigation and does not send a track back to Fieldpin.
+Your watch choice, camera preferences and Home Assistant connection use the iPhone’s non-synchronizing Keychain. This allows communication after the first unlock following a restart. **Watch → Forget watch** disconnects Fieldpin and disables Roomtap sharing. Saved maps have separate copies on each device. Delete watch copies on the watch, especially before giving it to someone else.
+
+## Maps
+
+**Use my area** and **Update my area** request a location while you use Fieldpin. Your phone downloads public tiles directly from [OpenFreeMap](https://openfreemap.org/). The provider receives your IP address, an app identifier and tile coordinates that reveal the approximate area. Fieldpin sends the provider no precise GPS fix, live trail, imported route or watch identity.
+
+For up to two minutes during setup, the selected watch can receive an iPhone location estimate rounded to a 50 m grid. This estimate stays in memory. The watch uses its own GPS for tracking. The standalone Wayloom trail ends when you exit. If you use the optional workout field, Garmin controls activity recording and any sharing you enabled in Garmin Connect.
+
+The saved area contains simplified streets, paths and water, an approximate map center, the date and transfer information for your chosen watch. Maps and imported courses use protected local files excluded from iPhone backups. Remove them in **Maps**. Original imports remain in Files. Deleting a phone copy leaves the watch copy in place.
 
 ## Camera
 
-Camera permission is requested when you open the camera. Photos permission is add-only. The microphone and low-resolution watch previews are optional and start off. Only the open camera screen can take pictures. Previews go to your selected watch and stay in memory. Temporary movie files are cleared after saving or on the next launch following an interruption.
+Fieldpin asks for camera and add-only Photos access when you open the viewfinder. The microphone is optional and starts off. The color live view defaults to on with a paired watch. You can disable it before opening the camera. Remote capture is limited to the open Fieldpin camera and selected watch. Viewfinder frames are held in memory. Focus uses on-device camera metadata and does not identify people or store face details.
 
-Full photos and videos go to Apple Photos. They follow your Photos settings, including iCloud Photos if enabled. Delete them in Photos. Revoke camera, microphone, Photos or Bluetooth permission in iPhone Settings.
+Full photos and videos go to Apple Photos and follow your Photos settings, including iCloud Photos if enabled. Temporary video files are cleared after saving or at the next launch after an interruption. Delete media in Photos. Change camera, Photos, microphone, Bluetooth, local network or location permissions in iPhone Settings.
 
 ## Home Assistant
 
-If you set up Home, the iPhone sends requests directly to the HTTPS server you enter. Its administrator manages the server’s data and logs. The token stays on the phone. Only the favorites you select share their labels, supported controls and status with the watch. Sharing can work while the iPhone is locked. Turn it off in Home at any time.
+When you sign in, your Home Assistant server can retrieve Fieldpin’s [public registration document](https://raw.githubusercontent.com/bradleyseanf/fieldpin-ios/745af78d1486bd8b9621b633abddbf3b3754a873/docs/home-assistant.html) from GitHub. GitHub can see that request, including the requester’s IP address. The document describes where to return after sign-in. Fieldpin sends GitHub no password, sign-in code or token. You sign in on your own server in a system browser sheet.
 
-Use **Home → Remove connection** to delete the local connection and favorites. Revoke the token in your Home Assistant profile, especially before changing phones. Deleting an app alone may leave Keychain entries in place.
+Fieldpin stores the server address, credentials, favorites and sharing choice in the iPhone Keychain. It sends credentials only to that server. Use HTTPS whenever possible. HTTP on a private network is unencrypted. Anyone able to observe that traffic may be able to read or alter it. Your server operator controls its data and logs.
 
-## Contact and changes
+You can choose up to eight favorites. Only selected labels, states and supported controls are shared with Roomtap. Your watch never receives the server token. **Share with Roomtap** allows control while the iPhone is locked if the Bluetooth connection is available. Switch it off in **Controls** to stop sharing.
 
-External links open only when selected. The linked service’s privacy policy applies. Policy updates appear on this page with their effective date. For support, [contact the maintainer](https://github.com/bradleyseanf/fieldpin-ios/issues/new). Keep personal details out of public issues. Use a [private security report](https://github.com/bradleyseanf/fieldpin-ios/security/advisories/new) for sensitive software concerns.
+Choose **Remove connection** to delete the local connection and favorites. Fieldpin also asks the server to revoke access. If that fails, end the Fieldpin session under **Profile → Security** in Home Assistant. Do this before giving away a device. Keychain entries may survive app deletion.
+
+## Contact
+
+External links and services have their own privacy policies. Updates to this policy appear here with their effective date. [Contact the maintainer](https://github.com/bradleyseanf/fieldpin-ios/issues/new) without sharing private details in public issues. Use a [private security report](https://github.com/bradleyseanf/fieldpin-ios/security/advisories/new) for sensitive software concerns.

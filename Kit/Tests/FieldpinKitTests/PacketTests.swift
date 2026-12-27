@@ -10,6 +10,22 @@ final class PacketTests: XCTestCase {
         XCTAssertNil(Packet(packet, from: .stillcue, now: 1210))
     }
 
+    func testStillcueHardwareCommands() throws {
+        var gate = SessionGate()
+        for (index, op) in ["photo", "flip", "start", "stop", "zoom", "zoom", "zoom"].enumerated() {
+            let level = op == "zoom" ? index - 3 : 0
+            let raw: [String: Any] = ["v": 1, "op": op, "sid": gate.id, "id": 640 + index, "t": 1000, "x": level]
+            let p = try XCTUnwrap(Packet(raw, from: .stillcue, now: 1001))
+            XCTAssertTrue(gate.consume(p, now: 1001))
+            XCTAssertEqual(p.cameraZoom, op == "zoom" ? level : 1)
+            XCTAssertFalse(gate.consume(p, now: 1002))
+        }
+        for value in [0, 4] {
+            let bad: [String: Any] = ["v": 1, "op": "zoom", "sid": gate.id, "id": 618, "t": 1000, "x": value]
+            XCTAssertNil(Packet(bad, from: .stillcue, now: 1001))
+        }
+    }
+
     func testRejectsBooleansFloatsAndOversizedNumbers() {
         for bad: Any in [true as Any, 1.0, -1, "1", UInt64.max] {
             XCTAssertNil(Packet(["v": bad, "op": "sync", "sid": 1, "id": 1, "t": 1000], from: .wayloom, now: 1000))

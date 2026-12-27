@@ -238,7 +238,14 @@ public struct RoutePackage: Sendable {
     public let pieces: [String]
 
     public init(_ trail: Trail) throws {
-        let data = try trail.encoded()
+        self.init(encoded: try trail.encoded())
+    }
+
+    public init(_ area: NearbyArea) throws {
+        self.init(encoded: try area.encoded())
+    }
+
+    private init(encoded data: Data) {
         digest = Data(SHA256.hash(data: data)).base64EncodedString()
         size = data.count
         pieces = stride(from: 0, to: data.count, by: Trail.partSize).map { start in

@@ -1,21 +1,47 @@
 # Install Fieldpin
 
-Use an iPhone on iOS 17 or later, a Venu 4 paired with [Garmin Connect](https://apps.apple.com/app/id583446403), and a Mac with a recent Xcode. Download a [ZIP of the source](https://github.com/bradleyseanf/fieldpin-ios/archive/refs/heads/dev.zip) and open `Fieldpin.xcodeproj`. Xcode resolves Garmin’s SDK.
+You need an iPhone on iOS 17 or later. Add your Venu 4 to [Garmin Connect](https://apps.apple.com/app/id583446403) and sync it once. You can use the phone features without a watch.
 
-Choose the Fieldpin app target, then **Signing & Capabilities**. Select your team and a unique bundle ID for your build. Keep automatic signing on. Connect your iPhone, choose it as the destination and press Run. Apple may ask you to enable [Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device). Trust only your own developer entry under **Settings → General → VPN & Device Management** if prompted. A [personal team](https://developer.apple.com/help/account/basics/about-your-developer-account) requires a new build after seven days.
+## On your iPhone
+
+Until a public Apple download is available, install with a Mac and Xcode.
+
+1. Download the [source ZIP](https://github.com/bradleyseanf/fieldpin-ios/archive/refs/heads/main.zip), unzip it and open `Fieldpin.xcodeproj`. Wait for Garmin’s SDK to resolve.
+2. Select the Fieldpin target. Under **Signing & Capabilities**, choose your team and a unique bundle identifier for your own build. Keep automatic signing on.
+3. Connect your iPhone, choose it as the run destination and press Run. Follow Apple’s [Developer Mode instructions](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) if prompted. If iOS asks for trust, confirm only your own developer under **Settings → General → VPN & Device Management**.
+
+A free [Personal Team](https://developer.apple.com/help/account/basics/about-your-developer-account/) needs a new build after seven days. The simulator download from GitHub Actions runs in Xcode’s Simulator.
+
+## On your watch
+
+Install each watch app once. Open the [Wayloom](https://github.com/bradleyseanf/garmin-wayloom#install), [Stillcue](https://github.com/bradleyseanf/garmin-stillcue#install), [Roomtap](https://github.com/bradleyseanf/garmin-roomtap#install) or [Thermlet](https://github.com/bradleyseanf/garmin-thermlet#install) instructions. Each page has a signed program for each Venu 4 size and the correct filename. Disconnect the watch after copying.
 
 ## Pair once
 
-Open Fieldpin and tap **Choose watch**. Select your Venu in Garmin Connect and confirm in Fieldpin. Allow Bluetooth. If the watch is missing, first sync it in Garmin Connect, disconnect its USB cable and return to Fieldpin. Leave Bluetooth on and avoid force-quitting the app.
+Tap **Choose watch** during setup. Select your Venu in Garmin Connect and tap its name when you return to Fieldpin. Allow Bluetooth. Check **Watch** to see its current status. To pair later, return to the same tab.
+
+If Garmin Connect opens without a choice, sync the watch there, make sure it is out of USB mode and return to Fieldpin. Tap **Try again**. Keep Bluetooth on and avoid force-quitting Fieldpin.
+
+## Maps
+
+Open **Maps** and tap **Use my area** once. Allow location, keep Fieldpin open and open Wayloom on your wrist. After **Map saved** you can leave your phone behind. Wayloom also draws a live trail without downloaded streets. [Map help](ROUTES.md)
 
 ## Camera
 
-Open Camera in Fieldpin. Enable watch previews or video audio in the top right if desired. Tap **Open camera**, allow the requested permissions and open Stillcue on the watch. Keep the iPhone camera open and unlocked. The camera also works from the phone itself. A preview is occasional and grayscale. Closing the camera ends remote access.
+Open **Camera** in Fieldpin, tap **Open camera** and allow camera and add-to-Photos access. Keep that screen open and your iPhone unlocked. Open Stillcue on the watch. It controls Fieldpin’s camera. Apple’s Camera app is separate.
 
-## Home
+Tap the white shutter for a photo. Drag the zoom dial on the phone or tap the zoom value on the watch. Tap a face on your phone to follow focus on supported cameras. The watch shows a center crop. Use the arrows on your phone to see the full composition. **Camera options** lets you change **Live view** or enable **Video sound**. The color image updates over Bluetooth and can lag behind the phone.
 
-Enter the HTTPS origin and a long-lived access token from the Security tab of your Home Assistant profile. Use a dedicated non-admin account. Pick up to eight safe favorites and save. Confirm **Share with Roomtap** is on for the watch you chose. Enable local network access for a LAN server. Use a valid certificate and a hostname reachable from your iPhone. Keep the token private.
+After setup you can say “Open the Fieldpin camera” to Siri. Unlock the phone if asked. The shortcut opens the camera without firing the shutter. [Watch controls](https://github.com/bradleyseanf/garmin-stillcue/blob/main/docs/CAMERA.md)
+
+## Home Assistant
+
+Open **Controls**. Enter your server address, such as `homeassistant.local`, a private IP or an HTTPS domain. Sign in on your server. Allow Local Network access for a local installation. Prefer HTTPS. A bare local address defaults to unencrypted HTTP on port 8123. Only continue over HTTP on trusted Wi-Fi.
+
+Home Assistant checks a public GitHub file to verify where Fieldpin can receive its sign-in response. Your password goes to your server. Fieldpin saves the resulting credentials in this iPhone’s Keychain and sends them only to that server.
+
+Choose up to eight safe favorites and enable **Share with Roomtap**. On the phone, tap a lamp’s name, set its brightness and color and tap **Apply**. On the watch, tap or drag the brightness bar. Hold a color lamp or tap the rainbow to choose a color. [Roomtap help](https://github.com/bradleyseanf/garmin-roomtap/blob/main/docs/HOME.md)
 
 ## Help
 
-Use [Issues](https://github.com/bradleyseanf/fieldpin-ios/issues) for feedback. Include the app version and watch size. Omit photos, addresses, tokens and device IDs. See the [map guide](ROUTES.md) and [privacy policy](../PRIVACY.md).
+Tap the information button on **Home** for your version and build. [Report a problem](https://github.com/bradleyseanf/fieldpin-ios/issues) with the version, watch size and steps. Keep names, photos, locations, personal URLs, tokens and device IDs out of public reports. See [Privacy](../PRIVACY.md) and [Security](../SECURITY.md).

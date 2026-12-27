@@ -11,7 +11,7 @@ final class OfferTests: XCTestCase {
     func testFullTransferMatchesBothWatchSizes() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-        let sample = root.appendingPathComponent("Fieldpin/Resources/Reservoir.json")
+        let sample = root.appendingPathComponent("docs/example/Reservoir.json")
         let trail = try Trail.fromArchive(Data(contentsOf: sample))
         var job = try RouteOffer(trail, watch: chosen, now: 1000)
         let offer = try XCTUnwrap(job.respond(request("sync"), watch: chosen, now: 1000))

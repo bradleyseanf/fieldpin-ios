@@ -37,13 +37,13 @@ struct RoutesPage: View {
                 } else if routes.offer == nil {
                     Menu {
                         Button { chooseFile(map: false) } label: { Label("Import GPX", systemImage: "doc.badge.plus") }
-                        if let selected = routes.selected, !selected.example {
+                        if let selected = routes.selected {
                             Button { chooseFile(map: true) } label: {
                                 Label(selected.trail.hasDetail ? "Replace map" : "Add map", systemImage: "map")
                             }
                         }
                         Button { help = true } label: { Label("Using routes", systemImage: "questionmark.circle") }
-                        if routes.selected?.example == false {
+                        if routes.selected != nil {
                             Button(role: .destructive) { removing = true } label: { Label("Remove route", systemImage: "trash") }
                         }
                     } label: {
@@ -58,11 +58,8 @@ struct RoutesPage: View {
                         VStack(alignment: .leading, spacing: 20) {
                             RouteMap(trail: item.trail)
                                 .frame(height: max(215,min(435,screen.size.height * (type.isAccessibilitySize ? 0.34 : 0.54))))
-                                .privacySensitive(!item.example)
+                                .privacySensitive()
                             VStack(alignment: .leading, spacing: 9) {
-                                if item.example {
-                                    Text("Example route").font(.subheadline.weight(.semibold)).foregroundStyle(Color.pine)
-                                }
                                 if routes.library.count > 1 && routes.offer == nil {
                                     Button { library = true } label: {
                                         HStack {
@@ -78,18 +75,20 @@ struct RoutesPage: View {
                                 }
                                 .font(.body.weight(.medium)).foregroundStyle(Color.ink.opacity(0.74))
                             }
-                            .privacySensitive(!item.example).padding(.horizontal, 6)
+                            .privacySensitive().padding(.horizontal, 6)
                             Spacer(minLength: 0)
                             actions(item).disabled(routes.busy)
                         }
                         .frame(maxWidth: .infinity, minHeight: max(240,screen.size.height-43))
                         .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 28)
                     } else if !routes.busy {
-                        ContentUnavailableView {
-                            Label("No routes", systemImage: "map")
-                        } actions: {
-                            Button("Import GPX") { chooseFile(map: false) }.buttonStyle(StrongAction())
-                        }.frame(minHeight: screen.size.height)
+                        IntroPanel(artwork: "FoldedMap", title: "Planned routes",
+                                   subtitle: "Follow a saved course with turn cues. For nearby streets, use Maps.") {
+                            Button("Add a route from Files") { chooseFile(map: false) }
+                                .buttonStyle(StrongAction()).accessibilityIdentifier("routes.import")
+                            Button("Using routes") { help = true }.frame(minHeight: 44)
+                                .accessibilityIdentifier("routes.help")
+                        }.frame(minHeight: max(280, screen.size.height))
                     }
                 }.scrollBounceBehavior(.basedOnSize)
             }
@@ -125,7 +124,7 @@ struct RoutesPage: View {
         VStack(spacing: 8) {
             if let job = routes.offer {
                 if job.sent == 0 {
-                    Text("Open Wayloom on the watch. In the menu, tap Receive route.")
+                    Text("In Wayloom, open Planned routes and tap Receive route.")
                         .multilineTextAlignment(.center).font(.body.weight(.medium))
                 } else {
                     ProgressView(value: Double(job.sent), total: Double(job.count))
@@ -137,21 +136,11 @@ struct RoutesPage: View {
                     Label("Saved on watch", systemImage: "checkmark.circle.fill")
                         .font(.headline).foregroundStyle(Color.pine).accessibilityAddTraits(.updatesFrequently)
                 }
-                if item.example {
-                    Button("Import GPX") { chooseFile(map: false) }
-                        .buttonStyle(StrongAction()).accessibilityIdentifier("routes.import")
-                    if link.connected {
-                        Button("Send example to watch") { routes.begin(link) }.frame(minHeight: 44)
-                    } else {
-                        Button("How to add a map") { help = true }.frame(minHeight: 44)
-                    }
-                } else {
-                    Button(link.identity == nil ? "Choose watch" : "Send to watch") {
-                        if link.identity == nil { tab = .watch } else { routes.begin(link) }
-                    }.buttonStyle(StrongAction())
-                    if !item.trail.hasDetail {
-                        Button("Add offline map") { chooseFile(map: true) }.frame(minHeight: 44)
-                    }
+                Button(link.identity == nil ? "Choose watch" : "Send to watch") {
+                    if link.identity == nil { tab = .watch } else { routes.begin(link) }
+                }.buttonStyle(StrongAction())
+                if !item.trail.hasDetail {
+                    Button("Add offline map") { chooseFile(map: true) }.frame(minHeight: 44)
                 }
             }
         }.frame(maxWidth: .infinity)
@@ -167,7 +156,7 @@ struct RoutesPage: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(item.trail.name).font(.headline)
-                            Text(item.example ? "Example" : length(item)).font(.subheadline).foregroundStyle(.secondary)
+                            Text(length(item)).font(.subheadline).foregroundStyle(Color.quietInk)
                         }
                         Spacer()
                         if item.id == routes.selected?.id { Image(systemName: "checkmark") }
@@ -185,22 +174,22 @@ private struct RouteHelp: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Start with a track") {
+                Section {
                     Text("Import a single GPX track or route from Files. Turn cues follow bends in the line. Check them on the map before you go.")
-                }
-                Section("Add roads and trails") {
+                } header: { Text("Start with a track").foregroundStyle(Color.quietInk) }
+                Section {
                     Text("Choose Add offline map and select a local OpenStreetMap file covering your route. Fieldpin reads the map on this iPhone.")
-                    Link("Map formats and examples", destination: URL(string: "https://github.com/bradleyseanf/fieldpin-ios/blob/dev/docs/ROUTES.md")!)
-                }
-                Section("Send to Wayloom") {
-                    Text("Choose Send to watch, then open the Wayloom menu and tap Receive route. Keep Fieldpin open until the route appears on the watch.")
-                }
-                Section("On the trail") {
+                    Link("Supported map formats", destination: URL(string: "https://github.com/bradleyseanf/fieldpin-ios/blob/dev/docs/ROUTES.md")!)
+                } header: { Text("Add roads and trails").foregroundStyle(Color.quietInk) }
+                Section {
+                    Text("Tap Send to watch. Open Planned routes in Wayloom, then tap Receive route. Keep Fieldpin open until the route arrives.")
+                } header: { Text("Send to Wayloom").foregroundStyle(Color.quietInk) }
+                Section {
                     Text("Tap the watch map to zoom. Guidance works offline and won’t recalculate the route. Follow posted signs and carry a backup map.")
-                }
+                } header: { Text("On the trail").foregroundStyle(Color.quietInk) }
             }
             .navigationTitle("Using routes").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.accessibilityIdentifier("routes.help.close") } }
         }.tint(.pine)
     }
 }

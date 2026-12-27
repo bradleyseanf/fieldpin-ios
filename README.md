@@ -1,20 +1,20 @@
-![Fieldpin for iPhone with the route map and camera](docs/images/banner.png)
+![Fieldpin on iPhone, showing the Home screen and a saved street map](docs/images/banner.png)
 
-Pair your watch once to use offline maps, an iPhone camera remote and Home Assistant from a Garmin Venu 4.
+One iPhone app for your Garmin Venu 4. Save streets for a walk, frame a photo from your wrist or dim a light at home.
 
-## Get started
+**[Install with Xcode](docs/INSTALL.md)**
 
-[Build on your iPhone with Xcode](docs/INSTALL.md). Fieldpin is in development. There’s no public TestFlight or App Store link yet.
+Choose your Venu in Garmin Connect and confirm it in Fieldpin. The **Watch** tab shows the connection and links to each watch app. Install just the ones you want.
 
-Install the watch apps you want. Open **Watch** in Fieldpin, tap **Choose watch**, then confirm your Venu 4.
-
-| Watch app | What it does |
+| Watch app | Where to start |
 | --- | --- |
-| [Wayloom](https://github.com/bradleyseanf/garmin-wayloom) | Follow a route offline. |
-| [Stillcue](https://github.com/bradleyseanf/garmin-stillcue) | Frame a shot and operate your iPhone camera. |
-| [Roomtap](https://github.com/bradleyseanf/garmin-roomtap) | Control your favorite Home Assistant devices. |
-| [Thermlet](https://github.com/bradleyseanf/garmin-thermlet) | Read the watch temperature without a phone. |
+| [Wayloom](https://github.com/bradleyseanf/garmin-wayloom) | Tap **Maps** and **Use my area**. Open Wayloom to save streets offline. |
+| [Stillcue](https://github.com/bradleyseanf/garmin-stillcue) | Open **Camera** and use the white shutter on your watch. |
+| [Roomtap](https://github.com/bradleyseanf/garmin-roomtap) | Open **Controls** and sign in to your Home Assistant server. |
+| [Thermlet](https://github.com/bradleyseanf/garmin-thermlet) | Read the watch temperature directly. Works without Fieldpin. |
 
-No Fieldpin account, subscription or hosted relay. [Privacy](PRIVACY.md) &nbsp; [Support](docs/INSTALL.md) &nbsp; [MIT](LICENSE)
+Fieldpin is free and open source. The iPhone app is currently available as source for Xcode. There is no public TestFlight or App Store link yet.
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+[Maps](docs/ROUTES.md) &nbsp; [Help](docs/INSTALL.md#help) &nbsp; [Privacy](PRIVACY.md) &nbsp; [Build](docs/DEVELOPMENT.md) &nbsp; [MIT](LICENSE)
+
+Simulator captures use a public park and test devices. [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://openmaptiles.org/) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).

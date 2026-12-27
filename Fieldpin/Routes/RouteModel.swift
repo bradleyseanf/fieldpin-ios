@@ -2,10 +2,9 @@ import SwiftUI
 import FieldpinKit
 
 struct SavedRoute: Identifiable, Sendable {
-    let key: UUID?
+    let key: UUID
     let trail: Trail
-    var id: String { key?.uuidString ?? "example" }
-    var example: Bool { key == nil }
+    var id: UUID { key }
 }
 
 private enum LocalFiles {
@@ -53,10 +52,6 @@ private enum LocalFiles {
             routes.append(SavedRoute(key: key, trail: trail))
         }
         routes.sort { $0.trail.name.localizedStandardCompare($1.trail.name) == .orderedAscending }
-        if let url = Bundle.main.url(forResource: "Reservoir", withExtension: "json"),
-           let data = try? Data(contentsOf: url), let trail = try? Trail.fromArchive(data) {
-            routes.append(SavedRoute(key: nil, trail: trail))
-        }
         return routes
     }
 }
@@ -102,7 +97,7 @@ final class RouteModel: ObservableObject {
         guard !busy, offer == nil else { return }
         let existing = map ? selected : nil
         guard !map || existing?.key != nil else { return }
-        guard map || library.filter({ !$0.example }).count < 24 else {
+        guard map || library.count < 24 else {
             problem = "Remove a saved route before adding another."
             return
         }

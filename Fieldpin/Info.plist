@@ -2,20 +2,32 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleDisplayName</key><string>Fieldpin</string>
     <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
     <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>CFBundleDevelopmentRegion</key><string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundlePackageType</key><string>APPL</string>
+    <key>FieldpinBuildDate</key><string>$(FIELDPIN_BUILD_DATE)</string>
     <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
     <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
-            <key>CFBundleURLName</key><string>$(PRODUCT_BUNDLE_IDENTIFIER).garmin</string>
+            <key>CFBundleTypeRole</key><string>None</string>
+            <key>CFBundleURLName</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
             <key>CFBundleURLSchemes</key><array><string>fieldpin-ciq</string></array>
         </dict>
+        <dict>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>CFBundleURLName</key><string>$(PRODUCT_BUNDLE_IDENTIFIER).home</string>
+            <key>CFBundleURLSchemes</key><array><string>com.bradleyseanf.fieldpin</string></array>
+        </dict>
     </array>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key><true/>
+    </dict>
     <key>LSApplicationQueriesSchemes</key><array><string>gcm-ciq</string></array>
     <key>LSRequiresIPhoneOS</key><true/>
     <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
@@ -23,8 +35,10 @@
     <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
     <key>UIAppFonts</key><array><string>Gabarito.ttf</string></array>
     <key>UIBackgroundModes</key><array><string>bluetooth-central</string></array>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Save nearby streets and send a temporary location estimate to your watch while GPS starts. OpenFreeMap receives only a rough area.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>Connect your chosen Garmin watch to send routes, control the camera and use your Home Assistant favorites.</string>
+    <string>Connect your chosen Garmin watch to send maps and routes, control the camera and use your Home Assistant favorites.</string>
     <key>NSCameraUsageDescription</key>
     <string>Take photos and video from Stillcue while the camera screen is open.</string>
     <key>NSMicrophoneUsageDescription</key>

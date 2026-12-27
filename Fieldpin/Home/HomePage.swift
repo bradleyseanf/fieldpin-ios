@@ -1,7 +1,18 @@
 import SwiftUI
+import AuthenticationServices
 import FieldpinKit
 
 extension HomeKind {
+    var caption: String {
+        switch self {
+        case .light: "Light"
+        case .fan: "Fan"
+        case .outlet: "Switch"
+        case .helper: "Helper"
+        case .sensor, .binary: "Sensor"
+        }
+    }
+
     var glyph: String {
         switch self {
         case .light: "lightbulb"
@@ -20,73 +31,227 @@ struct HomePage: View {
     @Binding var tab: AppTab
     @State private var editing = false
     @State private var removing = false
-    @State private var info = false
+    @Environment(\.webAuthenticationSession) private var browser
+    @Environment(\.scenePhase) private var phase
+    @State private var address = ""
+    @State private var signingIn = false
+    @State private var signInTask: Task<Void, Never>?
+    @State private var errorText: String?
+    @State private var selectedLight: Favorite?
+    @Environment(\.dynamicTypeSize) private var type
+    @State private var guide = false
+    @FocusState private var typing: Bool
+
+    private var server: HomeAddress? { try? HomeAddress(address) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            PageTop(title: "Home") {
-                if home.address == nil { InfoAction { info = true } }
-                else { Button("Edit") { editing = true }.font(.headline).frame(minHeight: 44) }
-            }
-            if let server = home.address {
-                List {
-                    Section {
-                        if link.model == nil {
-                            Button("Choose watch") { tab = .watch }
-                        } else {
-                            Toggle("Share with Roomtap", isOn: Binding(
-                                get: { home.enabled }, set: { home.share($0) }
-                            )).tint(.pine)
-                        }
-                    } footer: {
-                        Text(server).privacySensitive()
-                    }
-                    Section("Favorites") {
-                        ForEach(home.favorites) { favorite in
-                            Label(favorite.watchName, systemImage: favorite.kind.glyph)
-                                .font(.sign(21, style: .headline))
-                                .frame(minHeight: 36)
-                                .privacySensitive()
-                        }
-                    }
-                    Section {
-                        Button("Remove connection", role: .destructive) { removing = true }
-                    } footer: {
-                        Text("When sharing is on, this watch can control favorites even while your iPhone is locked.")
-                    }
-                    if let message = home.message { Text(message).foregroundStyle(.red) }
-                }
-                .scrollContentBackground(.hidden)
+        Group {
+            if editing && home.address != nil {
+                HomeEditor(home: home, connected: link.model != nil) { editing = false }
+                    .toolbar(.hidden, for: .tabBar)
             } else {
-                IntroPanel(artwork: "HomeDial", title: "Your favorites",
-                           subtitle: "Choose up to eight Home Assistant devices for Roomtap on your watch.") {
-                    Button("Connect Home Assistant") { editing = true }
-                        .buttonStyle(StrongAction()).accessibilityIdentifier("home.connect")
+                VStack(spacing: 0) {
+                    PageTop(title: "Controls") {
+                        if home.address != nil {
+                            Menu {
+                                Button("Edit favorites", systemImage: "slider.horizontal.3") { editing = true }
+                                Button("Remove connection", systemImage: "trash", role: .destructive) { removing = true }
+                            } label: {
+                                Image(systemName: "ellipsis.circle").font(.title2).frame(width: 44, height: 44)
+                            }.accessibilityLabel("Control settings")
+                        } else if typing {
+                            Button("Done") { typing = false }.font(.headline).frame(minHeight: 44)
+                                .accessibilityIdentifier("home.keyboard.done")
+                        } else { InfoAction { guide = true } }
+                    }
+                    if let current = home.address { connected(current) }
+                    else { setup }
                 }
             }
         }
         .background(Color.paper.ignoresSafeArea())
-        .sheet(isPresented: $editing) { HomeEditor(home: home, connected: link.model != nil) }
-        .sheet(isPresented: $info) { Guide() }
+        .sheet(isPresented: $guide) { Guide() }
+        .sheet(item: $selectedLight) { lamp in LightSheet(home: home, lamp: lamp) }
+        .onChange(of: home.address) { _, server in
+            if server == nil { editing = false }
+        }
+        .onDisappear { signInTask?.cancel() }
         .confirmationDialog("Remove Home Assistant?", isPresented: $removing, titleVisibility: .visible) {
             Button("Remove connection", role: .destructive) { home.remove() }
-        } message: { Text("This removes the token and favorites from your iPhone. Revoke the token in Home Assistant to disable it there.") }
+        } message: { Text("Sign out on this iPhone and remove Roomtap access and favorites.") }
+    }
+
+    private var setup: some View {
+        GeometryReader { size in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if !type.isAccessibilitySize && !typing {
+                        let fraction = type >= .xxLarge ? 0.32 : 0.41
+                        let extra = server?.localHTTP == true ? 68.0 : (server == nil ? 0 : 30.0)
+                        Image("HomeDial").resizable().scaledToFit()
+                            .frame(maxWidth: .infinity)
+                            .frame(height: min(320, max(80, size.size.height * fraction - extra)))
+                            .accessibilityHidden(true)
+                    }
+                    Text("Home Assistant").font(.sign(36, style: .largeTitle))
+                        .tracking(-0.8).accessibilityAddTraits(.isHeader)
+                    Text("Enter your server’s IP address or domain.")
+                        .foregroundStyle(Color.ink.opacity(0.76)).fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 12) {
+                        Image(systemName: "network").foregroundStyle(Color.quietInk).accessibilityHidden(true)
+                        TextField("Server address", text: $address,
+                                  prompt: Text("homeassistant.local").foregroundColor(.quietInk))
+                            .keyboardType(.URL).textContentType(.URL).focused($typing)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .accessibilityLabel("Server address").accessibilityIdentifier("home.address")
+                            .submitLabel(.go).onSubmit { begin() }
+                            .onChange(of: address) { _, _ in errorText = nil }
+                            .disabled(signingIn).privacySensitive()
+                    }
+                    .padding(.horizontal, 17).frame(minHeight: 58)
+                    .background(.background, in: RoundedRectangle(cornerRadius: 18))
+                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.secondary.opacity(0.25)))
+                    if let server, server.localHTTP {
+                        Label("Unencrypted connection. Use trusted Wi-Fi or enter an HTTPS address.", systemImage: "lock.open")
+                            .font(.footnote).foregroundStyle(Color.ink.opacity(0.78))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let text = errorText ?? home.message {
+                        Text(text).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Button(action: begin) {
+                        if signingIn { ProgressView().tint(Color.paper) }
+                        else { Text("Sign in") }
+                    }
+                    .buttonStyle(StrongAction())
+                    .accessibilityIdentifier("home.signin")
+                    .disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || signingIn)
+                    VStack(alignment: .leading, spacing: 7) {
+                        if let server {
+                            Text(server.origin.absoluteString)
+                                .privacySensitive().font(.footnote.weight(.medium))
+                                .accessibilityIdentifier("home.destination")
+                        }
+                        Text("Home Assistant checks GitHub for Fieldpin’s return address. Your token is stored in this iPhone’s Keychain and sent only to your server.")
+                            .foregroundStyle(Color.ink.opacity(0.78)).font(.footnote)
+                            .accessibilityIdentifier("home.privacy")
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.horizontal, 26).padding(.vertical, 16)
+                .frame(maxWidth: 540, minHeight: size.size.height)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollDismissesKeyboard(.interactively).scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private func begin() {
+        typing = false
+        guard !signingIn else { return }
+        guard let server else { errorText = ServiceError.invalidAddress.localizedDescription; return }
+        signingIn = true
+        errorText = nil
+        home.message = nil
+        signInTask = Task {
+            defer { signingIn = false }
+            do {
+                let auth = try HomeAuthorization(server: server)
+                let callback: URL
+                if #available(iOS 17.4, *) {
+                    callback = try await browser.authenticate(using: auth.url,
+                        callback: .customScheme(HomeAuthorization.callbackScheme),
+                        preferredBrowserSession: .ephemeral, additionalHeaderFields: [:])
+                } else {
+                    callback = try await browser.authenticate(using: auth.url,
+                        callbackURLScheme: HomeAuthorization.callbackScheme, preferredBrowserSession: .ephemeral)
+                }
+                try Task.checkCancellation()
+                let endpoint = try await auth.complete(callback)
+                do {
+                    try Task.checkCancellation()
+                    try home.connect(endpoint)
+                } catch {
+                    Task { try? await endpoint.revoke() }
+                    throw error
+                }
+                address = ""
+                editing = true
+            } catch is CancellationError {
+                return
+            } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+                return
+            } catch let error as ServiceError {
+                errorText = error.localizedDescription
+            } catch {
+                errorText = "Couldn’t finish signing in. Check the address and try again."
+            }
+        }
+    }
+
+    private func connected(_ current: String) -> some View {
+        List {
+            Section {
+                if home.favorites.isEmpty {
+                    Button("Choose favorites") { editing = true }
+                }
+                ForEach(home.favorites) { favorite in
+                    let state = home.states.first { $0.favorite == favorite }
+                    HStack(spacing: 14) {
+                        if let state, state.available, state.canDim || state.supportsColor {
+                            LightRow(state: state) { selectedLight = favorite }
+                        } else {
+                            Image(systemName: favorite.kind.glyph)
+                                .foregroundStyle(Color.pine).font(.title2).frame(width: 36)
+                            Text(favorite.name).font(.sign(20, style: .headline))
+                            Spacer(minLength: 4)
+                        }
+                        if let state, state.available, favorite.kind.canControl, let on = state.isOn {
+                            Toggle(favorite.name, isOn: Binding(get: { on }, set: { new in
+                                Task { await home.power(state, on: new) }
+                            })).labelsHidden().tint(.pine).accessibilityLabel(favorite.name)
+                                .disabled(home.working != nil || home.busy || home.updating)
+                        } else if let state {
+                            Text(state.reading).foregroundStyle(Color.quietInk)
+                        } else if home.updating { ProgressView() }
+                    }.frame(minHeight: 44).privacySensitive()
+                }
+            } header: { Text("Favorites").foregroundStyle(Color.quietInk) }
+            if let message = home.message { Text(message).foregroundStyle(.red) }
+            Section {
+                if link.model == nil { Button("Set up watch") { tab = .watch } }
+                else {
+                    Toggle("Share with Roomtap", isOn: Binding(
+                        get: { home.enabled }, set: { home.share($0) }
+                    )).tint(.pine).disabled(home.favorites.isEmpty)
+                }
+            } footer: {
+                if home.enabled { Text("This watch can use favorites while your iPhone is locked.").foregroundStyle(Color.quietInk) }
+                Text(current).foregroundStyle(Color.quietInk).privacySensitive()
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .refreshable { await home.refreshStates() }
+        .task(id: home.favorites) { await home.refreshStates() }
+        .onChange(of: phase) { _, new in
+            if new == .active && tab == .controls && !editing { Task { await home.refreshStates() } }
+        }
     }
 }
 
 private struct HomeEditor: View {
     @ObservedObject var home: HomeModel
     var connected: Bool
-    @Environment(\.dismiss) private var dismiss
-    @State private var address = ""
-    @State private var token = ""
-    @State private var endpoint: HomeEndpoint?
+    let dismiss: () -> Void
     @State private var devices: [Favorite]?
     @State private var selection: [Favorite] = []
+    @State private var duplicateNames = Set<String>()
     @State private var search = ""
     @State private var message: String?
     @State private var loading = false
     @State private var request: Task<Void, Never>?
+    @State private var sharing = false
 
     private var unique: Bool {
         Set(selection.map { $0.watchName.lowercased() }).count == selection.count
@@ -104,7 +269,7 @@ private struct HomeEditor: View {
         NavigationStack {
             Group {
                 if devices != nil { choices }
-                else if home.address != nil {
+                else {
                     if loading { ProgressView("Loading favorites") }
                     else {
                         ContentUnavailableView {
@@ -112,9 +277,9 @@ private struct HomeEditor: View {
                         } description: { Text(message ?? "Check your connection.") }
                         actions: { Button("Try again") { load() } }
                     }
-                } else { connection }
+                }
             }
-            .navigationTitle(devices == nil ? "Home Assistant" : "Favorites")
+            .navigationTitle("Favorites")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -129,61 +294,45 @@ private struct HomeEditor: View {
         .tint(.pine)
         .onAppear {
             selection = home.favorites
-            if home.address != nil { load() }
+            sharing = connected && (home.favorites.isEmpty || home.enabled)
+            load()
         }
-        .onDisappear { request?.cancel(); token = "" }
-    }
-
-    private var connection: some View {
-        Form {
-            Section {
-                TextField("https://home.example", text: $address)
-                    .keyboardType(.URL).textContentType(.URL)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .privacySensitive().accessibilityLabel("Server address")
-                    .accessibilityIdentifier("home.address")
-                SecureField("Long-lived access token", text: $token)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .privacySensitive().accessibilityIdentifier("home.token")
-            } header: { Text("Your server") }
-            footer: { Text("Use a trusted HTTPS address. Only this iPhone stores your token, in Keychain.") }
-            Section {
-                Button { load() } label: {
-                    if loading { ProgressView().frame(maxWidth: .infinity) }
-                    else { Text("Find devices").frame(maxWidth: .infinity) }
-                }.disabled(address.isEmpty || token.isEmpty || loading)
-                if let message { Text(message).foregroundStyle(.red) }
-            } footer: {
-                Text("Create a long-lived token under Security in your Home Assistant profile. Use a non-admin account with limited access.")
-            }
-        }
+        .onDisappear { request?.cancel() }
     }
 
     private var choices: some View {
         List {
             if search.isEmpty {
+                if connected {
+                    Toggle("Share with Roomtap", isOn: $sharing).tint(.pine)
+                }
                 Section {
                     ForEach($selection) { $item in
                         VStack(alignment: .leading) {
-                            TextField("Watch name", text: $item.name)
+                            TextField("Short name", text: $item.name)
                                 .font(.headline).privacySensitive()
-                            Text(item.id).font(.caption).foregroundStyle(.secondary).privacySensitive()
+                            if duplicateNames.contains(item.name.lowercased()) {
+                                Text(duplicateNames.contains(item.name.lowercased()) ? item.id : item.kind.caption)
+                                    .font(.caption).foregroundStyle(Color.quietInk).privacySensitive()
+                            }
                         }
                     }
                     .onDelete { selection.remove(atOffsets: $0) }
                     .onMove { selection.move(fromOffsets: $0, toOffset: $1) }
                 } header: {
-                    HStack { Text("On watch \(selection.count)/8"); Spacer(); EditButton() }
+                    HStack {
+                        Text("Selected \(selection.count) of 8").foregroundStyle(Color.quietInk)
+                        Spacer()
+                        if !selection.isEmpty { EditButton() }
+                    }
                 } footer: {
                     if !unique { Text("Use different short names for each favorite.").foregroundStyle(.red) }
-                    else if connected {
-                        Text("Saving shares these controls with your watch, even when your iPhone is locked.")
-                    } else { Text("Pair a watch and enable sharing to use Roomtap.") }
+                    else if connected && sharing { Text("Roomtap can use these favorites while your iPhone is locked.").foregroundStyle(Color.quietInk) }
                 }
             }
             if let message { Text(message).foregroundStyle(.red) }
-            Section("Available") {
-                if matching.isEmpty { Text("No matching devices").foregroundStyle(.secondary) }
+            Section {
+                if matching.isEmpty { Text("No matching devices").foregroundStyle(Color.quietInk) }
                 ForEach(matching) { item in
                     Button {
                         guard selection.count < 8 else { return }
@@ -193,17 +342,18 @@ private struct HomeEditor: View {
                         HStack(spacing: 14) {
                             Image(systemName: item.kind.glyph).frame(width: 26)
                             VStack(alignment: .leading) {
-                                Text(item.name).foregroundStyle(.primary)
-                                Text(item.id).font(.caption).foregroundStyle(.secondary)
+                                Text(item.name).foregroundStyle(Color.primary).lineLimit(2)
+                                Text(duplicateNames.contains(item.name.lowercased()) ? item.id : item.kind.caption)
+                                    .font(.caption).foregroundStyle(Color.quietInk)
                             }
                             Spacer()
-                            Image(systemName: "plus.circle")
+                            Image(systemName: "plus.circle").font(.title3)
                         }.privacySensitive()
                     }.disabled(selection.count >= 8)
                 }
-            }
+            } header: { Text("Available").foregroundStyle(Color.quietInk) }
         }
-        .searchable(text: $search, prompt: "Find a device")
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find a device")
     }
 
     private func load() {
@@ -213,17 +363,15 @@ private struct HomeEditor: View {
         request = Task {
             defer { loading = false }
             do {
-                let result: [Favorite]
-                if home.address != nil { result = try await home.loadFavorites() }
-                else {
-                    let server = try HomeEndpoint(address: address, token: token)
-                    result = try await server.entities()
-                    endpoint = server
-                }
+                let result = try await home.loadFavorites()
                 try Task.checkCancellation()
                 if result.isEmpty { message = "No supported entities found." }
-                devices = result
-                token = ""
+                var seen = Set<String>()
+                duplicateNames = Set(result.compactMap { item in
+                    let name = item.name.lowercased()
+                    return seen.insert(name).inserted ? nil : name
+                })
+                devices = result.filter { $0.kind.canControl } + result.filter { !$0.kind.canControl }
             } catch let error as ServiceError { message = error.localizedDescription }
             catch { if !Task.isCancelled { message = "Couldn’t load devices." } }
         }
@@ -232,7 +380,7 @@ private struct HomeEditor: View {
     private func save() {
         do {
             let names = selection.compactMap { Favorite(id: $0.id, name: $0.name, dimmable: $0.dimmable) }
-            try home.save(names, endpoint: endpoint)
+            try home.save(names, sharing: sharing && connected)
             dismiss()
         } catch { message = "Couldn’t save. Check the watch names and try again." }
     }

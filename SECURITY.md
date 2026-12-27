@@ -1,7 +1,17 @@
 # Security
 
-[Report a security issue privately](https://github.com/bradleyseanf/fieldpin-ios/security/advisories/new). Send a description, affected version and redacted reproduction steps. Keep tokens, keys, signing profiles, home addresses, media, locations and device identifiers out of reports and logs.
+[Report a security issue privately](https://github.com/bradleyseanf/fieldpin-ios/security/advisories/new). Include the affected version and redacted reproduction steps. Exclude tokens, keys, signing profiles, addresses, media, locations and device identifiers.
 
-Use a trusted HTTPS Home Assistant installation and a dedicated non-administrator account. Protect the watch like a remote control. Choose harmless favorites that are safe to operate while the phone is locked. A service name or entity category cannot guarantee a device is harmless. A switch can operate physical equipment or trigger another automation.
+## Protect your home
 
-Build and sign locally. Public CI uses no developer certificate or provisioning profile. The Garmin SDK is resolved by commit. Release archives and device identifiers stay outside the repository.
+Choose a trusted HTTPS server and a dedicated non-administrator account. Check the domain before signing in. A local HTTP address sends credentials without transport encryption. Avoid public or shared Wi-Fi. Check which automations a switch can trigger before sharing it. The watch can act as a remote even while the paired phone is locked.
+
+If you lose the watch, disable sharing in **Controls**, forget the watch and remove its Garmin pairing. If you lose the phone, revoke the session under **Profile → Security** on your server.
+
+## Project safeguards
+
+Fieldpin signs in through Home Assistant with a fresh state value and a PKCE challenge. The public client document lists only the app callback. It contains no secret. The app validates the callback and sends token and API requests directly to the configured origin without following redirects. Credentials use the local Keychain and never go into a watch packet.
+
+Watch requests are limited to the selected device and app, a short-lived session, supported actions and selected favorites. Use current phone and watch versions together. Check [Privacy](PRIVACY.md) for storage and removal details.
+
+Build and sign locally. The Xcode project omits personal teams. Public CI uses no Apple signing identity, registered device or provisioning profile. The Garmin iOS SDK is pinned by commit. Keep keys, clips, logs from real devices and private archives outside the repository.

@@ -1,0 +1,28 @@
+# Before a public iPhone release
+
+GitHub publishes source. Installation on another person’s iPhone requires their own development build, TestFlight or the App Store. Treat signing, upload and submission as separate steps.
+
+## Test the release build
+
+Use an iPhone with a current Garmin Connect installation and test both Venu 4 sizes. Start from a clean install and repeat once as an upgrade. Keep recorded results separate from public source.
+
+| Test | A passing result |
+| --- | --- |
+| Setup | Cancel, select, confirm, relaunch and forget a watch. A replacement watch needs a new sharing choice. |
+| Privacy | Deny each permission, then restore it. Verify that the UI remains usable. No camera access after leaving the viewfinder. |
+| Wayloom | Download a public area, interrupt and resume the transfer, get a fresh outdoor fix, disconnect the phone and exit the map with Back. |
+| Wayloom Workout | Open the one-field data screen during an activity. Confirm the field receives its own map and Garmin records only one activity. |
+| Stillcue | Test selfie, rear lens, the dial, local tap focus, timer, shutter, Photos, silent video and microphone. Check live view after slow delivery, stop, reconnect and lock. |
+| Roomtap | Use a separate safe test system. Verify sign-in, cancellation, a dimmer, color selection, a delayed light response, lost connectivity, token renewal and sign-out. |
+| Accessibility | Check VoiceOver, larger Dynamic Type, high contrast, Reduce Motion, and light and dark appearance. |
+
+## Apple distribution
+
+1. Confirm that the intended Apple Developer Program team is active in Xcode. Use that team for a Release archive. Keep private keys and profiles on the signing machine.
+2. When Garmin issues public listing IDs, put confirmed IDs in the `WatchStoreIDs` dictionary in the built app’s Info.plist, keyed by lowercase manifest UUID. Until then Fieldpin shows the GitHub installation instructions.
+3. Verify the archive, [third-party SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/) and combined privacy report. Review permission descriptions, Home Assistant network access, the area request, device-side focus, keychain use, map credits and photo storage against [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/).
+4. Check app name availability, support and privacy URLs, age rating, export compliance and distribution territories in App Store Connect. Provide genuine, current screenshots. Keep any device details and household or location data out of them.
+5. In App Review notes, explain the watch pairing steps, external hardware and Bluetooth background mode. Apple needs [access to account-based and hardware-dependent features](https://developer.apple.com/app-store/review/guidelines/). Arrange isolated reviewer access or agree on a review method with Apple. Keep credentials out of the repository and public metadata.
+6. Validate with Xcode Organizer. Upload only with the account owner’s approval. Start with [internal TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/), then request external beta review before sharing a public testing link. App Store review is separate.
+
+Review [Garmin’s submission process](https://developer.garmin.com/connect-iq/submit-an-app/) separately for the four watch products and optional data field. A signed Connect IQ package stays with its publisher until submission.

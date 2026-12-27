@@ -11,20 +11,28 @@
 		07D7CBCA4614F75CFFE2BE64 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84001E301064DADAA9A7CAE0 /* WatchLink.swift */; };
 		125CFE70394D99D94B87182F /* CameraPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7B21DEADB7B155007F698F /* CameraPage.swift */; };
 		2E61596D98F015E8AC345327 /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 211AD4926B260A2A117DF8F1 /* HomeModel.swift */; };
+		33C5881BE3ABB5BBF2AD011E /* Guide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67AE3D3901676DFF539A72B3 /* Guide.swift */; };
 		38EA05FDCFC9DD80B6A9ACDF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 01193EC79B0D537F8DCDDF29 /* PrivacyInfo.xcprivacy */; };
+		3B0356EE16449888C4C32DDE /* AreaModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F690C7B65F07EEB5AFBE78 /* AreaModel.swift */; };
 		41A69422DD12592DA0DEBD26 /* RoutesPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09E4E848B6FD3AED077E216 /* RoutesPage.swift */; };
 		458A5BA63E7C7833A346EFD8 /* HomePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 384DA25E5EDFD02E77D0639E /* HomePage.swift */; };
 		4BBB586628EB8DD8BBD4979B /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A7D405F84D166173E7BAEF2 /* Design.swift */; };
+		4C0B7D82F59CAB7744BD86A4 /* ZoomDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C05A3F998F8A793740C834D /* ZoomDial.swift */; };
 		4CCA2D422FC3DC14B9E16371 /* FieldpinTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B90750ED37D0E5F40342A4E /* FieldpinTests.swift */; };
+		51C530E203E40746CDF5F392 /* MapsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44945C86E008D934568908A7 /* MapsPage.swift */; };
 		643E2DC26B8549708B5C9F22 /* RouteMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12FDE5C04523EFB15B23833D /* RouteMap.swift */; };
+		6BF7C740C7F57D1782694FE9 /* OpenCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1639D5771F3D377E01D323F0 /* OpenCamera.swift */; };
+		787A55B000D74F48E257E56D /* LightSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CDCF53443278124A585F082 /* LightSheet.swift */; };
 		78EE8D6899BE799F8BC93CCF /* FieldpinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 025DD763CBFC0ABC1BD561A8 /* FieldpinApp.swift */; };
 		89B2462089A495348E019231 /* WatchPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4A731370D618A8A1CBC99B /* WatchPage.swift */; };
 		8B78E3A3621F95773A712F4F /* Gabarito.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 57F929895155968941BB1709 /* Gabarito.ttf */; };
 		8E47B24AA2E5B4AEE5AC1C02 /* RouteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 587AE524AE94AF1BD480ABBE /* RouteModel.swift */; };
+		92C1F2C3481B686D964BE3D6 /* WatchApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = C671E5D5B7B7182B9CE0703B /* WatchApps.swift */; };
 		BDB20E8210A264B6E82AADE2 /* FieldpinKit in Frameworks */ = {isa = PBXBuildFile; productRef = A5142FDE158092769E9CDABA /* FieldpinKit */; };
 		BE2E0FB667A37B151CAEA762 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A00C1BF0264D274E7CC32F7 /* Assets.xcassets */; };
+		C3112EABCEE1448CCE114441 /* Viewfinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F223AEBDB5EE523C851B534A /* Viewfinder.swift */; };
 		C57CC196F209CE35E1412C2E /* WatchRadio.m in Sources */ = {isa = PBXBuildFile; fileRef = 6AEEF5FAD33F448BB27E0709 /* WatchRadio.m */; };
-		D03E0D66EF094EA961E6AD2E /* Reservoir.json in Resources */ = {isa = PBXBuildFile; fileRef = BBDEDAFC05E65EC170ACE8BE /* Reservoir.json */; };
+		C6426E14F7C76199E0A111C8 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABEBB41C1F9C3B77C8A2EAA2 /* Dashboard.swift */; };
 		DE6D5066A6E0DDBDCD1D313F /* PrivateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A01B18631031B0CBDA23B7 /* PrivateStore.swift */; };
 		EBA1D9F82D9336CA9339584A /* ConnectIQ in Frameworks */ = {isa = PBXBuildFile; productRef = 51D8038D859E4F350727C8DB /* ConnectIQ */; };
 		F610E1F9E6D304485F4E8A8D /* CaptureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92C295E7B94F9D9F98B2423 /* CaptureEngine.swift */; };
@@ -45,24 +53,32 @@
 		01C5752FD743D2C44D59BF07 /* FieldpinUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FieldpinUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		025DD763CBFC0ABC1BD561A8 /* FieldpinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldpinApp.swift; sourceTree = "<group>"; };
 		12FDE5C04523EFB15B23833D /* RouteMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteMap.swift; sourceTree = "<group>"; };
+		1639D5771F3D377E01D323F0 /* OpenCamera.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCamera.swift; sourceTree = "<group>"; };
 		211AD4926B260A2A117DF8F1 /* HomeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModel.swift; sourceTree = "<group>"; };
 		2BA793BB99D50B4A3B9F56C9 /* WatchRadio.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WatchRadio.h; sourceTree = "<group>"; };
 		2CCE2B749CF98F845A7C6AFF /* CameraModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraModel.swift; sourceTree = "<group>"; };
 		384DA25E5EDFD02E77D0639E /* HomePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomePage.swift; sourceTree = "<group>"; };
 		3B90750ED37D0E5F40342A4E /* FieldpinTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldpinTests.swift; sourceTree = "<group>"; };
+		3CDCF53443278124A585F082 /* LightSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightSheet.swift; sourceTree = "<group>"; };
 		41A01B18631031B0CBDA23B7 /* PrivateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateStore.swift; sourceTree = "<group>"; };
+		44945C86E008D934568908A7 /* MapsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapsPage.swift; sourceTree = "<group>"; };
 		4A7D405F84D166173E7BAEF2 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
+		4C05A3F998F8A793740C834D /* ZoomDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomDial.swift; sourceTree = "<group>"; };
+		50F690C7B65F07EEB5AFBE78 /* AreaModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaModel.swift; sourceTree = "<group>"; };
 		57F929895155968941BB1709 /* Gabarito.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Gabarito.ttf; sourceTree = "<group>"; };
 		587AE524AE94AF1BD480ABBE /* RouteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteModel.swift; sourceTree = "<group>"; };
+		67AE3D3901676DFF539A72B3 /* Guide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Guide.swift; sourceTree = "<group>"; };
 		6AEEF5FAD33F448BB27E0709 /* WatchRadio.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WatchRadio.m; sourceTree = "<group>"; };
 		6E4A731370D618A8A1CBC99B /* WatchPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchPage.swift; sourceTree = "<group>"; };
 		707DD8F3E9CC5D76583C4E60 /* Fieldpin-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Fieldpin-Bridging-Header.h"; sourceTree = "<group>"; };
 		7A00C1BF0264D274E7CC32F7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		84001E301064DADAA9A7CAE0 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
 		A09E4E848B6FD3AED077E216 /* RoutesPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutesPage.swift; sourceTree = "<group>"; };
-		BBDEDAFC05E65EC170ACE8BE /* Reservoir.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Reservoir.json; sourceTree = "<group>"; };
+		ABEBB41C1F9C3B77C8A2EAA2 /* Dashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dashboard.swift; sourceTree = "<group>"; };
 		C4D6ECABEA6583806CDFBB9A /* Kit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Kit; path = Kit; sourceTree = SOURCE_ROOT; };
+		C671E5D5B7B7182B9CE0703B /* WatchApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchApps.swift; sourceTree = "<group>"; };
 		F14940B116BA90063F2322C0 /* Fieldpin.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Fieldpin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F223AEBDB5EE523C851B534A /* Viewfinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Viewfinder.swift; sourceTree = "<group>"; };
 		F92C295E7B94F9D9F98B2423 /* CaptureEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureEngine.swift; sourceTree = "<group>"; };
 		FD7B21DEADB7B155007F698F /* CameraPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -117,6 +133,7 @@
 			children = (
 				211AD4926B260A2A117DF8F1 /* HomeModel.swift */,
 				384DA25E5EDFD02E77D0639E /* HomePage.swift */,
+				3CDCF53443278124A585F082 /* LightSheet.swift */,
 			);
 			path = Home;
 			sourceTree = "<group>";
@@ -124,8 +141,11 @@
 		AD61D4C03284986172DBABB0 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				ABEBB41C1F9C3B77C8A2EAA2 /* Dashboard.swift */,
 				4A7D405F84D166173E7BAEF2 /* Design.swift */,
 				025DD763CBFC0ABC1BD561A8 /* FieldpinApp.swift */,
+				67AE3D3901676DFF539A72B3 /* Guide.swift */,
+				C671E5D5B7B7182B9CE0703B /* WatchApps.swift */,
 				6E4A731370D618A8A1CBC99B /* WatchPage.swift */,
 			);
 			path = App;
@@ -146,6 +166,9 @@
 				2CCE2B749CF98F845A7C6AFF /* CameraModel.swift */,
 				FD7B21DEADB7B155007F698F /* CameraPage.swift */,
 				F92C295E7B94F9D9F98B2423 /* CaptureEngine.swift */,
+				1639D5771F3D377E01D323F0 /* OpenCamera.swift */,
+				F223AEBDB5EE523C851B534A /* Viewfinder.swift */,
+				4C05A3F998F8A793740C834D /* ZoomDial.swift */,
 			);
 			path = Camera;
 			sourceTree = "<group>";
@@ -165,6 +188,8 @@
 		EEC118D33510987E0B865170 /* Routes */ = {
 			isa = PBXGroup;
 			children = (
+				50F690C7B65F07EEB5AFBE78 /* AreaModel.swift */,
+				44945C86E008D934568908A7 /* MapsPage.swift */,
 				12FDE5C04523EFB15B23833D /* RouteMap.swift */,
 				587AE524AE94AF1BD480ABBE /* RouteModel.swift */,
 				A09E4E848B6FD3AED077E216 /* RoutesPage.swift */,
@@ -185,7 +210,6 @@
 			children = (
 				7A00C1BF0264D274E7CC32F7 /* Assets.xcassets */,
 				57F929895155968941BB1709 /* Gabarito.ttf */,
-				BBDEDAFC05E65EC170ACE8BE /* Reservoir.json */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -282,7 +306,6 @@
 				BE2E0FB667A37B151CAEA762 /* Assets.xcassets in Resources */,
 				8B78E3A3621F95773A712F4F /* Gabarito.ttf in Resources */,
 				38EA05FDCFC9DD80B6A9ACDF /* PrivacyInfo.xcprivacy in Resources */,
-				D03E0D66EF094EA961E6AD2E /* Reservoir.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -301,20 +324,29 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3B0356EE16449888C4C32DDE /* AreaModel.swift in Sources */,
 				06C60ACB462123EC4A79A2CB /* CameraModel.swift in Sources */,
 				125CFE70394D99D94B87182F /* CameraPage.swift in Sources */,
 				F610E1F9E6D304485F4E8A8D /* CaptureEngine.swift in Sources */,
+				C6426E14F7C76199E0A111C8 /* Dashboard.swift in Sources */,
 				4BBB586628EB8DD8BBD4979B /* Design.swift in Sources */,
 				78EE8D6899BE799F8BC93CCF /* FieldpinApp.swift in Sources */,
+				33C5881BE3ABB5BBF2AD011E /* Guide.swift in Sources */,
 				2E61596D98F015E8AC345327 /* HomeModel.swift in Sources */,
 				458A5BA63E7C7833A346EFD8 /* HomePage.swift in Sources */,
+				787A55B000D74F48E257E56D /* LightSheet.swift in Sources */,
+				51C530E203E40746CDF5F392 /* MapsPage.swift in Sources */,
+				6BF7C740C7F57D1782694FE9 /* OpenCamera.swift in Sources */,
 				DE6D5066A6E0DDBDCD1D313F /* PrivateStore.swift in Sources */,
 				643E2DC26B8549708B5C9F22 /* RouteMap.swift in Sources */,
 				8E47B24AA2E5B4AEE5AC1C02 /* RouteModel.swift in Sources */,
 				41A69422DD12592DA0DEBD26 /* RoutesPage.swift in Sources */,
+				C3112EABCEE1448CCE114441 /* Viewfinder.swift in Sources */,
+				92C1F2C3481B686D964BE3D6 /* WatchApps.swift in Sources */,
 				07D7CBCA4614F75CFFE2BE64 /* WatchLink.swift in Sources */,
 				89B2462089A495348E019231 /* WatchPage.swift in Sources */,
 				C57CC196F209CE35E1412C2E /* WatchRadio.m in Sources */,
+				4C0B7D82F59CAB7744BD86A4 /* ZoomDial.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -413,10 +445,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 10;
+				FIELDPIN_BUILD_DATE = "2026-12-27";
 				INFOPLIST_FILE = Fieldpin/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin;
 				PRODUCT_NAME = Fieldpin;
 				SDKROOT = iphoneos;
@@ -430,10 +463,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 10;
+				FIELDPIN_BUILD_DATE = "2026-12-27";
 				INFOPLIST_FILE = Fieldpin/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin;
 				PRODUCT_NAME = Fieldpin;
 				SDKROOT = iphoneos;

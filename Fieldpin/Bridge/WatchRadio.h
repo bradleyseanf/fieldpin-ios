@@ -13,6 +13,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable NSData *)archiveCandidate:(NSInteger)index;
 - (BOOL)bind:(NSData *)deviceData applications:(NSArray<NSUUID *> *)apps;
 - (void)clear;
+- (void)probe:(NSUUID *)appID completion:(void (^)(NSInteger))completion;
+- (void)openWatchApp:(NSUUID *)appID completion:(void (^)(BOOL))completion;
 - (void)send:(NSDictionary *)packet app:(NSUUID *)appID transient:(BOOL)transient completion:(void (^)(BOOL))completion;
 @end
 NS_ASSUME_NONNULL_END

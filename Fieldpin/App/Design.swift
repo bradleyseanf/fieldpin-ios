@@ -15,6 +15,13 @@ extension Color {
             ? UIColor(red: 0.975, green: 0.982, blue: 0.947, alpha: 1)
             : UIColor(red: 0.055, green: 0.129, blue: 0.123, alpha: 1)
     })
+    // Keeps labels legible on both grouped surfaces and the app's paper color.
+    static let quietInk = Color(uiColor: UIColor { mode in
+        if mode.accessibilityContrast == .high { return .label }
+        return mode.userInterfaceStyle == .dark
+            ? UIColor(red: 0.714, green: 0.779, blue: 0.751, alpha: 1)
+            : UIColor(red: 0.309, green: 0.392, blue: 0.375, alpha: 1)
+    })
     static let pine = Color(uiColor: UIColor { mode in
         mode.userInterfaceStyle == .dark
             ? UIColor(red: 0.72, green: 0.949, blue: 0.422, alpha: 1)
@@ -89,7 +96,7 @@ struct IntroPanel<Footer: View>: View {
                     Image(artwork)
                         .resizable().scaledToFit()
                         .frame(maxWidth: min(space.size.width - 36, 440))
-                        .frame(height: min(360, max(142, space.size.height * (type.isAccessibilitySize ? 0.29 : 0.49))))
+                        .frame(height: min(360, max(142, space.size.height * (type.isAccessibilitySize ? 0.22 : (type >= .xxLarge ? 0.40 : 0.49)))))
                         .accessibilityHidden(true)
                     Spacer(minLength: 28)
                     VStack(alignment: .leading, spacing: 12) {

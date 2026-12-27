@@ -10,11 +10,30 @@ final class CameraModel: ObservableObject {
     let engine = CaptureEngine()
     @Published private(set) var phase: Phase = .off
     @Published private(set) var front = false
-    @Published private(set) var zoom = 1
+    @Published private(set) var zoom = 10
+    @Published private(set) var limits = ZoomScale(minimum: 1, maximum: 3, current: 1, multiplier: 1)
+    @Published private(set) var device: AVCaptureDevice?
     @Published private(set) var movie = false
     @Published private(set) var videoBegan: Date?
     @Published private(set) var notice: String?
-    @Published var preview = false
+    private struct Preference: Codable {
+        var watch: Data
+        var preview: Bool
+    }
+    private var preference: Preference?
+    private var target: Data?
+    var usingWatch: Bool { target != nil }
+
+    @Published var preview = true {
+        didSet {
+            if var prior = preference, preview != prior.preview {
+                prior.preview = preview
+                remember(prior)
+            }
+        }
+    }
+    @Published private(set) var sendingPreview = false
+    private var requestedPreview = false
     @Published var microphone = false
     @Published var problem: String?
     @Published var settingsNeeded = false
@@ -22,13 +41,56 @@ final class CameraModel: ObservableObject {
     private var gate = SessionGate()
     private var opening: Task<Void, Never>?
     private var id: UUID?
-    private var image: (Date, String)?
+    private struct Sample {
+        let time: Date
+        let variants: [Int: String]
+    }
+    private var budget = 1_360
+    private var sentAt: Date?
+    private var image: Sample?
+    private var format: CameraFeed.Format?
+    private var feed: CameraFeed?
+    private var feedReady = false
+    private weak var recipient: WatchLink?
+    private var transmission = UUID()
     private var receipt: (Date, String)?
     private var showNotice: Task<Void, Never>?
 
     var showing: Bool { phase == .ready || phase == .busy || phase == .video }
 
-    func open() {
+    // Consent belongs to the chosen watch. A new pairing never inherits
+    // camera access or the quick-open shortcut from the previous one.
+    func selectWatch(_ watch: Data?) {
+        if let target, target != watch { close() }
+        preference = nil
+        preview = true
+        guard let watch else { return }
+        if let data = try? PrivateStore.load(.camera),
+           let saved = try? JSONDecoder().decode(Preference.self, from: data), saved.watch == watch {
+            preference = saved
+            preview = saved.preview
+        }
+    }
+
+    private func remember(_ settings: Preference) {
+        do {
+            try PrivateStore.save(JSONEncoder().encode(settings), in: .camera)
+            preference = settings
+        } catch {
+            preference = nil
+            try? PrivateStore.delete(.camera)
+        }
+    }
+
+    func quickOpen(on link: WatchLink) {
+        guard let watch = link.identity, link.connected, preference?.watch == watch,
+              UIApplication.shared.applicationState == .active,
+              AVCaptureDevice.authorizationStatus(for: .video) == .authorized,
+              PHPhotoLibrary.authorizationStatus(for: .addOnly) == .authorized else { return }
+        open(watch: watch)
+    }
+
+    func open(watch: Data? = nil) {
         guard phase == .off else { return }
         problem = nil
         settingsNeeded = false
@@ -36,6 +98,9 @@ final class CameraModel: ObservableObject {
         problem = "Use a physical iPhone to take photos and videos."
         return
         #else
+        target = watch
+        requestedPreview = watch != nil && preview
+        budget = 1_360
         phase = .opening
         let session = UUID()
         id = session
@@ -66,7 +131,7 @@ final class CameraModel: ObservableObject {
             guard !Task.isCancelled, id == session else { return }
             guard UIApplication.shared.applicationState == .active else { close(); return }
             gate = SessionGate()
-            engine.open(id: session, microphone: microphone, preview: preview) { [weak self] token, event in
+            engine.open(id: session, microphone: microphone, preview: requestedPreview) { [weak self] token, event in
                 self?.handle(event, for: token)
             }
         }
@@ -83,21 +148,30 @@ final class CameraModel: ObservableObject {
 
     func close() {
         guard phase != .off || id != nil else { return }
+        stopFeed()
         opening?.cancel()
         showNotice?.cancel()
         opening = nil
         id = nil
         gate = SessionGate()
+        target = nil
+        requestedPreview = false
+        sendingPreview = false
         phase = .off
+        device = nil
         notice = nil
         receipt = nil
         image = nil
+        format = nil
         videoBegan = nil
         UIApplication.shared.isIdleTimerDisabled = false
         engine.close()
     }
 
     func connectionLost() {
+        stopFeed()
+        engine.suspendFrames()
+        format = nil
         gate = SessionGate()
         image = nil
         if phase == .video { perform("stop") }
@@ -115,15 +189,33 @@ final class CameraModel: ObservableObject {
     private func handle(_ event: CaptureEngine.Event, for token: UUID) {
         guard id == token else { return }
         switch event {
-        case let .ready(front, zoom, movie):
+        case let .ready(device, zoom, movie):
             guard UIApplication.shared.applicationState == .active else { close(); return }
-            self.front = front
-            self.zoom = zoom
+            if let target, preference?.watch != target {
+                remember(Preference(watch: target, preview: preview))
+            }
+            self.device = device
+            self.front = device.position == .front
+            self.zoom = zoom.current
+            self.limits = zoom
             self.movie = movie
             phase = .ready
             UIApplication.shared.isIdleTimerDisabled = true
-        case .frame(let encoded):
-            if preview { image = (Date(), encoded) }
+            fieldSignal("lensReady")
+        case .magnification(let actual):
+            zoom = actual
+            fieldSignal("zoomChanged")
+        case .noPreview:
+            requestedPreview = false
+            sendingPreview = false
+            image = nil
+            stopFeed()
+        case .frame(let time, let variants):
+            if requestedPreview, let format, variants[format == .jpeg ? 192 : 48] != nil {
+                if !sendingPreview { fieldSignal("previewReady"); sendingPreview = true }
+                image = Sample(time: time, variants: variants)
+                sendLatestIfReady()
+            }
         case .recording:
             phase = .video
             videoBegan = Date()
@@ -131,11 +223,13 @@ final class CameraModel: ObservableObject {
             phase = .busy
             notice = "Saving"
         case .saved:
+            fieldSignal("saved")
             phase = .ready
             videoBegan = nil
             receipt = (Date(), "saved")
             inform("Saved to Photos")
         case .error(let text):
+            fieldSignal("cameraError")
             phase = .ready
             videoBegan = nil
             receipt = (Date(), "error")
@@ -147,26 +241,42 @@ final class CameraModel: ObservableObject {
     }
 
     @discardableResult
-    func perform(_ action: String, zoom newZoom: Int = 1) -> Bool {
+    func magnify(_ level: Int) -> Bool {
+        guard let id, UIApplication.shared.applicationState == .active, phase == .ready || phase == .video,
+              (limits.low...limits.high).contains(level) else { return false }
+        if zoom != level {
+            stopFeed()
+            zoom = level
+            image = nil
+            engine.setZoom(level, id: id)
+        }
+        return true
+    }
+
+    @discardableResult
+    func perform(_ action: String) -> Bool {
         guard let id, UIApplication.shared.applicationState == .active else { return false }
         if action == "stop" {
             guard phase == .video else { return false }
         } else {
-            guard phase == .ready, ["photo", "start", "flip", "zoom"].contains(action),
-                  (1...3).contains(newZoom), action != "start" || movie else { return false }
+            guard phase == .ready, ["photo", "start", "flip"].contains(action),
+                  action != "start" || movie else { return false }
         }
-        if action == "flip" || action == "zoom" { image = nil }
+        stopFeed()
+        if action == "flip" { image = nil }
         phase = .busy
         receipt = nil
         showNotice?.cancel()
         notice = nil
-        engine.capture(action, zoom: newZoom, id: id)
+        engine.capture(action, id: id)
         return true
     }
 
     func handle(_ packet: Packet, link: WatchLink) {
         guard packet.peer == .stillcue else { return }
-        let active = showing && UIApplication.shared.applicationState == .active
+        stopFeed()
+        let active = showing && target != nil && link.identity == target &&
+            UIApplication.shared.applicationState == .active
         var fields = packet.reply("camera", session: active ? gate.id : 0)
         guard active else {
             fields["mode"] = "off"
@@ -176,22 +286,103 @@ final class CameraModel: ObservableObject {
         let now = Date()
         var rejected = false
         if packet.operation != "sync" && packet.operation != "frame" {
-            if !gate.consume(packet) || !perform(packet.operation, zoom: packet.value ?? 1) {
+            fieldSignal(packet.zoomTenths != nil ? "zoomRequest" : "actionRequest")
+            if !gate.consume(packet) {
+                fieldSignal(packet.session != gate.id ? "sessionMismatch" : "timingOrDuplicate")
                 rejected = true
+            } else if !(packet.zoomTenths.map { magnify($0) } ?? perform(packet.operation)) {
+                fieldSignal("cameraBusy")
+                rejected = true
+            } else {
+                fieldSignal("actionStarted")
             }
         }
         fields["mode"] = phase == .video ? "video" : phase == .busy ? "busy" : "ready"
         fields["front"] = front ? 1 : 0
-        fields["z"] = zoom
+        fields["z"] = min(3, max(1, (zoom + 5) / 10))
+        fields["level"] = zoom
+        fields["lo"] = limits.low
+        fields["hi"] = limits.high
         fields["movie"] = movie ? 1 : 0
-        fields["preview"] = preview ? 1 : 0
+        fields["preview"] = requestedPreview ? 1 : 0
+        if requestedPreview {
+            fields["codec"] = 2
+            if let id, let selected = CameraFeed.requestedFormat(packet, session: gate.id) {
+                if selected != format {
+                    image = nil
+                    format = selected
+                }
+                engine.requestFrames(id: id, native: selected == .jpeg, budget: budget)
+            }
+        }
         fields["seconds"] = Int(max(0, now.timeIntervalSince(videoBegan ?? now)))
         if rejected { fields["result"] = "check" }
         else if let receipt, now.timeIntervalSince(receipt.0) < 6 { fields["result"] = receipt.1 }
-        if preview, let image, packet.operation == "frame", packet.session == gate.id,
-           (0..<2.5).contains(now.timeIntervalSince(image.0)) {
-            fields["pic"] = image.1
+        if sendingPreview, let image, packet.operation == "frame", packet.session == gate.id,
+           let side = packet.value, (0..<1).contains(now.timeIntervalSince(image.time)), phase != .busy {
+            if let permission = CameraFeed(packet: packet, session: gate.id, sample: image.time, now: now),
+               let bytes = image.variants[side] {
+                fields[permission.key] = bytes
+                feed = permission
+                recipient = link
+                fields["live"] = permission.limit
+                sentAt = now
+                fieldSignal(permission.native ? "jpegSent" : (side == 48 ? "previewSent" : "previewSmall"))
+            } else if let rgb = image.variants[side], [24, 32, 48].contains(side), packet.index == nil {
+                fields["rgb"] = rgb
+            }
+            // If the encoder hasn't delivered a matching sample, retain the
+            // negotiated codec. The next request takes the newest sample.
         }
-        link.send(fields, to: .stillcue, transient: true)
+        let ticket = transmission
+        link.send(fields, to: .stillcue, transient: true) { [weak self] delivered in
+            self?.delivered(ticket: ticket, ok: delivered)
+        }
+    }
+
+    private func stopFeed() {
+        transmission = UUID()
+        recipient = nil
+        feedReady = false
+        feed = nil
+        sentAt = nil
+    }
+
+    private func delivered(ticket: UUID, ok: Bool) {
+        guard ticket == transmission, feed != nil else { return }
+        guard ok else {
+            if feed?.native == true { budget = 870 }
+            stopFeed()
+            return
+        }
+        if feed?.native == true, let sentAt {
+            let elapsed = Date().timeIntervalSince(sentAt)
+            if elapsed > 0.75 { budget = max(760, budget - 185) }
+            else if elapsed < 0.41 { budget = min(1_360, budget + 95) }
+        }
+        feedReady = true
+        sendLatestIfReady()
+    }
+
+    // At most one image is in flight. Drop superseded samples rather than
+    // building a Bluetooth queue that could delay the next shutter command.
+    private func sendLatestIfReady() {
+        guard var stream = feed, feedReady else { return }
+        guard showing, sendingPreview, phase != .busy, gate.id == stream.session,
+              UIApplication.shared.applicationState == .active, stream.active(at: Date()),
+              let link = recipient, link.connected, link.identity == target, target != nil else {
+            stopFeed()
+            return
+        }
+        guard let image, let bytes = image.variants[stream.side],
+              let packet = stream.next(sample: image.time, bytes: bytes) else { return }
+        feed = stream
+        feedReady = false
+        let ticket = transmission
+        sentAt = Date()
+        fieldSignal(stream.native ? "jpegFrame" : "liveFrame")
+        link.send(packet, to: .stillcue, transient: true) { [weak self] success in
+            self?.delivered(ticket: ticket, ok: success)
+        }
     }
 }
