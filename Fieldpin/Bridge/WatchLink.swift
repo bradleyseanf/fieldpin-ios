@@ -168,6 +168,7 @@ final class WatchLink: ObservableObject {
     private var generation = UUID()
     var receive: ((Packet) -> Void)?
     var disconnect: (() -> Void)?
+    var reconnectReady: (() -> Void)?
 
     var status: String { model == nil ? "Choose a watch" : connected ? "Connected" : "Watch offline" }
 
@@ -180,7 +181,9 @@ final class WatchLink: ObservableObject {
             guard let self else { return }
             fieldSignal(connected ? "ready" : "offline")
             if self.connected && !connected { self.resetRadio(); self.disconnect?() }
+            let becameReady = !self.connected && connected
             self.connected = connected
+            if becameReady { self.reconnectReady?() }
         }
         radio.messageReceived = { [weak self] id, payload in
             guard let self, self.model != nil, self.radio.connected, let peer = Peer(id: id) else { return }
@@ -260,7 +263,9 @@ final class WatchLink: ObservableObject {
         generation = UUID()
         identity = Data(SHA256.hash(data: data))
         model = radio.model
+        let becameReady = !connected && radio.connected
         connected = radio.connected
+        if becameReady { reconnectReady?() }
     }
 
     func forget() {

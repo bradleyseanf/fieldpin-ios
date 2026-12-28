@@ -50,6 +50,22 @@ final class AreaRefreshTests: XCTestCase {
         XCTAssertEqual(decide(lon: 181), .retryOnVisit)
     }
 
+    func testMovementIsOnlyARecentNearBoundaryHint() {
+        let area = region()
+        func mayLeave(_ lon: Double, accuracy: Double = 500, age: Double = 1, savedAge: Double = 300) -> Bool {
+            area.movementMayLeave(latitude: 0, longitude: lon, accuracy: accuracy,
+                timestamp: now.addingTimeInterval(-age), saved: now.addingTimeInterval(-savedAge), now: now)
+        }
+        XCTAssertFalse(mayLeave(0.001))
+        XCTAssertTrue(mayLeave(0.013))
+        XCTAssertTrue(mayLeave(0.03, accuracy: 12))
+        XCTAssertFalse(mayLeave(0.03, accuracy: 2_001))
+        XCTAssertFalse(mayLeave(0.03, accuracy: -1))
+        XCTAssertFalse(mayLeave(0.03, age: 91))
+        XCTAssertFalse(mayLeave(0.03, savedAge: 119))
+        XCTAssertEqual(decide(lon: 0.03, accuracy: 500), .retryOnVisit)
+    }
+
     func testRefreshOnlyWhenDueAndLimitRapidBackgroundDownloads() {
         XCTAssertEqual(decide(.visit, lon: 0, age: 604_799), .keep)
         XCTAssertEqual(decide(.visit, lon: 0, age: 604_800), .refresh)

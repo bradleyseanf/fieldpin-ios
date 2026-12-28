@@ -50,6 +50,13 @@ final class FieldpinModel: ObservableObject {
                 }
             }
         }
+        // SDK callbacks also fire when no SwiftUI scene is active. Do not
+        // depend on AppShell.onChange to deliver a pending area after reconnect.
+        watch.reconnectReady = { [weak self] in
+            self?.maps.resume()
+            self?.maps.notifyWatch(forcePrimary: true)
+        }
+        if watch.connected { maps.notifyWatch(forcePrimary: true) }
         watch.disconnect = { [weak self] in
             self?.routes.stop()
             self?.maps.stopTransfers()
@@ -104,8 +111,7 @@ struct AppShell: View {
             if new == .background { model.routes.stop() }
             model.maps.showMap(tab == .routes && new == .active)
         }
-        .onChange(of: link.connected, initial: true) { _, ready in
-            if ready { model.maps.notifyWatch(forcePrimary: true) }
+        .onChange(of: link.connected, initial: true) { _, _ in
             model.maps.showMap(tab == .routes && phase == .active)
         }
         .onChange(of: link.identity) { _, new in

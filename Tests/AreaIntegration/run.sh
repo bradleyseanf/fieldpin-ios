@@ -44,6 +44,7 @@ xcrun --sdk macosx swiftc -parse-as-library -sdk "$(xcrun --sdk macosx --show-sd
     "${flags[@]}" "$tmp"/*.swift "$tests/Fakes.swift" "${main[@]}" -o "$tmp/run"
 scenarios=(
     legacy disabledMarker switch firstPermission noGrant backgroundSuccess disconnected
+    movementWhileLocked movementCoarse movementOptOut movementPermission autoHandshake
     foregroundVisit backgroundPoll providerError invalidData storageFailure revoke precision
     refreshRevoked turnOff remove differentWatch expired noBackgroundTime uncertain inside
     cooldown noFix lockedRestore alreadyUnlockedOnce missingWatch corrupt enableDiskFailure
@@ -61,7 +62,7 @@ scenarios=(
     workoutRevokeRetry workoutReplaceWithoutMap
 )
 if [[ -n "${BOUNDARY_FAKES:-}" ]]; then
-    scenarios=(neverEnabled coldDisable freshExit keyAfterUnlock staleExit rebind
+    scenarios=(neverEnabled coldDisable freshExit keyAfterUnlock staleExit movementBeforeUnlock rebind
                disableDuringAdd revokeThenRestore failThenResume stopDuringFix workoutDuringRefresh)
 fi
 failed=0

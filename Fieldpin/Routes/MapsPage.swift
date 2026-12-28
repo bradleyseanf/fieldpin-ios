@@ -147,7 +147,7 @@ struct MapsPage: View {
         case .permission: return "Allow Precise Location to refresh nearby streets."
         case .foreground: return "Updates when you open Maps. For background updates, allow Always and Background App Refresh."
         case .background: return "Updates near the edge of this area, even in the background."
-        case .failed: return "Background updates paused. Open Maps to refresh."
+        case .failed: return "Boundary unavailable. Movement checks can still refresh the map if supported."
         }
     }
 

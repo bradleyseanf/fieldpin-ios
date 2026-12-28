@@ -1,6 +1,8 @@
-# Fieldpin 1.3.1 (build 16)
+# Fieldpin 1.3.2 (build 17)
 
 [Fieldpin for iPhone](https://apps.apple.com/app/id6852918972) opens the official Connect IQ listings directly from Watch. Store links may be unavailable until release.
+
+Automatic map sync now uses low-power movement wakes to recover missed boundary events when enabled, and resumes pending watch transfers on reconnect without reopening Fieldpin. iOS background delivery remains subject to system permissions and scheduling.
 
 In Maps or **Watch → Wayloom**, turn on **Workout map**. After adding [Wayloom Workout](https://apps.garmin.com/apps/743b9615-a5d4-4a7c-8662-09d160ec1c02) to Run or Walk, show that screen near your iPhone to sync streets. Fieldpin confirms when the map arrives.
 

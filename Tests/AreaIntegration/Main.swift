@@ -136,6 +136,65 @@ import Foundation
             check(Boundary.active?.latitude == 0 && Boundary.active?.longitude == 0 && Boundary.active?.radius == 1560, "wrong circle")
             let old = Boundary.active!
             try await verifyBackgroundSuccess(old)
+        case "movementWhileLocked":
+            app.applicationState = .background
+            app.isProtectedDataAvailable = false
+            try configured()
+            check(Manager.movementStarts == 1, "no movement wake subscription")
+            Boundary.active?.fail()
+            Manager.move(CLLocation(longitude: 0.001, accuracy: 100))
+            check(Manager.requests.isEmpty && NearbyMaps.requests == 0, "inside move triggered work")
+            Manager.move(CLLocation(longitude: 0.03, accuracy: 12))
+            await until(NearbyMaps.pending[1] != nil)
+            check(Manager.requests.isEmpty && app.begins == 1, "precise movement did not start a bounded update")
+            Manager.move()
+            await resolve()
+            check(Fixture.current == 30_000 && model.automatic && !model.deferred, "background map did not replace")
+            check(Manager.movementStarts == 1 && Boundary.active?.longitude == 0.03, "replacement duplicated movement subscription")
+            check(link.messages.last?.1["op"] as? String == "areaReady" && link.opens == 0,
+                  "background map was not announced safely")
+        case "movementCoarse":
+            try configured()
+            app.applicationState = .background
+            Manager.move(CLLocation(longitude: 0.03, accuracy: 500))
+            check(Manager.requests.count == 1 && NearbyMaps.requests == 0, "coarse movement fetched tiles directly")
+            Manager.move()
+            Manager.deliver()
+            await until(NearbyMaps.pending[1] != nil)
+            await resolve()
+            check(Fixture.current == 30_000 && Manager.requests.count == 1, "precise fallback did not complete once")
+        case "movementOptOut":
+            try configured()
+            let monitor = Manager.movement!
+            model.setAutomatic(false)
+            check(Manager.movement == nil && Manager.movementStops == 1, "opt-out left movement subscription")
+            monitor.delegate?.locationManager(monitor, didUpdateLocations: [CLLocation()])
+            check(Manager.requests.isEmpty && NearbyMaps.requests == 0 && !restarted().automatic,
+                  "retired movement callback initiated work")
+        case "movementPermission":
+            try configured(false)
+            check(Manager.movementStarts == 0, "disabled sync started movement monitoring")
+            Manager.status = .authorizedWhenInUse
+            model.setAutomatic(true)
+            check(Manager.movementStarts == 0, "When In Use started movement monitoring")
+            Manager.change(.authorizedAlways)
+            check(Manager.movementStarts == 1, "Always did not arm movement")
+            Manager.change(.authorizedAlways, accuracy: .reducedAccuracy)
+            check(Manager.movement == nil, "reduced accuracy failed to stop movement")
+        case "autoHandshake":
+            try configured(false)
+            app.applicationState = .background
+            let digest = try RoutePackage(Fixture.map()).digest
+            model.handle(packet(digest: digest), link: link)
+            check(link.messages.last?.1["auto"] as? Int == 0, "disabled sync advertised as enabled")
+            model.setAutomatic(true)
+            model.handle(packet(digest: digest), link: link)
+            check(link.messages.last?.1["auto"] as? Int == 1, "enabled sync not advertised")
+            check(Manager.requests.isEmpty && NearbyMaps.requests == 0, "automatic pull started location work")
+            link.identity = Fixture.other
+            model.handle(packet(), link: link)
+            check(link.messages.last?.1["auto"] == nil && link.messages.last?.1["op"] as? String == "idle",
+                  "unbound watch obtained sync preference")
         case "disconnected":
             link.connected = false
             try configured()

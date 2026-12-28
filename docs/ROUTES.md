@@ -16,9 +16,9 @@ If you see **Last location** or **Approximate**, allow time for a fresh fix. Ope
 
 ## Automatic map sync
 
-After saving an area, you can turn on **Automatic map sync**. It starts off. Fieldpin checks your current area when you open Maps and can refresh maps older than a week. With **Always** and **Precise Location** enabled for Fieldpin and **Background App Refresh** available, iOS can also wake Fieldpin near the edge of the map. This uses the same OpenFreeMap downloads as a manual update. See [privacy](../PRIVACY.md#maps).
+After saving an area, you can turn on **Automatic map sync**. It starts off. Fieldpin checks your current area when you open Maps and can refresh maps older than a week. With **Always** and **Precise Location** enabled for Fieldpin and **Background App Refresh** available, iOS can also wake Fieldpin near the edge of the map or after significant movement, without opening the phone app. This uses the same OpenFreeMap downloads as a manual update. See [privacy](../PRIVACY.md#maps).
 
-Background updates can be delayed. Open **Maps** after a trip to check. Open Wayloom near the phone for the transfer. Each device keeps one area and replaces it only when the new copy is ready. Replacing a map leaves the current walk visible. If you switch sync off, the last map stays available.
+Background delivery can be delayed by iOS, especially if you force-quit Fieldpin. Keep Bluetooth on; an open Wayloom map or enabled Workout map can reconcile a pending transfer without opening Fieldpin. Open **Maps** if iOS prevents a background update. Each device keeps one area and replaces it only when the new copy is ready. Replacing a map leaves the current walk visible. If you switch sync off, the last map stays available.
 
 ## During a Garmin workout
 
