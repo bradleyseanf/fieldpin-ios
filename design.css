@@ -14,7 +14,7 @@ header,.brand,nav,.linkbtn,footer,.actions,.lineup,.select{display:flex;align-it
 header{min-height:112px;justify-content:space-between;gap:18px}
 .brand{font-size:29px;font-weight:800;letter-spacing:-1.5px;gap:10px}
 .brand img{width:42px;border-radius:12px}
-nav{gap:clamp(7px,1.8vw,30px)}
+nav{gap:clamp(7px,1.1vw,20px)}
 nav a{display:flex;text-decoration:none;align-items:center;gap:8px;min-height:46px;padding:4px 5px;color:var(--mute);font-size:17px;font-weight:550}
 nav img{width:28px}
 nav a[aria-current=page]{color:var(--ink);font-weight:750}
@@ -74,10 +74,12 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .credit a{text-underline-offset:2px}
 dialog[open]:not(:modal){position:relative;margin:0 auto 30px;max-height:none;box-shadow:none}
 body:has(dialog:modal){overflow:hidden}
-@media(max-width:990px){
+@media(max-width:1120px){
  header{flex-wrap:wrap;row-gap:13px;padding:20px 0;min-height:0}
- .page{width:calc(100% - 42px)}
  nav{order:3;width:100%;justify-content:space-around}
+}
+@media(max-width:990px){
+ .page{width:calc(100% - 42px)}
  .main{grid-template-columns:1fr;padding:32px 6%;gap:24px;min-height:auto}
  .copy{max-width:680px;margin-inline:auto;text-align:center}
  .tag{justify-content:center}.tag img{display:none}
@@ -96,8 +98,8 @@ body:has(dialog:modal){overflow:hidden}
  header{row-gap:13px;padding:17px 4px}
  .brand{font-size:24px;letter-spacing:-.96px;gap:7px}.brand img{width:35px;border-radius:10px}
  .linkbtn{padding-inline:15px;font-size:15px;min-height:44px;gap:6px}
- nav{justify-content:space-between;gap:1px}
- nav a{flex-direction:column;font-size:14px;gap:3px;padding:2px}
+ nav{justify-content:space-between;align-items:flex-start;gap:1px}
+ nav a{flex:1 1 0;min-width:0;flex-direction:column;font-size:14px;line-height:1.25;gap:3px;padding:2px;text-align:center}
  nav a[aria-current=page] span{text-underline-offset:4px}
  nav img{width:31px}
  .main{border-radius:26px;padding:24px 15px;gap:15px}
