@@ -4,7 +4,7 @@ GitHub publishes source. Installation on another person’s iPhone requires thei
 
 ## Test the release build
 
-Use an iPhone with a current Garmin Connect installation and test both Venu 4 sizes. Start from a clean install and repeat once as an upgrade. Keep recorded results separate from public source.
+Use an iPhone with a current Garmin Connect installation and test both Venu 4 sizes plus button-only, MIP and rectangular models. Start from a clean install and repeat once as an upgrade. Keep recorded results separate from public source.
 
 | Test | A passing result |
 | --- | --- |

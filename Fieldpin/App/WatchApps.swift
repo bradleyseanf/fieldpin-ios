@@ -10,7 +10,8 @@ struct WatchProduct: Identifiable {
 
     var image: String { "Icon" + name.replacingOccurrences(of: " ", with: "") }
     var download: URL {
-        URL(string: "https://github.com/bradleyseanf/garmin-\(repository)/releases/latest")!
+        let section = id == Peer.wayrun.id ? "workout" : repository
+        return URL(string: "https://bradleyseanf.github.io/fieldpin-ios/#\(section)")!
     }
 
     // Garmin assigns the listing id during publication. It differs from
@@ -96,13 +97,13 @@ struct WatchAppDetail: View {
                     } else if let url = product.listing {
                         Link("Install in Connect IQ", destination: url)
                     } else {
-                        Text("Copy the file for your watch size to GARMIN/APPS over USB, then disconnect.")
+                        Text("Choose your watch model before copying the file over USB.")
                         Link("Downloads and instructions", destination: product.download)
                     }
                 }
                 Section {
                     if product.destination == nil {
-                        Text("Open Thermlet on your watch or add it to your glances. It works independently of your phone.")
+                        Text("In Thermlet, select Check now for the sensor reading. Wrist heat affects it. A dated sample is shown if the sensor is unavailable.")
                     }
                     if let next = product.destination {
                         Button(next == .routes ? "Open Maps" : next == .camera ? "Open Camera" : "Open Controls") {

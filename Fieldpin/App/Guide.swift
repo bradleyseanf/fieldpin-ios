@@ -35,11 +35,12 @@ struct Guide: View {
                     Text("At sign-in, Home Assistant checks Fieldpin’s public app address on GitHub. You sign in on your server.")
                     Text("OpenFreeMap sees your rough area and IP address on map downloads. Automatic map sync is optional. Your live trail stays on your watch.")
                     Text("Photos and video save to Photos. The live view stays between your devices.")
-                    Link("Privacy policy", destination: URL(string: "https://github.com/bradleyseanf/fieldpin-ios/blob/main/PRIVACY.md")!)
+                    Link("Privacy policy", destination: URL(string: "https://bradleyseanf.github.io/fieldpin-ios/privacy/")!)
                         .accessibilityIdentifier("guide.privacy")
                 } header: { Text("Privacy").foregroundStyle(Color.quietInk) }
                 Section {
                     NavigationLink("Install watch apps") { InstallContent() }
+                    Link("Help and support", destination: URL(string: "https://bradleyseanf.github.io/fieldpin-ios/support/")!)
                     Link("Source on GitHub", destination: URL(string: "https://github.com/bradleyseanf/fieldpin-ios")!)
                     NavigationLink("Credits and licenses") {
                         List {
@@ -89,7 +90,7 @@ private struct InstallContent: View {
         List {
             Section {
                 if WatchProduct.primary.contains(where: { $0.listing == nil }) {
-                    Text("Copy the file for your Venu 4 size to GARMIN/APPS over USB, then disconnect.")
+                    Text("Choose your watch model for the right file and USB instructions.")
                 }
                 ForEach(WatchProduct.primary) { item in
                     Link(destination: item.listing ?? item.download) {
@@ -107,7 +108,7 @@ private struct InstallContent: View {
                 Text("Add this data field to see the map inside a Garmin activity.")
             } header: { Text("Optional").foregroundStyle(Color.quietInk) }
             Section {
-                Text("Add your Venu in Garmin Connect, then choose it in Fieldpin. The Watch tab shows your saved connection.")
+                Text("Add your watch in Garmin Connect, then choose it in Fieldpin. The Watch tab shows your saved connection.")
                 Text("Thermlet works by itself. Open Fieldpin to set up maps, your camera or home controls.")
             } header: { Text("Connect once").foregroundStyle(Color.quietInk) }
         }.navigationTitle("Install watch apps").navigationBarTitleDisplayMode(.inline)

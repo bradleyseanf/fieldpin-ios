@@ -1,10 +1,10 @@
 ![Fieldpin on iPhone, showing the Home screen and a saved street map](docs/images/banner.png)
 
-One iPhone app for your Garmin Venu 4. Save streets for a walk, frame a photo from your wrist or dim a light at home.
+One iPhone app for your Garmin watch. Save streets for a walk, frame a photo from your wrist or dim a light at home.
 
-**[Install with Xcode](docs/INSTALL.md)**
+**[Find your watch](https://bradleyseanf.github.io/fieldpin-ios/watches/)** &nbsp; **[Install with Xcode](docs/INSTALL.md)**
 
-Choose your Venu in Garmin Connect and confirm it in Fieldpin. The **Watch** tab shows the connection and links to each watch app. Install just the ones you want.
+Choose your watch in Garmin Connect and confirm it in Fieldpin. The **Watch** tab shows the connection and links to each watch app. Install just the ones you want.
 
 | Watch app | Where to start |
 | --- | --- |

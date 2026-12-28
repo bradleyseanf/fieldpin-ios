@@ -28,9 +28,9 @@ struct WatchPage: View {
 
     private var hint: String {
         if link.bluetoothBlocked { return link.connectionHint }
-        if link.needsConnect { return "Install Garmin Connect and add your Venu there first." }
-        if link.handoffInterrupted { return "Garmin didn’t send a watch back. Sync your Venu in Garmin Connect, then try again." }
-        return "Select your Venu in Garmin Connect. You’ll return here to confirm it."
+        if link.needsConnect { return "Install Garmin Connect and add your watch there first." }
+        if link.handoffInterrupted { return "Garmin didn’t send a watch back. Sync your watch in Garmin Connect, then try again." }
+        return "Select your watch in Garmin Connect. You’ll return here to confirm it."
     }
 
     var body: some View {

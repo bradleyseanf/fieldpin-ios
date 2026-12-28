@@ -1,6 +1,6 @@
 # Install Fieldpin
 
-You need an iPhone on iOS 17 or later. Add your Venu 4 to [Garmin Connect](https://apps.apple.com/app/id583446403) and sync it once. You can use the phone features without a watch.
+You need an iPhone on iOS 17 or later. Add your watch to [Garmin Connect](https://apps.apple.com/app/id583446403) and sync it once. You can use the phone features without a watch.
 
 ## On your iPhone
 
@@ -14,11 +14,11 @@ A free [Personal Team](https://developer.apple.com/help/account/basics/about-you
 
 ## On your watch
 
-Install each watch app once. Open the [Wayloom](https://github.com/bradleyseanf/garmin-wayloom#install), [Stillcue](https://github.com/bradleyseanf/garmin-stillcue#install), [Roomtap](https://github.com/bradleyseanf/garmin-roomtap#install) or [Thermlet](https://github.com/bradleyseanf/garmin-thermlet#install) instructions. Each page has a signed program for each Venu 4 size and the correct filename. Disconnect the watch after copying.
+Install each watch app once. Open the [Wayloom](https://github.com/bradleyseanf/garmin-wayloom#install), [Stillcue](https://github.com/bradleyseanf/garmin-stillcue#install), [Roomtap](https://github.com/bradleyseanf/garmin-roomtap#install) or [Thermlet](https://github.com/bradleyseanf/garmin-thermlet#install) instructions. [Find your exact model and size](https://bradleyseanf.github.io/fieldpin-ios/watches/). Unzip the download and copy only the matching program into GARMIN/APPS over USB. Both Venu 4 sizes also have direct downloads. Disconnect the watch after copying.
 
 ## Pair once
 
-Tap **Choose watch** during setup. Select your Venu in Garmin Connect and tap its name when you return to Fieldpin. Allow Bluetooth. Check **Watch** to see its current status. To pair later, return to the same tab.
+Tap **Choose watch** during setup. Select your watch in Garmin Connect and tap its name when you return to Fieldpin. Allow Bluetooth. Check **Watch** to see its current status. To pair later, return to the same tab.
 
 If Garmin Connect opens without a choice, sync the watch there, make sure it is out of USB mode and return to Fieldpin. Tap **Try again**. Keep Bluetooth on and avoid force-quitting Fieldpin.
 
@@ -44,4 +44,4 @@ Choose up to eight safe favorites and enable **Share with Roomtap**. On the phon
 
 ## Help
 
-Tap the information button on **Home** for your version and build. [Report a problem](https://github.com/bradleyseanf/fieldpin-ios/issues) with the version, watch size and steps. Keep names, photos, locations, personal URLs, tokens and device IDs out of public reports. See [Privacy](../PRIVACY.md) and [Security](../SECURITY.md).
+Tap the information button on **Home** for your version and build. [Report a problem](https://github.com/bradleyseanf/fieldpin-ios/issues) with the version, watch model and steps. Keep names, photos, locations, personal URLs, tokens and device IDs out of public reports. See [Privacy](../PRIVACY.md) and [Security](../SECURITY.md).
