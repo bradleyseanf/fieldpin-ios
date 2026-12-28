@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Install Fieldpin, find your Garmin app guide and contact the developer.">
+<title>Fieldpin support | Fieldpin</title>
+<link rel="icon" href="../assets/fieldpin.svg">
+<link rel="stylesheet" href="../design.css">
+
+</head>
+<body>
+<div class="page subpage">
+<header><a class="brand" href="../"><img src="../assets/fieldpin.svg" width="42" height="42" alt="">Fieldpin</a><a class="linkbtn" href="../watches/">Find your watch</a></header>
+<main class="support">
+<h1>Fieldpin support</h1>
+<p class="lede">Get connected, find your app guide or <a href="#contact">contact the developer</a>.</p>
+<h2 id="install">Set up your watch</h2>
+<p><a href="../watches/">Find your exact model</a> and select an app. Extract the ZIP, open your watch’s folder and copy the listed PRG to <code>GARMIN/APPS</code> over USB. For a direct Venu 4 download, rename the file first. Disconnect the watch to finish.</p>
+<p>On a Mac, try <a href="https://openmtp.ganeshrvel.com/">OpenMTP</a> if the watch doesn’t appear in Finder.</p>
+<h2 id="iphone">Connect your iPhone</h2>
+<p><a href="https://github.com/bradleyseanf/fieldpin-ios/blob/main/docs/INSTALL.md">Install Fieldpin 1.3.0 (build 15)</a> with a Mac and Xcode on an iPhone running iOS 17 or later. Thermlet works without Fieldpin.</p>
+<p>Pair and sync the watch in Garmin Connect. In Fieldpin, tap <strong>Choose watch</strong>, select your watch in Garmin Connect and confirm it in Fieldpin. If it’s missing, disconnect USB, turn on Bluetooth and sync again.</p>
+<h2>App guides</h2>
+<div class="guide-links"><a class="support-guide" href="https://github.com/bradleyseanf/garmin-stillcue/blob/main/docs/CAMERA.md"><img src="../assets/stillcue.svg" width="38" height="38" alt=""><span>Stillcue <small>1.6.0</small></span><span aria-hidden="true">↗</span></a><a class="support-guide" href="https://github.com/bradleyseanf/garmin-wayloom/blob/main/docs/MAPS.md"><img src="../assets/wayloom.svg" width="38" height="38" alt=""><span>Wayloom <small>1.4.0</small></span><span aria-hidden="true">↗</span></a><a class="support-guide" href="https://github.com/bradleyseanf/garmin-roomtap/blob/main/docs/HOME.md"><img src="../assets/roomtap.svg" width="38" height="38" alt=""><span>Roomtap <small>1.2.0</small></span><span aria-hidden="true">↗</span></a><a class="support-guide" href="https://github.com/bradleyseanf/garmin-thermlet/blob/main/docs/READINGS.md"><img src="../assets/thermlet.svg" width="38" height="38" alt=""><span>Thermlet <small>1.1.0</small></span><span aria-hidden="true">↗</span></a><a class="support-guide" href="https://github.com/bradleyseanf/garmin-wayloom/blob/main/docs/MAPS.md#during-a-garmin-activity"><img src="../assets/workout.svg" width="38" height="38" alt=""><span>Wayloom Workout <small>1.4.0</small></span><span aria-hidden="true">↗</span></a></div>
+<h2>Common questions</h2>
+<details><summary>Why is the camera view delayed?</summary><p>Keep Fieldpin’s camera open and your iPhone unlocked. Check <strong>Live view</strong> in camera options. Preview detail depends on the watch and Bluetooth connection. The original saves in Photos.</p></details>
+<details><summary>Why can I see my position but no streets?</summary><p>In Fieldpin, open Maps and choose <strong>Use my area</strong> or <strong>Update my area</strong>. Keep Wayloom open until the map saves. Wayloom Workout needs its own copy. Open its single-field screen near your iPhone.</p></details>
+<details><summary>Why are my home controls missing?</summary><p>Confirm your Home Assistant server is reachable from the iPhone. Under Controls, select favorites, turn on <strong>Share with Roomtap</strong> and save.</p></details>
+<details><summary>Why does Thermlet show Last sample?</summary><p><strong>Check now</strong> requests a sensor value for up to six seconds. If none arrives, Thermlet shows a recent recorded sample with its age, or No reading. A Garmin Weather report is separate and may refer to a different location.</p><p>For a room estimate, take the watch off, choose <strong>Room check</strong> and leave it in the shade for 25 minutes. Wrist heat affects readings.</p></details>
+<h2 id="contact">Contact the developer</h2>
+<p><a href="https://github.com/bradleyseanf/fieldpin-ios/issues/new">Open a public GitHub issue</a> for help or a data question. Include the app version, watch model and steps. Check the thread for replies. Response times vary.</p>
+<p>Leave out personal details, device identifiers, locations, photos, server addresses and credentials. For a software security issue, <a href="https://github.com/bradleyseanf/fieldpin-ios/security/advisories/new">send a private security report</a>.</p>
+</main>
+<footer><a href="../">Fieldpin by Bradley Florence</a><div><a href="../watches/">Find your watch</a><a href="../privacy/">Privacy</a><a href="https://github.com/bradleyseanf/fieldpin-ios">GitHub ↗</a></div></footer>
+</div>
+</body>
+</html>

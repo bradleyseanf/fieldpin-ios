@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="How Fieldpin and its Garmin apps handle watch data, maps, camera previews and Home Assistant.">
+<title>Privacy policy | Fieldpin</title>
+<link rel="icon" href="../assets/fieldpin.svg">
+<link rel="stylesheet" href="../design.css">
+
+</head>
+<body>
+<div class="page subpage">
+<header><a class="brand" href="../"><img src="../assets/fieldpin.svg" width="42" height="42" alt="">Fieldpin</a><a class="linkbtn" href="../watches/">Find your watch</a></header>
+<main class="privacy">
+<h1>Privacy policy</h1>
+<p>Effective 27 December 2026</p>
+<div class="toc"><a href="#watches">Watch apps</a><a href="#maps">Maps</a><a href="#camera">Camera</a><a href="#home-assistant">Home Assistant</a><a href="#contact">Contact</a></div>
+<p>Fieldpin uses no publisher account, relay, tracking, advertising or analytics service. The developer receives no photos, routes, thermometer history, access credentials or Home Assistant state through Fieldpin. No personal data is sold. You choose which services to use.</p>
+<h2 id="your-watch">Your watch</h2>
+<p>Pairing opens Garmin Connect. You confirm your selection in Fieldpin. Garmin’s Connect IQ SDK communicates with the watch over Bluetooth. <a href="https://www.garmin.com/privacy/connect/">Garmin Connect has its own privacy policy</a>.</p>
+<p>Your watch choice, camera preferences and Home Assistant connection use the iPhone’s non-synchronizing Keychain. This allows communication after the first unlock following a restart. <strong>Watch → Forget watch</strong> disconnects Fieldpin and disables Roomtap sharing. Saved maps have separate copies on each device. Delete watch copies on the watch, especially before giving it to someone else.</p>
+<h2 id="maps">Maps</h2>
+<p><strong>Use my area</strong> and <strong>Update my area</strong> request a location while you use Fieldpin. Your phone downloads public tiles directly from <a href="https://openfreemap.org/">OpenFreeMap</a>. The provider receives your IP address, an app identifier and tile coordinates that reveal the approximate area. Fieldpin sends the provider no precise GPS fix, live trail, imported route or watch identity.</p>
+<p><strong>Automatic map sync</strong> starts off. If you enable it for your chosen watch, Fieldpin checks the area when you open Maps. With Always location permission, Precise Location and Background App Refresh, the phone can also wake Fieldpin near the edge of the saved area to make the same tile requests. Fieldpin monitors one boundary and uses a single location reading for each check. It keeps only the current area. Switch sync off in <strong>Maps</strong> to stop automatic checks and downloads. Forgetting or changing watches also ends this permission in Fieldpin.</p>
+<p>With permission, opening Maps can refresh the selected watch’s starting point once. Tapping the target on Wayloom while waiting for GPS can also request a refresh with Maps open. This iPhone estimate is rounded to a 50 m grid, stays in memory and expires after two minutes. The estimate itself needs no network request. Automatic map sync can independently refresh the area. The watch uses its own GPS for tracking. The standalone Wayloom trail ends when you exit. If you use the optional workout field, Garmin controls activity recording and any sharing you enabled in Garmin Connect.</p>
+<p>The saved area contains simplified streets, paths, available names and water, an approximate map center, the date and transfer information for your chosen watch. Maps and imported courses use protected local files excluded from iPhone backups. With automatic sync enabled, iOS can make the map available while locked after the first unlock following a restart. Remove the map in <strong>Maps</strong>. Original imports remain in Files. Deleting a phone copy leaves the watch copy in place.</p>
+<h2 id="camera">Camera</h2>
+<p>Fieldpin asks for camera and add-only Photos access when you open the viewfinder. The microphone is optional and starts off. The color live view defaults to on with a paired watch. You can disable it before opening the camera. Remote capture is limited to the open Fieldpin camera and selected watch. Viewfinder frames are held in memory. Focus uses on-device camera metadata and does not identify people or store face details.</p>
+<p>Full photos and videos go to Apple Photos and follow your Photos settings, including iCloud Photos if enabled. Temporary video files are cleared after saving or at the next launch after an interruption. Delete media in Photos. Change camera, Photos, microphone, Bluetooth, local network or location permissions in iPhone Settings.</p>
+<h2 id="home-assistant">Home Assistant</h2>
+<p>When you sign in, your Home Assistant server can retrieve Fieldpin’s <a href="https://raw.githubusercontent.com/bradleyseanf/fieldpin-ios/745af78d1486bd8b9621b633abddbf3b3754a873/docs/home-assistant.html">public registration document</a> from GitHub. GitHub can see that request, including the requester’s IP address. The document describes where to return after sign-in. Fieldpin sends GitHub no password, sign-in code or token. You sign in on your own server in a system browser sheet.</p>
+<p>Fieldpin stores the server address, credentials, favorites and sharing choice in the iPhone Keychain. It sends credentials only to that server. Use HTTPS whenever possible. HTTP on a private network is unencrypted. Anyone able to observe that traffic may be able to read or alter it. Your server operator controls its data and logs.</p>
+<p>You can choose up to eight favorites. Only selected labels, states and supported controls are shared with Roomtap. Your watch never receives the server token. <strong>Share with Roomtap</strong> allows control while the iPhone is locked if the Bluetooth connection is available. Switch it off in <strong>Controls</strong> to stop sharing.</p>
+<p>Choose <strong>Remove connection</strong> to delete the local connection and favorites. Fieldpin also asks the server to revoke access. If that fails, end the Fieldpin session under <strong>Profile → Security</strong> in Home Assistant. Do this before giving away a device. Keychain entries may survive app deletion.</p>
+<h2 id="optional-tips">Optional tips</h2>
+<p>Opening About checks for a one-time tip in Apple’s App Store. If available, the price is supplied by Apple. Payment and purchase history stay with Apple. Fieldpin verifies the transaction on the device and keeps no separate purchase history. A tip unlocks no features.</p>
+<h2 id="watches">Connect IQ watch apps</h2>
+<p>These apps run on your watch. The iPhone companion is Fieldpin Watch Tools, shown as Fieldpin on the Home Screen. They have no advertising, analytics or developer-operated relay. The app developer is the recipient of any information you submit to these apps. Garmin does not receive those submissions and has no responsibility or liability for them. Processing on your watch or iPhone does not send a copy to the developer.</p>
+<p><strong>Wayloom</strong> uses watch GPS while open. The trail clears on exit. The watch can keep an offline area and up to three courses you send from Fieldpin. A starting position from the iPhone is rounded to a 50 m grid and expires after two minutes.</p>
+<p><strong>Wayloom Workout</strong> uses the position and distance from your Garmin activity. Garmin controls recording and any sharing you enable. The field keeps its own copy of the offline area. A map saved on either watch app can reveal a place you visited. Removing the phone copy leaves both watch copies intact. You can replace each area separately and remove saved courses in Wayloom. Before giving away your watch, remove both apps and clear personal data on the watch.</p>
+<p><strong>Stillcue</strong> sends camera commands to Fieldpin. The watch keeps preview images in memory while in use. Photos and videos are saved to iPhone Photos, where you can delete them. Turn off Live view in Fieldpin to stop sending previews.</p>
+<p><strong>Roomtap</strong> exchanges commands, labels, states and available controls for favorites you share. The watch holds these details in memory. Your Home Assistant credentials stay off the watch. Turn off Share with Roomtap in Fieldpin to stop access, including while the phone is locked.</p>
+<p><strong>Thermlet</strong> reads temperature history on the watch. Check now briefly requests a sensor reading and looks for a recent Garmin Weather observation. Thermlet makes no network or GPS requests. It saves only your units, chart range and Room check start time on the watch.</p>
+<p>For questions or requests about your data, <a href="../support/">contact the developer</a>. Keep personal information out of public reports.</p>
+<h2 id="contact">Contact</h2>
+<p>External links and services have their own privacy policies. Updates to this policy appear here with their effective date. <a href="https://github.com/bradleyseanf/fieldpin-ios/issues/new">Contact the maintainer</a> without sharing private details in public issues. Use a <a href="https://github.com/bradleyseanf/fieldpin-ios/security/advisories/new">private security report</a> for sensitive software concerns.</p>
+</main>
+<footer><a href="../">Fieldpin by Bradley Florence</a><div><a href="../watches/">Find your watch</a><a href="../support/">Support</a><a href="https://github.com/bradleyseanf/fieldpin-ios">GitHub ↗</a></div></footer>
+</div>
+</body>
+</html>

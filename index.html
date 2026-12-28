@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Find a compatible Garmin watch and set up Fieldpin for iPhone, Stillcue, Wayloom, Roomtap and Thermlet.">
+<title>Fieldpin for Garmin watches</title>
+<link rel="icon" href="./assets/fieldpin.svg">
+<link rel="stylesheet" href="./design.css">
+<script src="./guide.js" defer></script>
+</head>
+<body>
+<div class="page">
+<header>
+<div class="brand"><img src="./assets/fieldpin.svg" width="42" height="42" alt="">Fieldpin</div>
+<nav aria-label="Garmin apps">
+<a href="#stillcue"><img src="./assets/stillcue.svg" alt=""><span>Stillcue</span></a>
+<a href="#wayloom"><img src="./assets/wayloom.svg" alt=""><span>Wayloom</span></a>
+<a href="#roomtap"><img src="./assets/roomtap.svg" alt=""><span>Roomtap</span></a>
+<a href="#thermlet"><img src="./assets/thermlet.svg" alt=""><span>Thermlet</span></a>
+</nav>
+<button class="linkbtn" type="button" data-dialog="install" aria-haspopup="dialog" hidden>Install apps <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
+<noscript><a class="linkbtn" href="#install">Install apps</a></noscript>
+</header>
+<main>
+<article class="main" id="stillcue" aria-labelledby="name-stillcue">
+<div class="copy">
+<div class="tag"><img alt="" src="./assets/stillcue.svg"><span>Camera remote</span><small>1.6.0</small></div>
+<h1 id="name-stillcue" tabindex="-1">Stillcue</h1>
+<p class="summary">Frame a photo or start a video from your wrist. Open Camera in Fieldpin and keep your iPhone unlocked.</p>
+<p class="help">Press the shutter or use the timer. A steady phone helps the preview sharpen. Detail varies by watch and Bluetooth speed.</p>
+<div class="guides"><a href="./watches/?app=stillcue">Find my watch</a><a href="https://github.com/bradleyseanf/garmin-stillcue/blob/main/docs/CAMERA.md">Camera guide ↗</a></div>
+</div>
+<section class="gallery" aria-label="Stillcue watch screens">
+<div class="select" role="group" aria-label="Preview size" hidden><button type="button" data-view="0" aria-pressed="true">45 mm</button><button type="button" data-view="1" aria-pressed="false">41 mm</button></div>
+<div class="lineup" aria-live="polite" aria-atomic="true">
+<figure class="solo" data-view="0" data-scene="0" data-note="On your watch, tap the image to show or hide the controls.">
+<a class="case" href="./assets/stillcue-chelsea-45.png" aria-label="Enlarge Chelsea the cat" data-caption="Stillcue on the 45 mm Venu 4 simulator">
+<img src="./assets/stillcue-chelsea-45.png" width="454" height="454" alt="Chelsea the cat">
+</a></figure>
+<figure class="solo" data-view="0" data-scene="1" data-note="Tap the timer to give yourself 3 or 10 seconds." hidden>
+<a class="case" href="./assets/stillcue-bridge-45.png" aria-label="Enlarge Golden Gate Bridge" data-caption="Stillcue on the 45 mm Venu 4 simulator">
+<img src="./assets/stillcue-bridge-45.png" width="454" height="454" alt="Golden Gate Bridge" loading="lazy">
+</a></figure>
+<figure class="solo" data-view="0" data-scene="2" data-note="Tap the video camera to switch to video." hidden>
+<a class="case" href="./assets/stillcue-coffee-45.png" aria-label="Enlarge Cup of coffee" data-caption="Stillcue on the 45 mm Venu 4 simulator">
+<img src="./assets/stillcue-coffee-45.png" width="454" height="454" alt="Cup of coffee" loading="lazy">
+</a></figure>
+<figure class="solo" data-view="1" data-scene="0" data-note="On your watch, tap the image to show or hide the controls." hidden>
+<a class="case" href="./assets/stillcue-chelsea-41.png" aria-label="Enlarge Chelsea the cat" data-caption="Stillcue on the 41 mm Venu 4 simulator">
+<img src="./assets/stillcue-chelsea-41.png" width="390" height="390" alt="Chelsea the cat" loading="lazy">
+</a></figure>
+<figure class="solo" data-view="1" data-scene="1" data-note="Tap the timer to give yourself 3 or 10 seconds." hidden>
+<a class="case" href="./assets/stillcue-bridge-41.png" aria-label="Enlarge Golden Gate Bridge" data-caption="Stillcue on the 41 mm Venu 4 simulator">
+<img src="./assets/stillcue-bridge-41.png" width="390" height="390" alt="Golden Gate Bridge" loading="lazy">
+</a></figure>
+<figure class="solo" data-view="1" data-scene="2" data-note="Tap the video camera to switch to video." hidden>
+<a class="case" href="./assets/stillcue-coffee-41.png" aria-label="Enlarge Cup of coffee" data-caption="Stillcue on the 41 mm Venu 4 simulator">
+<img src="./assets/stillcue-coffee-41.png" width="390" height="390" alt="Cup of coffee" loading="lazy">
+</a></figure>
+</div>
+<div class="actions" role="group" aria-label="Choose a scene" hidden><button type="button" data-scene="0" aria-label="Chelsea the cat" title="Chelsea the cat" aria-pressed="true"><img src="./assets/stillcue-chelsea-45.png" alt="" loading="lazy"></button><button type="button" data-scene="1" aria-label="Golden Gate Bridge" title="Golden Gate Bridge" aria-pressed="false"><img src="./assets/stillcue-bridge-45.png" alt="" loading="lazy"></button><button type="button" data-scene="2" aria-label="Cup of coffee" title="Cup of coffee" aria-pressed="false"><img src="./assets/stillcue-coffee-45.png" alt="" loading="lazy"></button></div>
+<p class="note">On your watch, tap the image to show or hide the controls.</p>
+
+</section>
+</article>
+<article class="main" id="wayloom" aria-labelledby="name-wayloom">
+<div class="copy">
+<div class="tag"><img alt="" src="./assets/wayloom.svg"><span>Offline maps</span><small>1.4.0</small></div>
+<h1 id="name-wayloom" tabindex="-1">Wayloom</h1>
+<p class="summary">Follow your trail and see nearby streets, even when your phone stays home.</p>
+<p class="help">In Fieldpin, choose Maps and Use my area. Open Wayloom nearby and wait for Map saved. Your trail clears when you exit.</p>
+<div class="guides"><a href="./watches/?app=wayloom">Find my watch</a><a href="https://github.com/bradleyseanf/garmin-wayloom/blob/main/docs/MAPS.md">Map guide ↗</a><a class="related" href="#workout"><img src="./assets/workout.svg" alt="">Wayloom Workout</a></div>
+</div>
+<section class="gallery" aria-label="Wayloom watch screens">
+<div class="select" role="group" aria-label="Choose a view" hidden><button type="button" data-view="0" aria-pressed="true">Follow</button><button type="button" data-view="1" aria-pressed="false">Pan</button><button type="button" data-view="2" aria-pressed="false">Trail</button></div>
+<div class="lineup" aria-live="polite" aria-atomic="true">
+<figure class="solo" data-view="0" data-scene="0" data-note="A solid blue dot marks your GPS position.">
+<a class="case" href="./assets/wayloom-follow-45.png" aria-label="Enlarge GPS ready on East Drive" data-caption="Wayloom on the 45 mm Venu 4 simulator">
+<img src="./assets/wayloom-follow-45.png" width="454" height="454" alt="GPS ready on East Drive" loading="lazy">
+</a><figcaption>45 mm simulator</figcaption></figure>
+<figure class="solo" data-view="1" data-scene="0" data-note="The street name follows your position, even as you pan." hidden>
+<a class="case" href="./assets/wayloom-pan-45.png" aria-label="Enlarge East Drive with the green target active" data-caption="Wayloom on the 45 mm Venu 4 simulator">
+<img src="./assets/wayloom-pan-45.png" width="454" height="454" alt="East Drive with the green target active" loading="lazy">
+</a><figcaption>45 mm simulator</figcaption></figure>
+<figure class="solo" data-view="2" data-scene="0" data-note="The lime line shows where you’ve walked." hidden>
+<a class="case" href="./assets/wayloom-trail-41.png" aria-label="Enlarge Trail on Northwest Central Park Loop" data-caption="Wayloom on the 41 mm Venu 4 simulator">
+<img src="./assets/wayloom-trail-41.png" width="390" height="390" alt="Trail on Northwest Central Park Loop" loading="lazy">
+</a><figcaption>41 mm simulator</figcaption></figure>
+</div>
+
+<p class="note">A solid blue dot marks your GPS position.</p>
+<p class="credit"><a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+</section>
+</article>
+<article class="main" id="roomtap" aria-labelledby="name-roomtap">
+<div class="copy">
+<div class="tag"><img alt="" src="./assets/roomtap.svg"><span>Home Assistant</span><small>1.2.0</small></div>
+<h1 id="name-roomtap" tabindex="-1">Roomtap</h1>
+<p class="summary">Switch a light, dim it or change its color from your watch.</p>
+<p class="help">Sign in to Home Assistant under Controls in Fieldpin. Pick up to eight favorites, turn on Share with Roomtap and save.</p>
+<div class="guides"><a href="./watches/?app=roomtap">Find my watch</a><a href="https://github.com/bradleyseanf/garmin-roomtap/blob/main/docs/HOME.md">Controls guide ↗</a></div>
+</div>
+<section class="gallery" aria-label="Roomtap watch screens">
+<div class="select" role="group" aria-label="Preview size" hidden><button type="button" data-view="0" aria-pressed="true">45 mm</button><button type="button" data-view="1" aria-pressed="false">41 mm</button></div>
+<div class="lineup" aria-live="polite" aria-atomic="true">
+<figure class="solo" data-view="0" data-scene="0" data-note="Swipe up or down to switch favorites. You can save eight.">
+<a class="case" href="./assets/roomtap-lamp-45.png" aria-label="Enlarge Desk lamp at 72% brightness" data-caption="Roomtap on the 45 mm Venu 4 simulator">
+<img src="./assets/roomtap-lamp-45.png" width="454" height="454" alt="Desk lamp at 72% brightness" loading="lazy">
+</a></figure>
+<figure class="solo" data-view="0" data-scene="1" data-note="Tap the checkmark to apply your color." hidden>
+<a class="case" href="./assets/roomtap-wheel-45.png" aria-label="Enlarge Desk lamp color wheel" data-caption="Roomtap on the 45 mm Venu 4 simulator">
+<img src="./assets/roomtap-wheel-45.png" width="454" height="454" alt="Desk lamp color wheel" loading="lazy">
+</a></figure>
+<figure class="solo" data-view="1" data-scene="0" data-note="Swipe up or down to switch favorites. You can save eight." hidden>
+<a class="case" href="./assets/roomtap-lamp-41.png" aria-label="Enlarge Desk lamp at 72% brightness" data-caption="Roomtap on the 41 mm Venu 4 simulator">
+<img src="./assets/roomtap-lamp-41.png" width="390" height="390" alt="Desk lamp at 72% brightness" loading="lazy">
+</a></figure>
+<figure class="solo" data-view="1" data-scene="1" data-note="Tap the checkmark to apply your color." hidden>
+<a class="case" href="./assets/roomtap-wheel-41.png" aria-label="Enlarge Desk lamp color wheel" data-caption="Roomtap on the 41 mm Venu 4 simulator">
+<img src="./assets/roomtap-wheel-41.png" width="390" height="390" alt="Desk lamp color wheel" loading="lazy">
+</a></figure>
+</div>
+<div class="actions" role="group" aria-label="Choose a control" hidden><button type="button" data-scene="0" aria-label="Desk lamp at 72% brightness" title="Desk lamp at 72% brightness" aria-pressed="true"><img src="./assets/roomtap-lamp-45.png" alt="" loading="lazy"></button><button type="button" data-scene="1" aria-label="Desk lamp color wheel" title="Desk lamp color wheel" aria-pressed="false"><img src="./assets/roomtap-wheel-45.png" alt="" loading="lazy"></button></div>
+<p class="note">Swipe up or down to switch favorites. You can save eight.</p>
+
+</section>
+</article>
+<article class="main" id="thermlet" aria-labelledby="name-thermlet">
+<div class="copy">
+<div class="tag"><img alt="" src="./assets/thermlet.svg"><span>Watch temperature</span><small>1.1.0</small></div>
+<h1 id="name-thermlet" tabindex="-1">Thermlet</h1>
+<p class="summary">Choose Check now to ask the watch for a temperature reading. If the sensor is unavailable, Last sample shows a recorded value and its age.</p>
+<p class="help">Garmin Weather appears separately when available. Wrist heat affects the sensor. Use Room check off your wrist for a room estimate.</p>
+<div class="guides"><a href="./watches/?app=thermlet">Find my watch</a><a href="https://github.com/bradleyseanf/garmin-thermlet/blob/main/docs/READINGS.md">Temperature guide ↗</a></div>
+</div>
+<section class="gallery" aria-label="Thermlet watch screens">
+<div class="select" role="group" aria-label="Choose a view" hidden><button type="button" data-view="0" aria-pressed="true">History</button><button type="button" data-view="1" aria-pressed="false">Check now</button><button type="button" data-view="2" aria-pressed="false">Room</button></div>
+<div class="lineup" aria-live="polite" aria-atomic="true">
+<figure class="solo" data-view="0" data-scene="0" data-note="Tap a point on the graph to see an earlier reading.">
+<a class="case" href="./assets/thermlet-history-45.png" aria-label="Enlarge One-hour temperature history at 69.8 °F with Check now" data-caption="Thermlet on the 45 mm Venu 4 simulator">
+<img src="./assets/thermlet-history-45.png" width="454" height="454" alt="One-hour temperature history at 69.8 °F with Check now" loading="lazy">
+</a><figcaption>45 mm simulator</figcaption></figure>
+<figure class="solo" data-view="1" data-scene="0" data-note="The watch sample and Garmin Weather report have separate timestamps." hidden>
+<a class="case" href="./assets/thermlet-result-45.png" aria-label="Enlarge Last sample 69.8 °F, 7 minutes ago. Weather 70 °F, 16 minutes ago." data-caption="Thermlet on the 45 mm Venu 4 simulator">
+<img src="./assets/thermlet-result-45.png" width="454" height="454" alt="Last sample 69.8 °F, 7 minutes ago. Weather 70 °F, 16 minutes ago." loading="lazy">
+</a><figcaption>45 mm simulator</figcaption></figure>
+<figure class="solo" data-view="2" data-scene="0" data-note="Take off your watch and leave it in the shade for 25 minutes." hidden>
+<a class="case" href="./assets/thermlet-room-45.png" aria-label="Enlarge Room check instructions and Start button" data-caption="Thermlet on the 45 mm Venu 4 simulator">
+<img src="./assets/thermlet-room-45.png" width="454" height="454" alt="Room check instructions and Start button" loading="lazy">
+</a><figcaption>45 mm simulator</figcaption></figure>
+</div>
+
+<p class="note">Tap a point on the graph to see an earlier reading.</p>
+
+</section>
+</article>
+<article class="main" id="workout" aria-labelledby="name-workout">
+<div class="copy">
+<div class="tag"><img alt="" src="./assets/workout.svg"><span>Optional data field</span><small>1.4.0</small></div>
+<h1 id="name-workout" tabindex="-1">Wayloom Workout</h1>
+<p class="summary">Keep a map in view during a Garmin run or walk. Garmin records your activity.</p>
+<p class="help">In Data Screens, add a one-field screen and choose Connect IQ, then Wayloom Workout. Open the field near Fieldpin to save its own map.</p>
+<div class="guides"><a href="./watches/?app=workout">Find my watch</a><a href="https://github.com/bradleyseanf/garmin-wayloom/blob/main/docs/MAPS.md#during-a-garmin-activity">Workout guide ↗</a><a class="related" href="#wayloom"><img src="./assets/wayloom.svg" alt="">Wayloom app</a></div>
+</div>
+<section class="gallery" aria-label="Wayloom Workout watch screens">
+
+<div class="lineup" aria-live="polite" aria-atomic="true">
+<figure class="solo" data-view="0" data-scene="0" data-note="Garmin records the activity while you follow the map.">
+<a class="case" href="./assets/workout-map-41.png" aria-label="Enlarge A 0.29-mile activity beside the reservoir" data-caption="Wayloom Workout on the 41 mm Venu 4 simulator">
+<img src="./assets/workout-map-41.png" width="390" height="390" alt="A 0.29-mile activity beside the reservoir" loading="lazy">
+</a><figcaption>41 mm simulator</figcaption></figure>
+</div>
+
+<p class="note">Garmin records the activity while you follow the map.</p>
+<p class="credit"><a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+</section>
+</article>
+</main>
+<footer>
+<p>Fieldpin for iPhone by Bradley Florence</p>
+<div>
+<button type="button" data-dialog="about" aria-haspopup="dialog" hidden>About</button>
+<noscript><a href="#about">About</a></noscript>
+<a href="./watches/">Watch finder</a>
+<a href="./support/">Support</a>
+<a href="./privacy/">Privacy</a>
+<a href="https://github.com/bradleyseanf/fieldpin-ios">GitHub ↗</a>
+</div>
+</footer>
+</div>
+
+<dialog id="install" aria-labelledby="installation" open>
+<button class="close" type="button" aria-label="Close" hidden>×</button>
+<h2 id="installation">Install on your watch</h2>
+<p>Choose an app to get the signed files from GitHub.</p>
+<label class="picker" hidden>Watch app
+<select id="choice">
+<option value="stillcue">Stillcue</option>
+<option value="wayloom">Wayloom</option>
+<option value="roomtap">Roomtap</option>
+<option value="thermlet">Thermlet</option>
+<option value="workout">Wayloom Workout (optional)</option>
+</select>
+</label>
+<section data-download="stillcue" aria-label="Stillcue download">
+<h3 class="fallback">Stillcue</h3>
+<p><a href="./watches/?app=stillcue">Find your watch and folder</a> for Stillcue 1.6.0.</p>
+<p>The expanded watch release is in testing. The current downloads below are for Venu 4.</p>
+<div class="tabs"><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-stillcue/releases/latest/download/Stillcue-41mm.prg" aria-label="Get Stillcue for Venu 4 41 mm">Venu 4 41 mm</a><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-stillcue/releases/latest/download/Stillcue-45mm.prg" aria-label="Get Stillcue for Venu 4 45 mm">Venu 4 45 mm</a></div>
+<p>Using a direct Venu 4 download? Rename it to <strong>STILLCUE.PRG</strong>.</p>
+<details>
+<summary>Verify your download</summary>
+<p>Before extracting or renaming the file, open your downloads folder in Terminal or PowerShell.</p>
+<p>Mac <code>shasum -a 256 Stillcue-*</code></p>
+<p>Windows <code>Get-FileHash Stillcue-* -Algorithm SHA256</code></p>
+<p>Compare the result with the line for your file in <a href="https://github.com/bradleyseanf/garmin-stillcue/releases/latest/download/SHA256SUMS">SHA256SUMS</a> on GitHub. Only install it if the values match.</p>
+</details>
+<p>Connect your watch over USB, copy just the PRG to <strong>GARMIN/APPS</strong> and disconnect.</p>
+<p>Keep Fieldpin’s camera on screen while you use Stillcue.</p>
+</section>
+<section data-download="wayloom" aria-label="Wayloom download">
+<h3 class="fallback">Wayloom</h3>
+<p><a href="./watches/?app=wayloom">Find your watch and folder</a> for Wayloom 1.4.0.</p>
+<p>The expanded watch release is in testing. The current downloads below are for Venu 4.</p>
+<div class="tabs"><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-wayloom/releases/latest/download/Wayloom-41mm.prg" aria-label="Get Wayloom for Venu 4 41 mm">Venu 4 41 mm</a><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-wayloom/releases/latest/download/Wayloom-45mm.prg" aria-label="Get Wayloom for Venu 4 45 mm">Venu 4 45 mm</a></div>
+<p>Using a direct Venu 4 download? Rename it to <strong>WAYLOOM.PRG</strong>.</p>
+<details>
+<summary>Verify your download</summary>
+<p>Before extracting or renaming the file, open your downloads folder in Terminal or PowerShell.</p>
+<p>Mac <code>shasum -a 256 Wayloom-*</code></p>
+<p>Windows <code>Get-FileHash Wayloom-* -Algorithm SHA256</code></p>
+<p>Compare the result with the line for your file in <a href="https://github.com/bradleyseanf/garmin-wayloom/releases/latest/download/SHA256SUMS">SHA256SUMS</a> on GitHub. Only install it if the values match.</p>
+</details>
+<p>Connect your watch over USB, copy just the PRG to <strong>GARMIN/APPS</strong> and disconnect.</p>
+<p>Open Wayloom outdoors to start a trail. Save streets with Fieldpin before you go.</p>
+</section>
+<section data-download="roomtap" aria-label="Roomtap download">
+<h3 class="fallback">Roomtap</h3>
+<p><a href="./watches/?app=roomtap">Find your watch and folder</a> for Roomtap 1.2.0.</p>
+<a class="linkbtn archive" href="https://github.com/bradleyseanf/garmin-roomtap/releases/latest/download/Roomtap-Watches.zip">Download ZIP ↓</a>
+<p>Open Start here.txt for the right folder. Copy only <strong>ROOMTAP.PRG</strong>.</p>
+<div class="tabs"><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-roomtap/releases/latest/download/Roomtap-41mm.prg" aria-label="Get Roomtap for Venu 4 41 mm">Venu 4 41 mm</a><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-roomtap/releases/latest/download/Roomtap-45mm.prg" aria-label="Get Roomtap for Venu 4 45 mm">Venu 4 45 mm</a></div>
+<p>Using a direct Venu 4 download? Rename it to <strong>ROOMTAP.PRG</strong>.</p>
+<details>
+<summary>Verify your download</summary>
+<p>Before extracting or renaming the file, open your downloads folder in Terminal or PowerShell.</p>
+<p>Mac <code>shasum -a 256 Roomtap-*</code></p>
+<p>Windows <code>Get-FileHash Roomtap-* -Algorithm SHA256</code></p>
+<p>Compare the result with the line for your file in <a href="https://github.com/bradleyseanf/garmin-roomtap/releases/latest/download/SHA256SUMS">SHA256SUMS</a> on GitHub. Only install it if the values match.</p>
+</details>
+<p>Connect your watch over USB, copy just the PRG to <strong>GARMIN/APPS</strong> and disconnect.</p>
+<p>Set up Home Assistant in Fieldpin before opening Roomtap.</p>
+</section>
+<section data-download="thermlet" aria-label="Thermlet download">
+<h3 class="fallback">Thermlet</h3>
+<p><a href="./watches/?app=thermlet">Find your watch and folder</a> for Thermlet 1.1.0.</p>
+<a class="linkbtn archive" href="https://github.com/bradleyseanf/garmin-thermlet/releases/latest/download/Thermlet-Watches.zip">Download ZIP ↓</a>
+<p>Open Start here.txt for the right folder. Copy only <strong>THERMLET.PRG</strong>.</p>
+<div class="tabs"><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-thermlet/releases/latest/download/Thermlet-41mm.prg" aria-label="Get Thermlet for Venu 4 41 mm">Venu 4 41 mm</a><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-thermlet/releases/latest/download/Thermlet-45mm.prg" aria-label="Get Thermlet for Venu 4 45 mm">Venu 4 45 mm</a></div>
+<p>Using a direct Venu 4 download? Rename it to <strong>THERMLET.PRG</strong>.</p>
+<details>
+<summary>Verify your download</summary>
+<p>Before extracting or renaming the file, open your downloads folder in Terminal or PowerShell.</p>
+<p>Mac <code>shasum -a 256 Thermlet-*</code></p>
+<p>Windows <code>Get-FileHash Thermlet-* -Algorithm SHA256</code></p>
+<p>Compare the result with the line for your file in <a href="https://github.com/bradleyseanf/garmin-thermlet/releases/latest/download/SHA256SUMS">SHA256SUMS</a> on GitHub. Only install it if the values match.</p>
+</details>
+<p>Connect your watch over USB, copy just the PRG to <strong>GARMIN/APPS</strong> and disconnect.</p>
+<p>Open Thermlet on your watch or add its glance if supported. No iPhone needed.</p>
+</section>
+<section data-download="workout" aria-label="Wayloom Workout download">
+<h3 class="fallback">Wayloom Workout</h3>
+<p><a href="./watches/?app=workout">Find your watch and folder</a> for Wayloom Workout 1.4.0.</p>
+<p>The expanded watch release is in testing. The current downloads below are for Venu 4.</p>
+<div class="tabs"><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-wayloom/releases/latest/download/WayloomWorkout-41mm.prg" aria-label="Get Wayloom Workout for Venu 4 41 mm">Venu 4 41 mm</a><a class="linkbtn direct" href="https://github.com/bradleyseanf/garmin-wayloom/releases/latest/download/WayloomWorkout-45mm.prg" aria-label="Get Wayloom Workout for Venu 4 45 mm">Venu 4 45 mm</a></div>
+<p>Using a direct Venu 4 download? Rename it to <strong>WAYRUN.PRG</strong>.</p>
+<details>
+<summary>Verify your download</summary>
+<p>Before extracting or renaming the file, open your downloads folder in Terminal or PowerShell.</p>
+<p>Mac <code>shasum -a 256 WayloomWorkout-*</code></p>
+<p>Windows <code>Get-FileHash WayloomWorkout-* -Algorithm SHA256</code></p>
+<p>Compare the result with the line for your file in <a href="https://github.com/bradleyseanf/garmin-wayloom/releases/latest/download/SHA256SUMS">SHA256SUMS</a> on GitHub. Only install it if the values match.</p>
+</details>
+<p>Connect your watch over USB, copy just the PRG to <strong>GARMIN/APPS</strong> and disconnect.</p>
+<p>Add Wayloom Workout as a single data field in Run or Walk. It installs separately from Wayloom.</p>
+</section>
+<p>On a Mac, try <a href="https://openmtp.ganeshrvel.com/">OpenMTP</a> if the watch doesn’t appear in Finder.</p>
+<div id="phone">
+<h3>Set up your iPhone</h3>
+<p>Use a Mac and Xcode to <a href="https://github.com/bradleyseanf/fieldpin-ios/blob/main/docs/INSTALL.md">install Fieldpin 1.3.0 (build 15)</a> on iOS 17 or later.</p>
+<p>Pair and sync your watch in Garmin Connect. Tap <strong>Choose watch</strong> in Fieldpin, select your watch and confirm it when you return.</p>
+</div>
+</dialog>
+
+<dialog id="about" aria-labelledby="aboutTitle" open>
+<button class="close" type="button" aria-label="Close" hidden>×</button>
+<h2 id="aboutTitle">About Fieldpin</h2>
+<p>Bradley Florence makes Fieldpin for iPhone and four free, open-source tools for Garmin watches. Thermlet works on its own. Wayloom Workout is an optional data field for Garmin activities.</p>
+<p>These screens come from the Garmin simulator. Tap a watch to enlarge it. Stillcue shows a cropped preview that can lag over Bluetooth. Your iPhone saves the full photo.</p>
+<p>The walk in Central Park is simulated. Map data comes from <a href="https://openfreemap.org/">OpenFreeMap</a>, © <a href="https://openmaptiles.org/">OpenMapTiles</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> under the <a href="./licenses/ODbL-1.0.txt">ODbL</a>.</p>
+<p><a href="https://scikit-image.org/docs/stable/api/skimage.data.html">Chelsea</a> by Stefan van der Walt. <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee">Coffee</a> by Rachel Michetti. <a href="https://commons.wikimedia.org/wiki/File:GoldenGateBridge.jpg">Golden Gate Bridge</a> by Peter Craig.</p>
+<p>Fieldpin and the watch apps use the <a href="./licenses/MIT.txt">MIT license</a>. <a href="./licenses/gabarito-OFL.txt">Gabarito</a> and <a href="./licenses/anybody-OFL.txt">Anybody</a> use the SIL Open Font License.</p>
+</dialog>
+<dialog class="big" id="big" aria-label="Full-size watch capture">
+<button type="button" class="close" aria-label="Close image">×</button>
+<img id="large" alt="">
+<p id="caption"></p>
+</dialog>
+</body>
+</html>
