@@ -2,13 +2,13 @@
 
 ## On your iPhone
 
-Fieldpin Watch Tools needs iOS 17 or later. The [App Store listing](https://apps.apple.com/app/id6852918972) will open at release. For beta access, open your invitation on the iPhone and tap **View in TestFlight**, then **Install**.
+Fieldpin Watch Tools needs iOS 17 or later. The [App Store listing](https://apps.apple.com/app/id6852918972) will open at release. Open the [iPhone download page](https://bradleyseanf.github.io/fieldpin-ios/support/#iphone) on your phone. If you’re joining the beta, tap **View in TestFlight**, then **Install**.
 
 Add your watch in [Garmin Connect](https://apps.apple.com/app/id583446403) and sync once.
 
 ## On your watch
 
-Choose only the downloads you want. Open each listing in Connect IQ, tap **Install** when available, then sync in Garmin Connect. Garmin review is complete; check the listing for availability on your watch. Wayloom and Wayloom Workout are independent: installing one does not install the other.
+Choose only the downloads you want. Open each listing in Connect IQ, tap **Install** when available, then sync in Garmin Connect. Check each listing for watch compatibility. Wayloom and Wayloom Workout install separately.
 
 | Connect IQ | What it does |
 | --- | --- |

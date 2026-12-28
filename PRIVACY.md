@@ -14,6 +14,8 @@ Your watch choice, camera preferences and Home Assistant connection use the iPho
 
 **Use my area** and **Update my area** request a location while you use Fieldpin. Your phone downloads public tiles directly from [OpenFreeMap](https://openfreemap.org/). The provider receives your IP address, an app identifier and tile coordinates that reveal the approximate area. Fieldpin sends the provider no precise GPS fix, live trail, imported route or watch identity.
 
+[OpenFreeMap’s privacy policy](https://openfreemap.org/privacy/) explains its log retention. Normal access logs omit IP addresses and map URLs. If a download fails, error logs can contain both the requested map URL and your IP address for seven days. Security incident logs may include IP addresses for up to 30 days. Apple’s privacy label accounts for this possible link between network information, approximate area and diagnostics.
+
 **Automatic map sync** starts off. If you enable it for your chosen watch, Fieldpin checks the area when you open Maps. With Always location permission, Precise Location and Background App Refresh, the phone can also wake Fieldpin near the edge of the saved area to make the same tile requests. Fieldpin monitors one boundary and uses low-power significant-movement events to recover missed boundary wakes. A recent, sufficiently accurate fix is required for each download; movement events are not stored or sent as a trail. It keeps only the current area. Switch sync off in **Maps** to stop automatic checks and downloads. Forgetting or changing watches also ends this permission in Fieldpin.
 
 **Workout map** sends your saved area to the separately installed Wayloom Workout field on the selected watch when that screen is visible. This choice is stored in this iPhone’s Keychain. It starts off for new setups. If this watch already confirmed a saved workout map in an earlier version, Fieldpin keeps sharing enabled. Turning it off stops future transfers and leaves the existing watch copy in place. It never enables background location.
@@ -44,4 +46,4 @@ Opening Buy me a coffee checks for a one-time tip in Apple’s App Store. If ava
 
 ## Contact
 
-External links and services have their own privacy policies. Updates to this policy appear here with their effective date. [Contact the maintainer](https://github.com/bradleyseanf/fieldpin-ios/issues/new) without sharing private details in public issues. Use a [private security report](https://github.com/bradleyseanf/fieldpin-ios/security/advisories/new) for sensitive software concerns.
+External links and services have their own privacy policies. Updates to this policy appear here with their effective date. Email [Fieldpin support](https://bradleyseanf.github.io/fieldpin-ios/privacy/#contact) for privacy questions. Please omit sign-in details and exact locations. Use a [private security report](https://github.com/bradleyseanf/fieldpin-ios/security/advisories/new) for sensitive software concerns.

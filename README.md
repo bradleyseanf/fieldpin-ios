@@ -2,13 +2,13 @@
 
 Save streets for a walk, frame a photo from your wrist or dim the lights. Fieldpin connects your iPhone to the Garmin watch you already wear.
 
-**[Fieldpin Watch Tools on the App Store](https://apps.apple.com/app/id6852918972)** &nbsp; [Find your watch](https://bradleyseanf.github.io/fieldpin-ios/watches/)
+**[Get Fieldpin for iPhone](https://bradleyseanf.github.io/fieldpin-ios/support/#iphone)** &nbsp; [Find your watch](https://bradleyseanf.github.io/fieldpin-ios/watches/)
 
-Fieldpin is in TestFlight; its App Store release is separate. The Garmin apps passed review. Check each Connect IQ listing for availability on your watch.
+The five watch downloads are available on Connect IQ. The [App Store listing](https://apps.apple.com/app/id6852918972) opens on release.
 
 ## Pair once
 
-Add your watch in [Garmin Connect](https://apps.apple.com/app/id583446403). In Fieldpin, tap **Choose watch** and confirm the watch you selected. Open **Watch** to choose the apps you want. Wayloom and Wayloom Workout are separate Connect IQ installs: one is a standalone map, the other adds a screen to Garmin’s native Run or Walk. You can install either one or both. Each keeps its own saved map.
+Add your watch in [Garmin Connect](https://apps.apple.com/app/id583446403). In Fieldpin, tap **Choose watch** and confirm the watch you selected. Open **Watch** to choose the apps you want. Wayloom opens on its own. Wayloom Workout adds a map to Garmin’s Run or Walk activity. Install either or both. Each keeps its own saved map.
 
 | Connect IQ | First step |
 | --- | --- |
