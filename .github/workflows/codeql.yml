@@ -25,7 +25,8 @@ jobs:
             os: ubuntu-24.04
             mode: none
           - language: swift
-            os: macos-26
+            # Use the standard Intel pool for traced Swift analysis.
+            os: macos-26-intel
             mode: manual
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -38,6 +39,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Select supported Xcode 26 for Swift tracing
+        if: matrix.language == 'swift'
+        run: |
+          test -d /Applications/Xcode_26.6.app/Contents/Developer
+          echo 'DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer' >> "$GITHUB_ENV"
+          DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer xcodebuild -version
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: ${{ matrix.language }}
