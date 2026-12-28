@@ -1,4 +1,4 @@
-# Fieldpin 1.3.0 (build 14)
+# Fieldpin 1.3.0 (build 15)
 
 [Choose a watch](https://bradleyseanf.github.io/fieldpin-ios/watches/) or [install Fieldpin with Xcode](https://github.com/bradleyseanf/fieldpin-ios/blob/v1.3.0/docs/INSTALL.md). This GitHub release contains the iPhone source.
 

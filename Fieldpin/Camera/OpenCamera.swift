@@ -10,7 +10,7 @@ final class CameraLaunch: ObservableObject {
 /// An intentional foreground shortcut. It never takes a photo or starts recording.
 struct OpenFieldpinCamera: AppIntent {
     static let title: LocalizedStringResource = "Open remote camera"
-    static let description = IntentDescription("Open the iPhone viewfinder to use Stillcue on your Garmin watch.")
+    static let description = IntentDescription("Open the camera to frame a shot from your wrist.")
     static var openAppWhenRun: Bool { true }
     static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
     @available(iOS 26.0, *)

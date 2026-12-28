@@ -39,8 +39,35 @@ def versions():
     return fields
 
 
+def check_intent_strings(values):
+    # ITMS-90626 can reject a build after the upload itself succeeds.
+    require(values and all(not re.search(r"\biphone\b", v, re.IGNORECASE) for v in values),
+            "Check the camera shortcut text for device names (ITMS-90626).")
+
+
+def check_intent_metadata(bundle):
+    path = bundle / "Metadata.appintents/extract.actionsdata"
+    require(path.is_file(), "Camera shortcut metadata is missing.")
+    data = json.loads(path.read_bytes())
+
+    def strings(value):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                if key == "key" and isinstance(child, str):
+                    yield child
+                else:
+                    yield from strings(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from strings(child)
+
+    check_intent_strings(list(strings(data)))
+
+
 def source():
     settings = versions()
+    shortcut = (APP / "Camera/OpenCamera.swift").read_text()
+    check_intent_strings(re.findall(r'IntentDescription\(\s*"([^"]+)"', shortcut))
     info = read_plist(APP / "Info.plist")
     manifest = read_plist(APP / "PrivacyInfo.xcprivacy")
     require(not manifest["NSPrivacyTracking"] and not manifest["NSPrivacyTrackingDomains"], "Review tracking.")
@@ -65,6 +92,7 @@ def source():
 
 def bundle(path, settings):
     require(path.is_dir() and path.name == "Fieldpin.app", "Supply the built app.")
+    check_intent_metadata(path)
     info = read_plist(path / "Info.plist")
     require(info["CFBundleIdentifier"] == "com.bradleyseanf.fieldpin", "Unexpected application.")
     require(info["CFBundleShortVersionString"] == settings["MARKETING_VERSION"]
