@@ -3,15 +3,6 @@
 const byId = id => document.getElementById(id);
 const pages = [...document.querySelectorAll('main article')];
 const nav = document.querySelectorAll('nav a');
-const choice = byId('choice');
-
-function showDownloads() {
-  for (const panel of document.querySelectorAll('[data-download]')) {
-    panel.hidden = panel.dataset.download !== choice.value;
-    panel.querySelector('details').open = false;
-  }
-  byId('phone').hidden = choice.value === 'thermlet';
-}
 
 function showPage() {
   const page = pages.find(item => '#' + item.id === location.hash) || pages[0];
@@ -22,8 +13,6 @@ function showPage() {
     else link.removeAttribute('aria-current');
   }
   document.title = page.querySelector('h1').textContent + ' | Fieldpin for Garmin watches';
-  choice.value = page.id;
-  showDownloads();
 }
 
 function wireGallery(gallery) {
@@ -54,7 +43,7 @@ function wireGallery(gallery) {
   }
 }
 
-// Native links and inline installation instructions still work without JavaScript.
+// Store and setup links remain available without JavaScript.
 if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
   for (const dialog of document.querySelectorAll('dialog')) {
     dialog.close();
@@ -71,10 +60,6 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
   for (const trigger of document.querySelectorAll('[data-dialog]')) {
     trigger.hidden = false;
     trigger.addEventListener('click', () => {
-      if (trigger.dataset.dialog === 'install') {
-        choice.value = pages.find(item => !item.hidden).id;
-        showDownloads();
-      }
       const dialog = byId(trigger.dataset.dialog);
       dialog.showModal();
       dialog.scrollTop = 0;
@@ -92,9 +77,6 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.show
     });
   }
   for (const gallery of document.querySelectorAll('.gallery')) wireGallery(gallery);
-  for (const fallback of document.querySelectorAll('.fallback')) fallback.hidden = true;
-  choice.parentElement.hidden = false;
-  choice.addEventListener('change', showDownloads);
   window.addEventListener('hashchange', () => {
     const focusHeading = document.activeElement?.classList.contains('related');
     showPage();

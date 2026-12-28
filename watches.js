@@ -32,13 +32,13 @@ function matchWatches() {
     for (const icon of item.querySelectorAll('[data-icon]')) {
       icon.hidden = Boolean(app && icon.dataset.icon !== app);
     }
-    for (const file of item.querySelectorAll('[data-app]')) {
-      file.hidden = Boolean(app && file.dataset.app !== app);
+    for (const link of item.querySelectorAll('[data-app]')) {
+      link.hidden = Boolean(app && link.dataset.app !== app);
     }
   }
   if (count === 1) only.open = true;
   get('watch-empty').hidden = count > 0;
-  get('watch-count').textContent = count + (count === 1 ? ' watch profile' : ' watch profiles');
+  get('watch-count').textContent = count + (count === 1 ? ' match' : ' matches');
   clear.hidden = !query.value && !filter.value;
 }
 
