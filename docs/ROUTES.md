@@ -22,7 +22,13 @@ Background updates can be delayed. Open **Maps** after a trip to check. Open Way
 
 ## During a Garmin workout
 
-Use [Wayloom Workout](https://github.com/bradleyseanf/garmin-wayloom/blob/main/docs/MAPS.md#during-a-garmin-activity) to put a map on one data screen inside Garmin’s Run or Walk activity. This optional field stores its own map. Show that screen once near Fieldpin so it can save a copy. Garmin handles workout recording and any configured Strava sync.
+1. In Fieldpin, open **Watch → Wayloom** or **Maps** and turn on **Workout map**. Save streets with **Use my area**.
+2. Install [Wayloom Workout in Connect IQ](https://apps.garmin.com/apps/743b9615-a5d4-4a7c-8662-09d160ec1c02). Choose Run or Walk if Garmin asks, then sync in Garmin Connect.
+3. Open the map screen in your activity near your iPhone. Keep the field visible until Fieldpin says **Map synced**. Your saved streets now work offline.
+
+If the screen is missing, open the activity settings on your watch. Under **Data Screens**, add a one-field screen. Tap its field and choose **Connect IQ Fields → Wayloom Workout**. Repeat for each activity you want.
+
+Garmin records the activity and handles any Strava connection. Workout map shares streets with that field. **Automatic map sync** separately controls when the phone updates the area. Turning off Workout map stops future transfers and leaves the last copy on your watch.
 
 ## Map data
 

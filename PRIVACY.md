@@ -1,6 +1,6 @@
 # Fieldpin privacy policy
 
-Effective 27 December 2026
+Effective 28 December 2026
 
 Fieldpin uses no publisher account, relay, tracking, advertising or analytics service. The developer receives no photos, routes, thermometer history, access credentials or Home Assistant state through Fieldpin. No personal data is sold. You choose which services to use.
 
@@ -15,6 +15,8 @@ Your watch choice, camera preferences and Home Assistant connection use the iPho
 **Use my area** and **Update my area** request a location while you use Fieldpin. Your phone downloads public tiles directly from [OpenFreeMap](https://openfreemap.org/). The provider receives your IP address, an app identifier and tile coordinates that reveal the approximate area. Fieldpin sends the provider no precise GPS fix, live trail, imported route or watch identity.
 
 **Automatic map sync** starts off. If you enable it for your chosen watch, Fieldpin checks the area when you open Maps. With Always location permission, Precise Location and Background App Refresh, the phone can also wake Fieldpin near the edge of the saved area to make the same tile requests. Fieldpin monitors one boundary and uses a single location reading for each check. It keeps only the current area. Switch sync off in **Maps** to stop automatic checks and downloads. Forgetting or changing watches also ends this permission in Fieldpin.
+
+**Workout map** sends your saved area to the Wayloom Workout field on the selected watch when that screen is visible. This choice is stored in this iPhone’s Keychain. It starts off for new setups. If this watch already confirmed a saved workout map in an earlier version, Fieldpin keeps sharing enabled. Turning it off stops future transfers and leaves the existing watch copy in place. It never enables background location.
 
 With permission, opening Maps can refresh the selected watch’s starting point once. Tapping the target on Wayloom while waiting for GPS can also request a refresh with Maps open. This iPhone estimate is rounded to a 50 m grid, stays in memory and expires after two minutes. The estimate itself needs no network request. Automatic map sync can independently refresh the area. The watch uses its own GPS for tracking. The standalone Wayloom trail ends when you exit. If you use the optional workout field, Garmin controls activity recording and any sharing you enabled in Garmin Connect.
 
@@ -38,7 +40,7 @@ Choose **Remove connection** to delete the local connection and favorites. Field
 
 ## Optional tips
 
-Opening About checks for a one-time tip in Apple’s App Store. If available, the price is supplied by Apple. Payment and purchase history stay with Apple. Fieldpin verifies the transaction on the device and keeps no separate purchase history. A tip unlocks no features.
+Opening Buy me a coffee checks for a one-time tip in Apple’s App Store. If available, the price is supplied by Apple. Payment and purchase history stay with Apple. Fieldpin verifies the transaction on the device and keeps no separate purchase history. A tip unlocks no features.
 
 ## Contact
 

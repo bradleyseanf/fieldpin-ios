@@ -7,6 +7,7 @@ struct MapsPage: View {
     @ObservedObject var link: WatchLink
     @Binding var tab: AppTab
     @State private var plans = false
+    @State private var workout = false
     @State private var about = false
     @State private var removing = false
     @State private var inspecting = false
@@ -26,6 +27,8 @@ struct MapsPage: View {
                         Button { model.useMyArea() } label: { Label("Update my area", systemImage: "location") }
                             .disabled(model.busy || !model.jobs.isEmpty)
                     }
+                    Button { workout = true } label: { Label("Workout map", systemImage: "figure.run") }
+                        .accessibilityIdentifier("maps.workout")
                     Button { plans = true } label: { Label("Planned routes", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
                     Button { about = true } label: { Label("Using maps", systemImage: "info.circle") }
                     if model.map != nil {
@@ -53,6 +56,25 @@ struct MapsPage: View {
         .foregroundStyle(Color.ink)
         .background(Color.paper.ignoresSafeArea())
         .sheet(isPresented: $about) { MapHelp() }
+        .sheet(isPresented: $workout) {
+            NavigationStack {
+                List {
+                    WorkoutMap(model: model, link: link) { target in
+                        workout = false
+                        tab = target
+                    }
+                }
+                .scrollContentBackground(.hidden).background(Color.paper)
+                .alert("Workout map", isPresented: Binding(get: { model.problem != nil },
+                                                          set: { if !$0 { model.problem = nil } })) {
+                    Button("OK") { model.problem = nil }
+                } message: { Text(model.problem ?? "") }
+                .navigationTitle("Wayloom Workout").navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { workout = false }
+                } }
+            }.tint(.pine).presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $plans, onDismiss: { routes.stop() }) {
             NavigationStack {
                 RoutesPage(routes: routes, link: link, tab: $tab)
@@ -63,7 +85,7 @@ struct MapsPage: View {
         .fullScreenCover(isPresented: $inspecting) {
             if let area = model.map { MapInspector(map: area, width: width) }
         }
-        .alert("Map unavailable", isPresented: Binding(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
+        .alert("Map unavailable", isPresented: Binding(get: { !workout && model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
             if model.needsSettings {
                 Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
             } else if model.retryDownload {
@@ -91,19 +113,28 @@ struct MapsPage: View {
         }
     }
 
+    private var hasWorkoutMap: Bool {
+        model.installed(.wayrun) && link.installed[Peer.wayrun.id] != false
+    }
+
     private var heading: String {
-        if !model.jobs.isEmpty { return "Sending map" }
+        if model.jobs[.wayloom] != nil { return "Sending map" }
         if model.installed(.wayloom) { return "On your watch" }
+        if hasWorkoutMap { return "Workout map ready" }
         return "Your area"
     }
 
     private var instruction: String {
-        if !model.jobs.isEmpty { return "Keep your watch nearby." }
+        if model.jobs[.wayloom] != nil { return "Keep your watch nearby." }
         if link.model == nil { return "Pair your watch to use this map offline." }
         if !model.authorized { return "Send this map to your selected watch." }
         if model.installed(.wayloom) {
             if model.map?.supportsNames == false { return "Update once to add street and trail names." }
             return "A blue dot means GPS is ready."
+        }
+        if hasWorkoutMap { return "Use the map screen in Run or Walk." }
+        if model.workoutSync && link.installed[Peer.wayloom.id] == false {
+            return "Your area is saved on this iPhone."
         }
         if !link.connected { return "Saved here. Open Wayloom when your watch reconnects." }
         return "Open Wayloom on your watch to finish syncing."
@@ -155,17 +186,22 @@ struct MapsPage: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if model.busy { downloadProgress }
-                    else if let job = model.jobs[.wayloom] ?? model.jobs[.wayrun] {
+                    else if let job = model.jobs[.wayloom] {
                         ProgressView(value: Double(job.sent), total: Double(job.count))
                             .accessibilityLabel("Progress sending your map")
                     } else if link.model == nil {
                         Button("Set up watch") { tab = .watch }.buttonStyle(StrongAction())
                     } else if !model.authorized {
                         Button("Send to watch") { model.send() }.buttonStyle(StrongAction())
-                    } else if !model.installed(.wayloom) && link.connected {
+                    } else if link.connected && link.installed[Peer.wayloom.id] == false && !model.workoutSync {
+                        Link("View Wayloom in Connect IQ", destination: WatchProduct.wayloom.listing)
+                            .buttonStyle(StrongAction())
+                    } else if !model.installed(.wayloom) && link.connected &&
+                                (!model.workoutSync || link.installed[Peer.wayloom.id] == true) {
                         Button("Open Wayloom") { model.send() }.buttonStyle(StrongAction())
                     } else {
                         Button("Update my area") { model.useMyArea() }.buttonStyle(StrongAction())
+                            .disabled(!model.jobs.isEmpty)
                     }
                     if let date = model.date {
                         HStack {
@@ -174,7 +210,10 @@ struct MapsPage: View {
                             Text(date, format: .dateTime.month(.abbreviated).day().year())
                         }.font(.footnote).foregroundStyle(Color.quietInk)
                     }
-                    if model.authorized { automaticSync }
+                    if model.authorized {
+                        automaticSync
+                        WorkoutMap(model: model, link: link) { tab = $0 }
+                    }
                     Button { about = true } label: { MapAttribution() }.buttonStyle(.plain)
                 }
                 .padding(.horizontal, 22).padding(.top, 12).padding(.bottom, 32)
@@ -200,7 +239,7 @@ private struct MapHelp: View {
                 Section {
                     Text("Tap Use my area and open Wayloom on your watch. The map transfers automatically. Once saved, you can leave your phone behind.")
                     Text("Automatic map sync is off by default. Turn it on to replace this area as you travel. With Always access, iOS can wake Fieldpin near the edge. Otherwise, open Maps to check.")
-                    Text("To see streets inside a Garmin activity, add the optional Wayloom Workout data field. Open its screen once near Fieldpin.")
+                    Text("Turn on Workout map to sync streets with Wayloom Workout. Keep the map screen visible on your watch during the transfer.")
                 } header: { Text("Before heading out").foregroundStyle(Color.quietInk) }
                 Section {
                     Text("The blue dot shows your GPS position. A green line traces your walk until you exit. Drag to look around. Tap the target to return.")

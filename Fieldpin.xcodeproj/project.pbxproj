@@ -32,7 +32,9 @@
 		8B78E3A3621F95773A712F4F /* Gabarito.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 57F929895155968941BB1709 /* Gabarito.ttf */; };
 		8E47B24AA2E5B4AEE5AC1C02 /* RouteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 587AE524AE94AF1BD480ABBE /* RouteModel.swift */; };
 		92C1F2C3481B686D964BE3D6 /* WatchApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = C671E5D5B7B7182B9CE0703B /* WatchApps.swift */; };
+		995CBD4D3D82D5CB07A70734 /* Gabarito.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 57F929895155968941BB1709 /* Gabarito.ttf */; };
 		A09A69B1734505DA5F4BD2FB /* CoffeeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E57A7BB2C95FAC45E2306ECC /* CoffeeTests.swift */; };
+		B3C6E883866A042C129F8F50 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A00C1BF0264D274E7CC32F7 /* Assets.xcassets */; };
 		BDB20E8210A264B6E82AADE2 /* FieldpinKit in Frameworks */ = {isa = PBXBuildFile; productRef = A5142FDE158092769E9CDABA /* FieldpinKit */; };
 		BE2E0FB667A37B151CAEA762 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7A00C1BF0264D274E7CC32F7 /* Assets.xcassets */; };
 		C3112EABCEE1448CCE114441 /* Viewfinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F223AEBDB5EE523C851B534A /* Viewfinder.swift */; };
@@ -41,6 +43,7 @@
 		C6426E14F7C76199E0A111C8 /* Dashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABEBB41C1F9C3B77C8A2EAA2 /* Dashboard.swift */; };
 		D74C3CA93127D09495136BF3 /* Coffee.storekit in Resources */ = {isa = PBXBuildFile; fileRef = EA0990CCE4FF136A5C1CDB3C /* Coffee.storekit */; };
 		DE6D5066A6E0DDBDCD1D313F /* PrivateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A01B18631031B0CBDA23B7 /* PrivateStore.swift */; };
+		EAC8F84E4BC76E47902C8BD4 /* WorkoutMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9498A0A8CB25111CE0D79F0 /* WorkoutMap.swift */; };
 		EBA1D9F82D9336CA9339584A /* ConnectIQ in Frameworks */ = {isa = PBXBuildFile; productRef = 51D8038D859E4F350727C8DB /* ConnectIQ */; };
 		F610E1F9E6D304485F4E8A8D /* CaptureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F92C295E7B94F9D9F98B2423 /* CaptureEngine.swift */; };
 		F891FF1CB6C6575ABF05D7AD /* FinderLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BE3ABFE4FB6B7EACF15FEEB /* FinderLink.swift */; };
@@ -99,6 +102,7 @@
 		C4D6ECABEA6583806CDFBB9A /* Kit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Kit; path = Kit; sourceTree = SOURCE_ROOT; };
 		C671E5D5B7B7182B9CE0703B /* WatchApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchApps.swift; sourceTree = "<group>"; };
 		E57A7BB2C95FAC45E2306ECC /* CoffeeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoffeeTests.swift; sourceTree = "<group>"; };
+		E9498A0A8CB25111CE0D79F0 /* WorkoutMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutMap.swift; sourceTree = "<group>"; };
 		EA0990CCE4FF136A5C1CDB3C /* Coffee.storekit */ = {isa = PBXFileReference; path = Coffee.storekit; sourceTree = "<group>"; };
 		F14940B116BA90063F2322C0 /* Fieldpin.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Fieldpin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F223AEBDB5EE523C851B534A /* Viewfinder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Viewfinder.swift; sourceTree = "<group>"; };
@@ -248,6 +252,7 @@
 				12FDE5C04523EFB15B23833D /* RouteMap.swift */,
 				587AE524AE94AF1BD480ABBE /* RouteModel.swift */,
 				A09E4E848B6FD3AED077E216 /* RoutesPage.swift */,
+				E9498A0A8CB25111CE0D79F0 /* WorkoutMap.swift */,
 			);
 			path = Routes;
 			sourceTree = "<group>";
@@ -335,6 +340,7 @@
 			buildConfigurationList = B031EDBA98791776F1DCE8B4 /* Build configuration list for PBXNativeTarget "FieldpinCoffeeHost" */;
 			buildPhases = (
 				1B6E32F83CB90621BBE3562B /* Sources */,
+				891639536FF3D6740D81E564 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -408,6 +414,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		891639536FF3D6740D81E564 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B3C6E883866A042C129F8F50 /* Assets.xcassets in Resources */,
+				995CBD4D3D82D5CB07A70734 /* Gabarito.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C5E1E6D112E011EF8B54AF8F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -474,6 +489,7 @@
 				07D7CBCA4614F75CFFE2BE64 /* WatchLink.swift in Sources */,
 				89B2462089A495348E019231 /* WatchPage.swift in Sources */,
 				C57CC196F209CE35E1412C2E /* WatchRadio.m in Sources */,
+				EAC8F84E4BC76E47902C8BD4 /* WorkoutMap.swift in Sources */,
 				4C0B7D82F59CAB7744BD86A4 /* ZoomDial.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -633,11 +649,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				FIELDPIN_BUILD_DATE = "2026-12-28";
 				INFOPLIST_FILE = Fieldpin/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.3.1;
 				OTHER_LDFLAGS = "$(inherited) -ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin;
 				PRODUCT_NAME = Fieldpin;
@@ -652,11 +668,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				FIELDPIN_BUILD_DATE = "2026-12-28";
 				INFOPLIST_FILE = Fieldpin/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.3.0;
+				MARKETING_VERSION = 1.3.1;
 				OTHER_LDFLAGS = "$(inherited) -ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.bradleyseanf.fieldpin;
 				PRODUCT_NAME = Fieldpin;

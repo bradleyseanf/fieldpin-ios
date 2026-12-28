@@ -12,7 +12,7 @@ Use an iPhone with a current Garmin Connect installation and test both Venu 4 si
 | Privacy | Deny each permission, then restore it. Verify that the UI remains usable. No camera access after leaving the viewfinder. |
 | Wayloom | Download a public area, interrupt and resume the transfer, get a fresh outdoor fix, disconnect the phone and exit the map with Back. |
 | Maps on the move | Check a street, a trail and an ambiguous intersection. Pan away and recenter. Test an upgrade from a nameless area. Check opt-in, foreground-only updates, a real boundary crossing, a locked phone, switching watches and opting out. |
-| Wayloom Workout | Open the one-field data screen during an activity. Confirm the field receives its own map and Garmin records only one activity. |
+| Wayloom Workout | Turn on Workout map. Show the one-field screen in an activity. Check the sync confirmation and verify Garmin records only one activity. Turn the switch off, replace the area and confirm the field keeps its old map. |
 | Stillcue | Test selfie, rear lens, the dial, local tap focus, timer, shutter, Photos, silent video and microphone. Check live view after slow delivery, stop, reconnect and lock. |
 | Roomtap | Use a separate safe test system. Verify sign-in, cancellation, a dimmer, color selection, a delayed light response, lost connectivity, token renewal and sign-out. |
 | Accessibility | Check VoiceOver, larger Dynamic Type, high contrast, Reduce Motion, and light and dark appearance. |
@@ -24,7 +24,7 @@ The free app works without a product in App Store Connect. [Test and prepare the
 ## Apple distribution
 
 1. Confirm that the intended Apple Developer Program team is active in Xcode. Use that team for a Release archive. Keep private keys and profiles on the signing machine.
-2. When Garmin issues public listing IDs, put confirmed IDs in the `WatchStoreIDs` dictionary in the built app’s Info.plist, keyed by lowercase manifest UUID. Until then Fieldpin shows the GitHub installation instructions.
+2. Check that each Connect IQ link opens its intended public listing for a signed-out user. The submitted store IDs in the app differ from the watch manifest IDs. Release verification checks both the source and built Info.plist. Recheck the encryption declaration if any dependency or networking practice changes.
 3. Verify the archive, [third-party SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/) and combined privacy report. Review permission descriptions, Home Assistant network access, the area request, device-side focus, keychain use, map credits and photo storage against [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/).
 4. Check app name availability, support and privacy URLs, age rating, export compliance and distribution territories in App Store Connect. Provide genuine, current screenshots. Keep any device details and household or location data out of them.
 5. In App Review notes, explain the watch pairing steps, external hardware and Bluetooth background mode. Apple needs [access to account-based and hardware-dependent features](https://developer.apple.com/app-store/review/guidelines/). Arrange isolated reviewer access or agree on a review method with Apple. Keep credentials out of the repository and public metadata.

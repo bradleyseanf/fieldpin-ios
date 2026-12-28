@@ -1,4 +1,7 @@
 import StoreKit
+import SwiftUI
+import UIKit
+import CoreText
 import StoreKitTest
 import XCTest
 
@@ -30,7 +33,7 @@ final class CoffeeTests: XCTestCase {
         let product = try XCTUnwrap(offer)
         XCTAssertEqual(product.id, "com.bradleyseanf.fieldpin.coffee")
         XCTAssertEqual(product.type, .consumable)
-        XCTAssertEqual(product.price, Decimal(string: "2.99"))
+        XCTAssertEqual(product.price, Decimal(string: "4.99"))
         XCTAssertFalse(product.displayPrice.isEmpty)
         return product
     }
@@ -42,6 +45,37 @@ final class CoffeeTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(40))
         }
         XCTAssertEqual(tip.status, status, file: file, line: line)
+    }
+
+    func testCoffeeScreenWithLocalStorefront() async throws {
+        let session = try await startSession()
+        let item = try await product()
+        let font = try XCTUnwrap(Bundle.main.url(forResource: "Gabarito", withExtension: "ttf"))
+        CTFontManagerRegisterFontsForURL(font as CFURL, .process, nil)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let prior = scene.windows.first(where: { $0.isKeyWindow })
+        let window = UIWindow(windowScene: scene)
+        let tip = CoffeeTip(transactions: nil)
+        let screen = NavigationStack(path: .constant(["support"])) {
+            Color.paper.navigationTitle("About Fieldpin")
+                .navigationDestination(for: String.self) { _ in CoffeeSupport() }
+        }.environmentObject(tip).tint(.pine)
+        window.rootViewController = UIHostingController(rootView: screen)
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true; prior?.makeKeyAndVisible() }
+        // Let the actual support screen load the local product and settle.
+        try await Task.sleep(for: .seconds(3))
+        let renderer = UIGraphicsImageRenderer(bounds: window.bounds)
+        let capture = renderer.image { _ in
+            XCTAssertTrue(window.drawHierarchy(in: window.bounds, afterScreenUpdates: true))
+        }
+        let attachment = XCTAttachment(image: capture, quality: .original)
+        attachment.name = "Coffee storefront"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertEqual(item.displayName, "Buy me a coffee")
+        XCTAssertTrue(session.allTransactions().isEmpty)
+        XCTAssertEqual(tip.status, .ready)
     }
 
     func testOnePurchaseForRepeatedTapsAndRefund() async throws {

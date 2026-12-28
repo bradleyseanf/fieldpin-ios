@@ -1,11 +1,7 @@
 import SwiftUI
-import StoreKit
 
 struct Guide: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var phase
-    @EnvironmentObject private var coffee: CoffeeTip
-    @State private var tip: Product?
     private var version: String { info("CFBundleShortVersionString") }
     private var build: String { info("CFBundleVersion") }
     private var date: String { info("FieldpinBuildDate") }
@@ -31,6 +27,15 @@ struct Guide: View {
                     LabeledContent("Build date") { Text(date).foregroundStyle(Color.quietInk) }
                 }
                 Section {
+                    NavigationLink {
+                        CoffeeSupport()
+                    } label: {
+                        Label("Buy me a coffee", systemImage: "cup.and.saucer.fill")
+                            .frame(minHeight: 44)
+                    }
+                    .accessibilityIdentifier("guide.coffee")
+                }
+                Section {
                     Text("No Fieldpin account or analytics. Watch pairing and Home Assistant access stay in this iPhone’s Keychain.")
                     Text("At sign-in, Home Assistant checks Fieldpin’s public app address on GitHub. You sign in on your server.")
                     Text("OpenFreeMap sees your rough area and IP address on map downloads. Automatic map sync is optional. Your live trail stays on your watch.")
@@ -52,18 +57,11 @@ struct Guide: View {
                         }.navigationTitle("Credits and licenses").navigationBarTitleDisplayMode(.inline)
                     }
                 }
-                if let tip { CoffeeTipSection(product: tip) }
             }
             .scrollContentBackground(.hidden).background(Color.paper)
             .navigationTitle("About Fieldpin").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.accessibilityIdentifier("guide.done") } }
         }.tint(.pine)
-        .task(id: phase) {
-            guard phase == .active else { return }
-            let offer = await CoffeeTip.product()
-            if !Task.isCancelled { tip = offer }
-        }
-        .onDisappear { coffee.dismissFeedback() }
     }
 }
 
@@ -86,31 +84,43 @@ struct InstallGuide: View {
 }
 
 private struct InstallContent: View {
+    private func storeRow(_ app: WatchProduct) -> some View {
+        Link(destination: app.listing) {
+            HStack(spacing: 14) {
+                Image(app.image).resizable().scaledToFit().frame(width: 38, height: 38)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(app.name).font(.sign(18, style: .headline)).foregroundStyle(Color.ink)
+                    Text(app.subtitle).font(.subheadline).foregroundStyle(Color.quietInk)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "arrow.up.right").font(.subheadline.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(app.name + ", " + app.subtitle)
+        .accessibilityHint("Opens the Connect IQ listing")
+        .accessibilityIdentifier("guide.store." + app.key)
+    }
+
     var body: some View {
         List {
             Section {
-                if WatchProduct.primary.contains(where: { $0.listing == nil }) {
-                    Text("Choose your watch model for the right file and USB instructions.")
-                }
-                ForEach(WatchProduct.primary) { item in
-                    Link(destination: item.listing ?? item.download) {
-                        HStack {
-                            Image(item.image).resizable().scaledToFit().frame(width: 34, height: 34)
-                            Text(item.name)
-                            Spacer()
-                            Image(systemName: "arrow.up.right")
-                        }
-                    }
-                }
+                ForEach(WatchProduct.primary) { app in storeRow(app) }
+            } header: {
+                Text("Connect IQ").foregroundStyle(Color.quietInk)
+            } footer: {
+                Text("Choose an app, tap Install in Connect IQ, then sync your watch in Garmin Connect.")
             }
             Section {
-                Link("Wayloom Workout", destination: WatchProduct.workout.listing ?? WatchProduct.workout.download)
-                Text("Add this data field to see the map inside a Garmin activity.")
-            } header: { Text("Optional").foregroundStyle(Color.quietInk) }
-            Section {
-                Text("Add your watch in Garmin Connect, then choose it in Fieldpin. The Watch tab shows your saved connection.")
-                Text("Thermlet works by itself. Open Fieldpin to set up maps, your camera or home controls.")
-            } header: { Text("Connect once").foregroundStyle(Color.quietInk) }
+                storeRow(.workout)
+            } header: {
+                Text("During a workout").foregroundStyle(Color.quietInk)
+            } footer: {
+                Text("Add this field to a single-field screen in Run or Walk to see your map while recording.")
+            }
         }.navigationTitle("Install watch apps").navigationBarTitleDisplayMode(.inline)
     }
 }

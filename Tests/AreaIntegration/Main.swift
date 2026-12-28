@@ -320,7 +320,10 @@ import Foundation
             Manager.deliver()
             await until(NearbyMaps.pending[1] != nil)
             await resolve()
-            check(!model.automatic && Boundary.active == nil && keys.values[.areaSync] == nil, "new map silently opted in")
+            check(!model.automatic && !model.workoutSync && Boundary.active == nil &&
+                  keys.values[.areaSync] == nil && keys.values[.workoutSync] == nil,
+                  "new map silently opted in")
+            check(link.messages.map(\.0) == [.wayloom], "new map hinted an unselected field")
             check(files.protections.last == .complete, "default protection not restored")
             model.stopTransfers()
         case "protection":
@@ -480,7 +483,7 @@ import Foundation
             await until(NearbyMaps.pending[1] != nil)
             await resolve(nil)
             check(model.problem != nil && model.retryDownload && !model.needsSettings, "manual network error lacks retry")
-        default: fatalError("Unknown scenario")
+        default: try await workout()
         }
         print("PASS", scenario)
     }
@@ -497,9 +500,9 @@ import Foundation
         let record = try Fixture.load()
         check(record.area.origin.lonE6 == 30_000 && record.automatic == true && record.installed.isEmpty, "replacement metadata incorrect")
         check(model.automatic && Boundary.active?.longitude == 0.03 && !model.deferred, "new map did not rearm")
-        check(link.opens == 0 && link.messages.count == 2 && link.messages.allSatisfy {
-            $0.1["op"] as? String == "areaReady" && $0.1["pin"] == nil
-        }, "background sent a pin, launched the app or skipped a watch")
+        check(link.opens == 0 && link.messages.count == 1 && link.messages.allSatisfy {
+            $0.0 == .wayloom && $0.1["op"] as? String == "areaReady" && $0.1["pin"] == nil
+        }, "background sent a pin, launched the app or hinted an unselected field")
         old.exit()
         check(Manager.requests.count == 1, "retired boundary remained live")
     }

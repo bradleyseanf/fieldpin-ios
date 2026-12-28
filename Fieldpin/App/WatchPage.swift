@@ -3,6 +3,7 @@ import SwiftUI
 struct WatchPage: View {
     @ObservedObject var link: WatchLink
     @ObservedObject var home: HomeModel
+    @ObservedObject var maps: AreaModel
     @Binding var tab: AppTab
     var explore: (() -> Void)? = nil
     @Environment(\.openURL) private var openURL
@@ -65,7 +66,7 @@ struct WatchPage: View {
                     Section {
                         ForEach(WatchProduct.primary) { item in
                             WatchProductRow(product: item, installed: link.installed[item.id]) {
-                                if link.installed[item.id] == false, let url = item.listing { openURL(url) }
+                                if !item.hasWorkoutSettings && link.installed[item.id] == false { openURL(item.listing) }
                                 else { selected = item }
                             }
                         }
@@ -79,7 +80,7 @@ struct WatchPage: View {
                     Section {
                         Button { installing = true } label: {
                             Label("Install watch apps", systemImage: "arrow.down.circle")
-                        }
+                        }.accessibilityIdentifier("watch.install")
                         Button { info = true } label: {
                             Label("About Fieldpin", systemImage: "info.circle")
                         }
@@ -98,8 +99,7 @@ struct WatchPage: View {
         .sheet(isPresented: $info) { Guide() }
         .sheet(isPresented: $installing) { InstallGuide() }
         .sheet(item: $selected) { product in
-            WatchAppDetail(product: product, installed: link.installed[product.id],
-                           workoutInstalled: link.installed[WatchProduct.workout.id], tab: $tab)
+            WatchAppDetail(product: product, link: link, maps: maps, tab: $tab)
         }
         .confirmationDialog("Forget this watch?", isPresented: $removing, titleVisibility: .visible) {
             Button("Forget watch", role: .destructive) {

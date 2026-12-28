@@ -2,6 +2,14 @@
 
 Fieldpin is a SwiftUI app for iPhone on iOS 17 or later. Use a current Xcode with the iOS 26 SDK or later. The system supplies the tab bar and glass controls on supported versions. Older versions use standard materials. The Xcode project is checked in. XcodeGen 2.49.1 can regenerate it from `project.yml`.
 
+## Run your own build
+
+1. Download the [source ZIP](https://github.com/bradleyseanf/fieldpin-ios/archive/refs/heads/main.zip), unzip it and open `Fieldpin.xcodeproj`. Wait for Garmin’s SDK to resolve.
+2. Select the Fieldpin target. Under **Signing & Capabilities**, choose your team and a unique bundle identifier for your own build. Keep automatic signing on.
+3. Connect your iPhone, choose it as the run destination and press Run. Follow Apple’s [Developer Mode instructions](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) if prompted. If iOS asks for trust, confirm only your own developer under **Settings → General → VPN & Device Management**.
+
+A free [Personal Team](https://developer.apple.com/help/account/basics/about-your-developer-account/) needs a new build after seven days. The simulator download from GitHub Actions runs in Xcode’s Simulator.
+
 ## Run checks
 
 ```sh

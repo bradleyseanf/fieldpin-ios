@@ -78,7 +78,7 @@ struct AppShell: View {
     var body: some View {
         Group {
             if link.identity == nil && !exploring {
-                WatchPage(link: link, home: model.home, tab: $tab) {
+                WatchPage(link: link, home: model.home, maps: model.maps, tab: $tab) {
                     exploring = true
                     tab = .home
                 }
@@ -141,7 +141,7 @@ struct AppShell: View {
                 .tabItem { Label("Camera", systemImage: "camera") }.tag(AppTab.camera)
             HomePage(home: model.home, link: link, tab: $tab)
                 .tabItem { Label("Controls", systemImage: "switch.2") }.tag(AppTab.controls)
-            WatchPage(link: link, home: model.home, tab: $tab)
+            WatchPage(link: link, home: model.home, maps: model.maps, tab: $tab)
                 .tabItem { Label("Watch", systemImage: "applewatch") }.tag(AppTab.watch)
         }
     }

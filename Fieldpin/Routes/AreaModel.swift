@@ -12,6 +12,8 @@ private struct SavedArea: Codable {
     var installed: Set<String> = []
     // Existing files have no opt-in, even if iOS already allows location.
     var automatic: Bool?
+    // Only maps written before the separate Workout switch lack this flag.
+    var workout: Bool?
 
     private static var directory: URL {
         URL.applicationSupportDirectory.appending(component: "Nearby", directoryHint: .isDirectory)
@@ -88,6 +90,15 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     @Published private(set) var deferred = false
     var automatic: Bool { saved?.automatic == true && authorized }
 
+    // The selected watch can opt in before any map exists. Its consent
+    // never grants permission to share an area saved for another watch.
+    @Published private var workoutRecipient: Data?
+    private var retryWorkoutRead = false
+    private var retryWorkoutRevocation = false
+    var workoutSync: Bool {
+        guard let identity = link?.identity else { return false }
+        return workoutRecipient == identity
+    }
 
     var map: NearbyArea? { saved?.area }
     var date: Date? { saved?.date }
@@ -98,7 +109,7 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     }
 
     func installed(_ peer: Peer) -> Bool {
-        authorized && saved?.installed.contains(peer.rawValue) == true
+        authorized && (peer != .wayrun || workoutSync) && saved?.installed.contains(peer.rawValue) == true
     }
 
     func configure(_ link: WatchLink) {
@@ -134,19 +145,32 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
             waitingForUnlock = !UIApplication.shared.isProtectedDataAvailable
             if !waitingForUnlock { problem = "Couldn’t open the saved area. Download it again." }
         }
-        if !waitingForUnlock { synchronizeBoundary() }
+        if !waitingForUnlock {
+            restoreWorkout()
+            synchronizeBoundary()
+        }
     }
 
     func resume() {
+        if retryWorkoutRevocation { revokeWorkout() }
         if waitingForUnlock && UIApplication.shared.isProtectedDataAvailable {
             restore()
             notifyWatch(forcePrimary: true)
-        } else if !waitingForUnlock { synchronizeBoundary() }
+        } else if !waitingForUnlock {
+            if retryWorkoutRead && UIApplication.shared.isProtectedDataAvailable {
+                restoreWorkout()
+                notifyWorkout()
+            }
+            synchronizeBoundary()
+        }
     }
 
     func selectionChanged() {
         if let item = saved, item.recipient != nil, !authorized { forgetRecipient() }
-        else if !waitingForUnlock { synchronizeBoundary() }
+        else if !waitingForUnlock {
+            restoreWorkout()
+            synchronizeBoundary()
+        }
     }
 
     func showMap(_ visible: Bool) {
@@ -357,7 +381,8 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
                     self.cancel()
                     return
                 }
-                let item = SavedArea(area: area, date: Date(), recipient: intended, automatic: self.automatic)
+                let item = SavedArea(area: area, date: Date(), recipient: intended,
+                                     automatic: self.automatic, workout: self.workoutSync)
                 do { try item.write() } catch { throw AreaError.storage }
                 self.stopTransfers()
                 self.saved = item
@@ -393,6 +418,7 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
         if item.recipient != identity {
             setMarker(nil)
             item.automatic = false
+            item.workout = workoutSync
             item.recipient = identity
             item.installed = []
             do { try item.write() } catch { problem = AreaError.storage.localizedDescription; return }
@@ -404,11 +430,10 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
 
     func notifyWatch(open: Bool = false, forcePrimary: Bool = false) {
         guard authorized, let link, link.connected else { return }
-        let hint: [String: Any] = ["op": "areaReady", "t": Packet.now, "v": 1]
-        for peer in [Peer.wayloom, Peer.wayrun] where jobs[peer] == nil &&
-            (open || (forcePrimary && peer == .wayloom) || !installed(peer)) {
-            link.send(hint, to: peer, transient: true)
+        if jobs[.wayloom] == nil && (open || forcePrimary || !installed(.wayloom)) {
+            link.send(["op": "areaReady", "t": Packet.now, "v": 1], to: .wayloom, transient: true)
         }
+        if open || !installed(.wayrun) { notifyWorkout() }
         guard open else { return }
         openTask?.cancel()
         openTask = Task { [weak self] in
@@ -432,9 +457,11 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
         setMarker(nil)
         cancel()
         stopTransfers()
+        revokeWorkout()
         guard var area = saved else { return }
         try? PrivateStore.delete(.areaSync)
         area.automatic = false
+        area.workout = false
         area.recipient = nil
         area.installed = []
         saved = area
@@ -469,7 +496,8 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
             showMaps.send()
             refreshStart(explicit: true)
         }
-        guard peer == .wayloom || peer == .wayrun, let identity = link.identity,
+        guard peer == .wayloom || (peer == .wayrun && workoutSync),
+              let identity = link.identity, identity == self.link?.identity,
               var item = saved, item.recipient == identity else {
             link.send(idle, to: peer, transient: true)
             return
@@ -503,6 +531,95 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
             }
         }
         link.send(fields, to: peer, transient: true)
+    }
+}
+
+// A Workout field has its own storage and pulls its own copy. This
+// preference never starts a download, a location check or a watch app.
+extension AreaModel {
+    func notifyWorkout() {
+        guard workoutSync, authorized, jobs[.wayrun] == nil, let link, link.connected else { return }
+        link.send(["op": "areaReady", "t": Packet.now, "v": 1], to: .wayrun, transient: true)
+    }
+
+    func setWorkoutSync(_ enabled: Bool) {
+        guard let identity = link?.identity, enabled != workoutSync else { return }
+        needsSettings = false
+        retryDownload = false
+        if enabled {
+            guard !waitingForUnlock else {
+                problem = "Unlock your iPhone to enable Workout map sync."
+                return
+            }
+            do {
+                try grantWorkout(identity, migrating: false)
+                notifyWorkout()
+            } catch {
+                problem = "Couldn’t enable Workout map sync. Unlock your iPhone and check storage."
+            }
+        } else {
+            revokeWorkout()
+            if authorized, var item = saved {
+                item.workout = false
+                item.installed.remove(Peer.wayrun.rawValue)
+                saved = item
+                // Revocation also invalidates the key, even if this file is locked.
+                try? item.write()
+            }
+        }
+    }
+
+    private func grantWorkout(_ identity: Data, migrating: Bool) throws {
+        try PrivateStore.save(identity, in: .workoutSync)
+        if authorized, var item = saved {
+            item.workout = true
+            if !migrating { item.installed.remove(Peer.wayrun.rawValue) }
+            do { try item.write() }
+            catch { revokeWorkout(); throw error }
+            saved = item
+        }
+        retryWorkoutRead = false
+        retryWorkoutRevocation = false
+        workoutRecipient = identity
+    }
+
+    private func revokeWorkout() {
+        workoutRecipient = nil
+        retryWorkoutRead = false
+        expiry.removeValue(forKey: .wayrun)?.cancel()
+        jobs[.wayrun] = nil
+        // A non-identity sentinel also prevents a stale pre-switch receipt
+        // from being migrated if the old area cannot be read during forget.
+        let legacy = saved?.workout == nil && saved?.installed.contains(Peer.wayrun.rawValue) == true
+        let deleted = (try? PrivateStore.delete(.workoutSync)) != nil
+        retryWorkoutRevocation = (!deleted || waitingForUnlock || legacy) &&
+            (try? PrivateStore.save(Data([0]), in: .workoutSync)) == nil
+        if retryWorkoutRevocation {
+            problem = "Workout map sync stopped. Unlock your iPhone to save the change before restarting."
+        }
+    }
+
+    private func restoreWorkout() {
+        workoutRecipient = nil
+        retryWorkoutRead = false
+        guard !retryWorkoutRevocation, let identity = link?.identity else { return }
+        do {
+            if let consent = try PrivateStore.load(.workoutSync) {
+                guard consent != Data([0]) else { return }
+                guard consent == identity, !authorized || saved?.workout == true else {
+                    revokeWorkout()
+                    return
+                }
+                workoutRecipient = identity
+            } else if authorized, let item = saved, item.workout == nil,
+                      item.installed.contains(Peer.wayrun.rawValue) {
+                // Only a completed field transfer for this map and watch
+                // can carry previous behavior forward on upgrade.
+                try grantWorkout(identity, migrating: true)
+            }
+        } catch {
+            retryWorkoutRead = true
+        }
     }
 }
 

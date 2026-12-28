@@ -24,11 +24,14 @@ enum Fixture {
         var recipient: Data?
         var installed: Set<String>
         var automatic: Bool?
+        var workout: Bool?
     }
-    static func store(_ enabled: Bool?, recipient: Data? = identity, age: TimeInterval = 3600) throws {
+    static func store(_ enabled: Bool?, recipient: Data? = identity, age: TimeInterval = 3600,
+                      fieldInstalled: Bool = false) throws {
         TestKeychain.current.values[.areaSync] = enabled == true ? recipient : nil
         let item = Record(area: map(), date: Date.now.addingTimeInterval(-age), recipient: recipient,
-                          installed: [Peer.wayloom.rawValue], automatic: enabled)
+                          installed: fieldInstalled ? [Peer.wayloom.rawValue, Peer.wayrun.rawValue] :
+                            [Peer.wayloom.rawValue], automatic: enabled)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try JSONEncoder().encode(item).write(to: file, options: .atomic)
     }
@@ -207,7 +210,7 @@ final class TestKeychain: @unchecked Sendable {
     var failRead = false, failSave = false, failDelete = false
 }
 enum PrivateStore {
-    enum Slot: String { case watch, home, handoff, camera, areaSync }
+    enum Slot: String { case watch, home, handoff, camera, areaSync, workoutSync }
     enum Failure: Error { case unavailable }
     static func load(_ slot: Slot) throws -> Data? {
         if TestKeychain.current.failRead { throw Failure.unavailable }

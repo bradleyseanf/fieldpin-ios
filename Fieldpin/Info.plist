@@ -9,6 +9,15 @@
     <key>CFBundleDevelopmentRegion</key><string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>FieldpinBuildDate</key><string>$(FIELDPIN_BUILD_DATE)</string>
+    <key>ITSAppUsesNonExemptEncryption</key><false/>
+    <key>WatchStoreIDs</key>
+    <dict>
+        <key>4b49239d-cb14-4af3-9b8d-53c1df0851e1</key><string>799e2635-d4a8-4829-9fa4-aff3f39fd952</string>
+        <key>615fdd93-5d2c-429d-a377-ec0290d24fef</key><string>743b9615-a5d4-4a7c-8662-09d160ec1c02</string>
+        <key>adc19f90-f7b6-4b38-ba62-9b2d98f397ef</key><string>6cdc0493-a0ca-4983-b8e7-6560962c509d</string>
+        <key>af492ae4-889a-4ff0-bc31-e5b83201d99b</key><string>01de8160-8d2b-46c3-bc3c-032e045e9646</string>
+        <key>f6acd6aa-7109-40ed-95d3-a8f639cad777</key><string>608603db-51bb-4feb-8157-151a5f462a45</string>
+    </dict>
     <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
     <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
     <key>CFBundleURLTypes</key>

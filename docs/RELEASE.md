@@ -1,13 +1,9 @@
-# Fieldpin 1.3.0 (build 15)
+# Fieldpin 1.3.1 (build 16)
 
-[Choose a watch](https://bradleyseanf.github.io/fieldpin-ios/watches/) or [install Fieldpin with Xcode](https://github.com/bradleyseanf/fieldpin-ios/blob/v1.3.0/docs/INSTALL.md). This GitHub release contains the iPhone source.
+[Fieldpin for iPhone](https://apps.apple.com/app/id6852918972) opens the official Connect IQ listings directly from Watch. Store links may be unavailable until release.
 
-## Watch setup
+In Maps or **Watch → Wayloom**, turn on **Workout map**. After adding [Wayloom Workout](https://apps.garmin.com/apps/743b9615-a5d4-4a7c-8662-09d160ec1c02) to Run or Walk, show that screen near your iPhone to sync streets. Fieldpin confirms when the map arrives.
 
-The Watch tab links to model-specific downloads and setup help. Look up the exact watch and case size before installing. Some models support only part of the collection.
+Find **Buy me a coffee** in **Watch → About Fieldpin**. All features are free. Apple handles optional tips where available.
 
-**Stillcue** adjusts the color viewfinder to the watch display and available memory. Keep Fieldpin Camera open. Detail and refresh speed vary with the watch and Bluetooth connection. Photos and video save on the iPhone.
-
-**Wayloom** and **Roomtap** now have button controls on supported watches. **Thermlet** works on its own. Choose **Check now** for a sensor reading or a dated sample, with recent Garmin weather shown separately when available.
-
-[Privacy](https://bradleyseanf.github.io/fieldpin-ios/privacy/) &nbsp; [Support](https://bradleyseanf.github.io/fieldpin-ios/support/)
+[Setup](https://bradleyseanf.github.io/fieldpin-ios/support/) &nbsp; [Watch compatibility](https://bradleyseanf.github.io/fieldpin-ios/watches/) &nbsp; [Privacy](https://bradleyseanf.github.io/fieldpin-ios/privacy/)

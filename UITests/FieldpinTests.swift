@@ -28,15 +28,28 @@ final class FieldpinTests: XCTestCase {
         tap(app.buttons["Help and privacy"])
         XCTAssertTrue(app.staticTexts["By Bradley Florence"].waitForExistence(timeout: 5))
         capture("About")
+        tap(app.buttons["guide.coffee"])
+        XCTAssertTrue(app.navigationBars["Support Fieldpin"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Buy me a coffee"].exists)
+        capture("Support")
+        // Duo presents Back in the system rail, outside the title bar.
+        let back = app.buttons["BackButton"]
+        tap(back.exists ? back : app.navigationBars["Support Fieldpin"].buttons.firstMatch)
         let policy = app.descendants(matching: .any)["guide.privacy"]
         for _ in 0..<3 where !policy.exists { app.swipeUp() }
         XCTAssertTrue(policy.waitForExistence(timeout: 5))
-        tap(app.buttons["Done"])
+        capture("Privacy")
+        // Scrolling the Duo sheet hides the title and Done until you scroll back.
+        if !app.buttons["guide.done"].isHittable { app.swipeDown() }
+        tap(app.buttons["guide.done"])
         tap(app.buttons["setup.explore"])
-        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["Home"].isSelected)
+        // TabView becomes a system toolbar on the compact Duo display.
+        let home = app.buttons["Home"]
+        XCTAssertTrue(home.waitForExistence(timeout: 5))
+        let destinations = app.tabBars.buttons["Home"].exists ? app.tabBars.buttons : app.toolbars.buttons
+        XCTAssertTrue(destinations["Home"].isSelected)
         capture("Dashboard")
-        tap(app.tabBars.buttons["Maps"])
+        tap(destinations["Maps"])
         XCTAssertTrue(app.buttons["Map options"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Reservoir loop"].exists)
         if app.buttons["Explore saved map"].exists {
@@ -52,6 +65,10 @@ final class FieldpinTests: XCTestCase {
             tap(app.buttons["Done"])
         }
         tap(app.buttons["Map options"])
+        tap(app.buttons["maps.workout"])
+        XCTAssertTrue(app.switches["area.workout"].waitForExistence(timeout: 4))
+        tap(app.buttons["Done"])
+        tap(app.buttons["Map options"])
         tap(app.buttons["Planned routes"])
         XCTAssertTrue(app.buttons["routes.import"].waitForExistence(timeout: 6))
         XCTAssertFalse(app.staticTexts["Reservoir loop"].exists)
@@ -60,7 +77,7 @@ final class FieldpinTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Using routes"].waitForExistence(timeout: 4))
         tap(app.buttons["routes.help.close"])
         tap(app.buttons["routes.close"])
-        tap(app.tabBars.buttons["Camera"])
+        tap(destinations["Camera"])
         XCTAssertTrue(app.buttons["camera.open"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["camera.pair"].exists)
         capture("Camera")
@@ -69,9 +86,9 @@ final class FieldpinTests: XCTestCase {
         XCTAssertTrue(app.switches["Video sound"].exists)
         capture("Options")
         tap(app.buttons["Done"])
-        tap(app.tabBars.buttons["Home"])
+        tap(destinations["Home"])
         tap(app.buttons["dashboard.controls"])
-        XCTAssertTrue(app.tabBars.buttons["Controls"].isSelected)
+        XCTAssertTrue(destinations["Controls"].isSelected)
         XCTAssertTrue(app.textFields["home.address"].waitForExistence(timeout: 5))
         let learn = app.descendants(matching: .any)["home.learn"]
         XCTAssertTrue(learn.waitForExistence(timeout: 3))
@@ -87,20 +104,43 @@ final class FieldpinTests: XCTestCase {
         tap(app.buttons["home.keyboard.done"])
         XCTAssertTrue(app.staticTexts["home.privacy"].exists)
         capture("Controls entry")
-        tap(app.tabBars.buttons["Home"])
-        tap(app.tabBars.buttons["Controls"])
+        tap(destinations["Home"])
+        tap(destinations["Controls"])
         XCTAssertTrue(app.textFields["home.address"].exists)
-        tap(app.tabBars.buttons["Watch"])
+        tap(destinations["Watch"])
         XCTAssertTrue(app.buttons["watch.choose"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["setup.explore"].exists)
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'watch.product.'")).count, 4)
         capture("Watch")
+        if !app.buttons["watch.install"].isHittable { app.swipeUp() }
+        tap(app.buttons["watch.install"])
+        XCTAssertTrue(app.navigationBars["Install watch apps"].waitForExistence(timeout: 5))
+        for key in ["wayloom", "stillcue", "roomtap", "thermlet", "workout"] {
+            let row = app.descendants(matching: .any)["guide.store." + key]
+            if !row.exists { app.swipeUp() }
+            XCTAssertTrue(row.waitForExistence(timeout: 4), key)
+            XCTAssertGreaterThanOrEqual(row.frame.height, 44)
+        }
+        let files = NSPredicate(format: "label CONTAINS[c] 'USB' OR label CONTAINS[c] '.zip' OR label CONTAINS[c] '.prg'")
+        XCTAssertFalse(app.staticTexts.matching(files).firstMatch.exists)
+        capture("Connect IQ")
+        if !app.buttons["Done"].isHittable { app.swipeDown() }
+        tap(app.buttons["Done"])
+        if !app.buttons["watch.product.wayloom"].isHittable { app.swipeDown() }
         tap(app.buttons["watch.product.wayloom"])
         XCTAssertTrue(app.navigationBars["Watch app"].waitForExistence(timeout: 4))
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Wayloom Workout'")).firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any)["watch.store.wayloom"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.switches["area.workout"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.switches["area.workout"].isEnabled)
         capture("Workout")
+        if !app.buttons["workout.help"].isHittable { app.swipeUp() }
+        tap(app.buttons["workout.help"])
+        XCTAssertTrue(app.descendants(matching: .any)["watch.store.workout"].waitForExistence(timeout: 4))
+        capture("Workout setup")
+        tap(app.buttons["workout.done"])
+        if !app.buttons["Open Maps"].isHittable { app.swipeDown() }
         tap(app.buttons["Open Maps"])
-        XCTAssertTrue(app.tabBars.buttons["Maps"].waitForExistence(timeout: 4))
-        XCTAssertTrue(app.tabBars.buttons["Maps"].isSelected)
+        XCTAssertTrue(destinations["Maps"].waitForExistence(timeout: 4))
+        XCTAssertTrue(destinations["Maps"].isSelected)
     }
 }

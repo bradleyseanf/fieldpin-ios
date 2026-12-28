@@ -154,6 +154,27 @@ extension Fixture {
             Location.deliver()
             await until(!Fixture.marker && Fake.rows.isEmpty)
             check(!model.busy && app.outstanding.isEmpty && NearbyMaps.requests == 0, "late fix survived opt-out")
+        case "workoutDuringRefresh":
+            try Fixture.store(true)
+            model.configure(link)
+            await until(Fake.streams == 1)
+            let old = Fake.id
+            model.setWorkoutSync(true)
+            await fence()
+            check(Fake.id == old && Fake.additions == 1 && Location.requests.isEmpty &&
+                  link.messages.map(\.0) == [.wayrun], "field toggle changed boundary or sent a primary hint")
+            Fake.send(.unsatisfied)
+            await until(Location.requests.count == 1)
+            Location.deliver()
+            await until(NearbyMaps.pending[1] != nil)
+            link.messages.removeAll()
+            model.setWorkoutSync(false)
+            check(model.automatic && model.busy && Fake.id == old, "field opt-out canceled automatic refresh")
+            NearbyMaps.finish()
+            await until(Fake.additions == 2 && !model.busy)
+            check(!model.workoutSync && model.automatic && Fixture.current == 30_000 &&
+                  link.messages.map(\.0) == [.wayloom] && link.opens == 0 && app.outstanding.isEmpty,
+                  "replacement hinted a disabled field or failed to rearm")
         default: fatalError("Unknown scenario")
         }
         check(Location.promptCount == 0, "implicit authorization prompt")

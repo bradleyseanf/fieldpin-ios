@@ -6,35 +6,33 @@ struct WatchProduct: Identifiable {
     let subtitle: String
     let id: UUID
     let destination: AppTab?
-    let repository: String
+    let key: String
 
+    var hasWorkoutSettings: Bool { id == Peer.wayloom.id }
     var image: String { "Icon" + name.replacingOccurrences(of: " ", with: "") }
-    var download: URL {
-        let section = id == Peer.wayrun.id ? "workout" : repository
-        return URL(string: "https://bradleyseanf.github.io/fieldpin-ios/#\(section)")!
+    // Connect IQ uses the manifest ID for messages and a separate listing ID
+    // for the store. WatchRadio reads the same mapping when it binds a device.
+    var listing: URL {
+        let ids = Bundle.main.object(forInfoDictionaryKey: "WatchStoreIDs") as? [String: String]
+        let store = URL(string: "https://apps.garmin.com")!
+        guard let value = ids?[id.uuidString.lowercased()], let uuid = UUID(uuidString: value) else { return store }
+        return store.appending(path: "apps").appending(path: uuid.uuidString.lowercased())
     }
 
-    // Garmin assigns the listing id during publication. It differs from
-    // the manifest identifier used to talk to a locally installed build.
-    var listing: URL? {
-        guard let ids = Bundle.main.object(forInfoDictionaryKey: "WatchStoreIDs") as? [String: String],
-              let value = ids[id.uuidString.lowercased()], let uuid = UUID(uuidString: value) else { return nil }
-        return URL(string: "https://apps.garmin.com/apps/" + uuid.uuidString.lowercased())
-    }
-
+    static let wayloom = WatchProduct(name: "Wayloom", subtitle: "Offline maps", id: Peer.wayloom.id,
+                                      destination: .routes, key: "wayloom")
     static let primary = [
-        WatchProduct(name: "Wayloom", subtitle: "Offline maps", id: Peer.wayloom.id,
-                     destination: .routes, repository: "wayloom"),
+        wayloom,
         WatchProduct(name: "Stillcue", subtitle: "Camera", id: Peer.stillcue.id,
-                     destination: .camera, repository: "stillcue"),
+                     destination: .camera, key: "stillcue"),
         WatchProduct(name: "Roomtap", subtitle: "Home Assistant", id: Peer.roomtap.id,
-                     destination: .controls, repository: "roomtap"),
+                     destination: .controls, key: "roomtap"),
         WatchProduct(name: "Thermlet", subtitle: "Temperature",
                      id: UUID(uuidString: "adc19f90-f7b6-4b38-ba62-9b2d98f397ef")!,
-                     destination: nil, repository: "thermlet")
+                     destination: nil, key: "thermlet")
     ]
     static let workout = WatchProduct(name: "Wayloom Workout", subtitle: "Optional data field",
-                                      id: Peer.wayrun.id, destination: .routes, repository: "wayloom")
+                                      id: Peer.wayrun.id, destination: .routes, key: "workout")
     static let all = primary + [workout]
 }
 
@@ -56,8 +54,8 @@ struct WatchProductRow: View {
                 if installed == true {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.pine)
                         .accessibilityLabel("Installed")
-                } else if installed == false {
-                    Text(product.listing == nil ? "Get" : "Install")
+                } else if installed == false && !product.hasWorkoutSettings {
+                    Text("Get")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Color.pine)
                         .padding(.vertical, 7).padding(.horizontal, 12)
                         .background(Color.pine.opacity(0.10), in: Capsule())
@@ -69,14 +67,15 @@ struct WatchProductRow: View {
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)
         }.buttonStyle(.plain)
-        .accessibilityIdentifier("watch.product." + product.repository)
+        .accessibilityIdentifier("watch.product." + product.key)
     }
 }
 
 struct WatchAppDetail: View {
     let product: WatchProduct
-    let installed: Bool?
-    let workoutInstalled: Bool?
+    @ObservedObject var link: WatchLink
+    @ObservedObject var maps: AreaModel
+    private var installed: Bool? { link.installed[product.id] }
     @Environment(\.dismiss) private var dismiss
     @Binding var tab: AppTab
 
@@ -94,11 +93,11 @@ struct WatchAppDetail: View {
                     }
                     if installed == true {
                         Label("Installed", systemImage: "checkmark.circle.fill").foregroundStyle(Color.pine)
-                    } else if let url = product.listing {
-                        Link("Install in Connect IQ", destination: url)
                     } else {
-                        Text("Choose your watch model before copying the file over USB.")
-                        Link("Downloads and instructions", destination: product.download)
+                        Link(destination: product.listing) {
+                            Label("View in Connect IQ", systemImage: "arrow.up.right")
+                        }
+                        .accessibilityIdentifier("watch.store." + product.key)
                     }
                 }
                 Section {
@@ -112,19 +111,21 @@ struct WatchAppDetail: View {
                         }
                     }
                 }
-                if product.id == Peer.wayloom.id {
+                if product.hasWorkoutSettings {
                     Section {
-                        Text("Wayloom works on its own. The optional Wayloom Workout field shows your map inside a Garmin activity.")
-                        if workoutInstalled == true {
-                            Text("Add Wayloom Workout as a single data field in Run or Walk. Open its screen once near Fieldpin.")
-                        } else {
-                            Link("Get Wayloom Workout", destination: WatchProduct.workout.listing ?? WatchProduct.workout.download)
+                        WorkoutMap(model: maps, link: link) { target in
+                            dismiss()
+                            tab = target
                         }
-                    } header: { Text("During a workout").foregroundStyle(Color.quietInk) }
+                    }
                 }
             }
+            .alert("Workout map", isPresented: Binding(get: { product.hasWorkoutSettings && maps.problem != nil },
+                                                      set: { if !$0 { maps.problem = nil } })) {
+                Button("OK") { maps.problem = nil }
+            } message: { Text(maps.problem ?? "") }
             .navigationTitle("Watch app").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-        }.tint(.pine).presentationDetents(product.id == Peer.wayloom.id ? [.large] : [.medium, .large])
+        }.tint(.pine).presentationDetents(product.hasWorkoutSettings ? [.large] : [.medium, .large])
     }
 }

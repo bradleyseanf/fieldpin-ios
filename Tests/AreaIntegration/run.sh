@@ -17,13 +17,13 @@ cp "$policy" "$tmp/AreaRefresh.swift"
 for file in Trail GPX MapDetail OSMReader NearbyArea VectorTile Packet RouteOffer MapStart MapNames; do
     cp "$kit/$file.swift" "$tmp/$file.swift"
 done
-main="$tests/Main.swift"
+main=("$tests/Main.swift" "$tests/Workout.swift")
 flags=(-swift-version 5 -strict-concurrency=complete)
 if [[ "${AREA_STRICT:-0}" == 1 ]]; then flags+=(-warnings-as-errors); fi
 if [[ -n "${BOUNDARY_FAKES:-}" ]]; then
     # Optional cross-check with the real AreaBoundary and just the CLMonitor
     # actor fake from the lower-level boundary suite.
-    main="$tests/Combined.swift"
+    main=("$tests/Combined.swift")
     flags+=(-D TEST_REAL_BOUNDARY)
     sed '/^import CoreLocation$/d; /^import UIKit$/d; s/URL\.applicationSupportDirectory/Fixture.root/g' \
         "$project/Fieldpin/Routes/AreaBoundary.swift" > "$tmp/Boundary.swift"
@@ -41,7 +41,7 @@ if ! grep -Fq 'Fixture.root' "$tmp/Subject.swift" ||
     exit 2
 fi
 xcrun --sdk macosx swiftc -parse-as-library -sdk "$(xcrun --sdk macosx --show-sdk-path)" \
-    "${flags[@]}" "$tmp"/*.swift "$tests/Fakes.swift" "$main" -o "$tmp/run"
+    "${flags[@]}" "$tmp"/*.swift "$tests/Fakes.swift" "${main[@]}" -o "$tmp/run"
 scenarios=(
     legacy disabledMarker switch firstPermission noGrant backgroundSuccess disconnected
     foregroundVisit backgroundPoll providerError invalidData storageFailure revoke precision
@@ -53,10 +53,16 @@ scenarios=(
     transferSuccess transferFailure expiredFix revokedFix offDuringFix forgetDuringFix
     outOfOrder failMonitor lateReceipt doubleFailure keyNilLocked keyMismatchLocked
     keyErrorPersists protectedMissing preferenceAlert manualRetry
+    workoutDefault workoutOn workoutEarly workoutUnshared workoutPeer workoutReceipt
+    workoutCancel workoutStale workoutReplace workoutForgetBeforeArea workoutLegacy
+    workoutOldWatch workoutLocked workoutKeyRead workoutKeySave workoutDisk
+    workoutDisableDisk workoutDisableKey workoutDisableBoth workoutOffline
+    workoutRefresh workoutManualRemove workoutNoWatch workoutLockedForget
+    workoutRevokeRetry workoutReplaceWithoutMap
 )
 if [[ -n "${BOUNDARY_FAKES:-}" ]]; then
     scenarios=(neverEnabled coldDisable freshExit keyAfterUnlock staleExit rebind
-               disableDuringAdd revokeThenRestore failThenResume stopDuringFix)
+               disableDuringAdd revokeThenRestore failThenResume stopDuringFix workoutDuringRefresh)
 fi
 failed=0
 for scenario in "${scenarios[@]}"; do

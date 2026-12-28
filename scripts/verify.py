@@ -21,6 +21,23 @@ def read_plist(file):
         return plistlib.load(data)
 
 
+# Assigned by Garmin when each listing was submitted. Keep the app identifiers
+# and store destinations distinct, including the optional workout data field.
+STORE_IDS = {
+    "4b49239d-cb14-4af3-9b8d-53c1df0851e1": "799e2635-d4a8-4829-9fa4-aff3f39fd952",
+    "615fdd93-5d2c-429d-a377-ec0290d24fef": "743b9615-a5d4-4a7c-8662-09d160ec1c02",
+    "adc19f90-f7b6-4b38-ba62-9b2d98f397ef": "6cdc0493-a0ca-4983-b8e7-6560962c509d",
+    "af492ae4-889a-4ff0-bc31-e5b83201d99b": "01de8160-8d2b-46c3-bc3c-032e045e9646",
+    "f6acd6aa-7109-40ed-95d3-a8f639cad777": "608603db-51bb-4feb-8157-151a5f462a45",
+}
+
+
+def store_metadata(info):
+    require(info.get("WatchStoreIDs") == STORE_IDS, "Check the five Connect IQ store destinations.")
+    require(info.get("ITSAppUsesNonExemptEncryption") is False,
+            "Re-evaluate encryption use if any network or SDK dependency changes.")
+
+
 def versions():
     spec = (ROOT / "project.yml").read_text()
     pbx = (PROJECT / "project.pbxproj").read_text()
@@ -69,6 +86,7 @@ def source():
     shortcut = (APP / "Camera/OpenCamera.swift").read_text()
     check_intent_strings(re.findall(r'IntentDescription\(\s*"([^"]+)"', shortcut))
     info = read_plist(APP / "Info.plist")
+    store_metadata(info)
     manifest = read_plist(APP / "PrivacyInfo.xcprivacy")
     require(not manifest["NSPrivacyTracking"] and not manifest["NSPrivacyTrackingDomains"], "Review tracking.")
     require(info["NSAppTransportSecurity"] == {"NSAllowsLocalNetworking": True}, "Review transport policy.")
@@ -94,6 +112,7 @@ def bundle(path, settings):
     require(path.is_dir() and path.name == "Fieldpin.app", "Supply the built app.")
     check_intent_metadata(path)
     info = read_plist(path / "Info.plist")
+    store_metadata(info)
     require(info["CFBundleIdentifier"] == "com.bradleyseanf.fieldpin", "Unexpected application.")
     require(info["CFBundleShortVersionString"] == settings["MARKETING_VERSION"]
             and info["CFBundleVersion"] == settings["CURRENT_PROJECT_VERSION"]

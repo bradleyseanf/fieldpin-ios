@@ -1,26 +1,30 @@
-# Install Fieldpin
-
-You need an iPhone on iOS 17 or later. Add your watch to [Garmin Connect](https://apps.apple.com/app/id583446403) and sync it once. You can use the phone features without a watch.
+# Set up Fieldpin
 
 ## On your iPhone
 
-Until a public Apple download is available, install with a Mac and Xcode.
+Fieldpin Watch Tools needs iOS 17 or later. The [App Store listing](https://apps.apple.com/app/id6852918972) will open at release. For beta access, open your invitation on the iPhone and tap **View in TestFlight**, then **Install**.
 
-1. Download the [source ZIP](https://github.com/bradleyseanf/fieldpin-ios/archive/refs/heads/main.zip), unzip it and open `Fieldpin.xcodeproj`. Wait for Garmin’s SDK to resolve.
-2. Select the Fieldpin target. Under **Signing & Capabilities**, choose your team and a unique bundle identifier for your own build. Keep automatic signing on.
-3. Connect your iPhone, choose it as the run destination and press Run. Follow Apple’s [Developer Mode instructions](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) if prompted. If iOS asks for trust, confirm only your own developer under **Settings → General → VPN & Device Management**.
-
-A free [Personal Team](https://developer.apple.com/help/account/basics/about-your-developer-account/) needs a new build after seven days. The simulator download from GitHub Actions runs in Xcode’s Simulator.
+Add your watch in [Garmin Connect](https://apps.apple.com/app/id583446403) and sync once.
 
 ## On your watch
 
-Install each watch app once. Open the [Wayloom](https://github.com/bradleyseanf/garmin-wayloom#install), [Stillcue](https://github.com/bradleyseanf/garmin-stillcue#install), [Roomtap](https://github.com/bradleyseanf/garmin-roomtap#install) or [Thermlet](https://github.com/bradleyseanf/garmin-thermlet#install) instructions. [Find your exact model and size](https://bradleyseanf.github.io/fieldpin-ios/watches/). Unzip the download and copy only the matching program into GARMIN/APPS over USB. Both Venu 4 sizes also have direct downloads. Disconnect the watch after copying.
+Choose only the apps you want. Open the listing in Connect IQ, tap **Install**, then sync in Garmin Connect. The links may be unavailable during Garmin review.
+
+| Connect IQ | What it does |
+| --- | --- |
+| [Wayloom](https://apps.garmin.com/apps/608603db-51bb-4feb-8157-151a5f462a45) | Shows your GPS trail and saved streets. |
+| [Wayloom Workout](https://apps.garmin.com/apps/743b9615-a5d4-4a7c-8662-09d160ec1c02) | Adds a map to Run or Walk. [Workout setup](ROUTES.md#during-a-garmin-workout) |
+| [Stillcue](https://apps.garmin.com/apps/799e2635-d4a8-4829-9fa4-aff3f39fd952) | Controls Fieldpin’s camera. |
+| [Roomtap](https://apps.garmin.com/apps/01de8160-8d2b-46c3-bc3c-032e045e9646) | Controls selected Home Assistant devices. |
+| [Thermlet](https://apps.garmin.com/apps/6cdc0493-a0ca-4983-b8e7-6560962c509d) | Checks the watch sensor without a phone. |
+
+[Check watch compatibility](https://bradleyseanf.github.io/fieldpin-ios/watches/)
 
 ## Pair once
 
 Tap **Choose watch** during setup. Select your watch in Garmin Connect and tap its name when you return to Fieldpin. Allow Bluetooth. Check **Watch** to see its current status. To pair later, return to the same tab.
 
-If Garmin Connect opens without a choice, sync the watch there, make sure it is out of USB mode and return to Fieldpin. Tap **Try again**. Keep Bluetooth on and avoid force-quitting Fieldpin.
+If Garmin Connect opens without a choice, sync the watch there and return to Fieldpin. Tap **Try again**. Keep Bluetooth on and avoid force-quitting Fieldpin.
 
 ## Maps
 
@@ -41,6 +45,10 @@ Open **Controls**. Enter your server address, such as `homeassistant.local`, a p
 Home Assistant checks a public GitHub file to verify where Fieldpin can receive its sign-in response. Your password goes to your server. Fieldpin saves the resulting credentials in this iPhone’s Keychain and sends them only to that server.
 
 Choose up to eight safe favorites and enable **Share with Roomtap**. On the phone, tap a lamp’s name, set its brightness and color and tap **Apply**. On the watch, tap or drag the brightness bar. Hold a color lamp or tap the rainbow to choose a color. [Roomtap help](https://github.com/bradleyseanf/garmin-roomtap/blob/main/docs/HOME.md)
+
+## Optional tip
+
+Open **Watch → About Fieldpin → Buy me a coffee**. Apple shows the price before you confirm. The tip is optional and every tool stays free. If purchases aren’t available, you can check again later.
 
 ## Help
 
