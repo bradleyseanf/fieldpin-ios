@@ -79,6 +79,9 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     private var unlock: AnyCancellable?
     @Published private(set) var retryDownload = false
     private var access: CLLocationManager?
+    private var movementMonitoring = false
+    private var checkedMovementCleanup = false
+    private var lastMovementCheck: Date?
     private let boundary = AreaBoundary()
     private var watched: AreaRefresh?
     private var automaticFetch: AreaRefresh.Trigger?
@@ -301,12 +304,17 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        if manager === access { return } // Keep the low-power wake source armed.
         if manager === assist { finishAssist(nil); return }
         guard manager === locator else { return }
         fail("Can’t find your area. Move near a window or outside and try again.")
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        if manager === access {
+            if let location = locations.last { movement(location) }
+            return
+        }
         if manager === assist { finishAssist(locations.last); return }
         guard manager === locator, step == .locating else { return }
         guard let fix = locations.last, fix.horizontalAccuracy >= 0,
@@ -511,6 +519,9 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
             link.send(idle, to: peer, transient: true)
             return
         }
+        // A verified, bound recipient can reconcile a missed transient hint
+        // without ever granting the watch permission to request location.
+        if packet.operation == "area" { fields["auto"] = automatic ? 1 : 0 }
         if request, foreground, visit.visible, let pin = marker?.packet() {
             fields["pin"] = pin
         }
@@ -623,8 +634,9 @@ extension AreaModel {
     }
 }
 
-// The system monitors one circular boundary, only for the currently
-// selected watch. There is no continuous background location session.
+// The system monitors one circular boundary and low-power significant
+// movement, only for the currently selected watch. No continuous GPS or
+// location history is needed.
 extension AreaModel {
     private var precise: Bool {
         guard let access else { return false }
@@ -667,6 +679,8 @@ extension AreaModel {
         synchronizeBoundary()
         // No Always prompt until someone turns on this exact switch.
         guard enabled, let access else { return }
+        notifyWatch(forcePrimary: true)
+        if installed(.wayrun) { notifyWorkout() }
         if access.authorizationStatus == .authorizedWhenInUse {
             access.requestAlwaysAuthorization()
         } else if access.authorizationStatus == .notDetermined {
@@ -684,6 +698,7 @@ extension AreaModel {
         endTime()
         watched = nil
         boundary.stop()
+        stopMovementMonitoring()
         access?.delegate = nil
         access = nil
         deferred = false
@@ -698,12 +713,21 @@ extension AreaModel {
             monitor.delegate = self
         }
         guard backgroundAllowed else {
+            stopMovementMonitoring()
             if automaticFetch == .exit || (automaticFetch != nil && !precise) { cancel() }
             if checking == .exit || (checking != nil && !precise) { stopAssist(); endTime() }
             watched = nil
             boundary.stop()
             coverage = precise ? .foreground : .permission
             return
+        }
+        // CLMonitor may be unable to reattach while the screen is locked;
+        // a significant-change event can still wake the opted-in app and
+        // retry a missed or failed boundary without a foreground scene.
+        if !movementMonitoring, CLLocationManager.significantLocationChangeMonitoringAvailable() {
+            movementMonitoring = true
+            checkedMovementCleanup = true
+            access?.startMonitoringSignificantLocationChanges()
         }
         let region = AreaRefresh(map)
         guard watched != region else { return }
@@ -718,8 +742,44 @@ extension AreaModel {
         })
     }
 
+    private func stopMovementMonitoring() {
+        // A previous process may have left the system subscription armed.
+        // Clean it up even on a disabled cold launch, without requesting a fix.
+        if movementMonitoring || !checkedMovementCleanup {
+            (access ?? CLLocationManager()).stopMonitoringSignificantLocationChanges()
+            checkedMovementCleanup = true
+        }
+        movementMonitoring = false
+        lastMovementCheck = nil
+    }
+
+    private func movement(_ location: CLLocation) {
+        guard movementMonitoring, automatic, backgroundAllowed, let map, let date,
+              !busy, assist == nil, time == .invalid else { return }
+        let now = Date()
+        if let lastMovementCheck, now.timeIntervalSince(lastMovementCheck) < 120 { return }
+        let region = AreaRefresh(map)
+        guard region.movementMayLeave(latitude: location.coordinate.latitude,
+                  longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy,
+                  timestamp: location.timestamp, saved: date, now: now) else { return }
+        lastMovementCheck = now
+        // A precise movement fix already satisfying the normal refresh policy
+        // avoids spending the short wake window on another GPS request.
+        let decision = region.decision(trigger: .exit, enabled: automatic, selected: authorized,
+            precise: precise, backgroundAllowed: backgroundAllowed, latitude: location.coordinate.latitude,
+            longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy,
+            timestamp: location.timestamp, saved: date, now: now)
+        if decision == .refresh { beginBackgroundCheck(region, fix: location) }
+        else if decision == .retryOnVisit { beginBackgroundCheck(region) }
+    }
+
     private func didExit(_ region: AreaRefresh) {
-        guard automatic, backgroundAllowed, watched == region, !busy, assist == nil,
+        guard watched == region else { return }
+        beginBackgroundCheck(region)
+    }
+
+    private func beginBackgroundCheck(_ region: AreaRefresh, fix: CLLocation? = nil) {
+        guard automatic, backgroundAllowed, let map, AreaRefresh(map) == region, !busy, assist == nil,
               time == .invalid else { return }
         let token = UUID()
         timeGeneration = token
@@ -734,7 +794,12 @@ extension AreaModel {
             deferred = true
             return
         }
-        requestFix(CLLocationManager(), trigger: .exit)
+        if let fix {
+            checking = .exit
+            finishAssist(fix)
+        } else {
+            requestFix(CLLocationManager(), trigger: .exit)
+        }
     }
 
     private func endTime() {

@@ -16,6 +16,24 @@ public struct AreaRefresh: Sendable, Equatable {
         radius = 0.78 * Double(area.radius)
     }
 
+    // Significant-change events can be coarser than a map fix. Treat them
+    // only as a hint to request a fresh fix, never as a download coordinate.
+    public func movementMayLeave(latitude lat: Double, longitude lon: Double,
+                                  accuracy: Double, timestamp: Date, saved: Date,
+                                  now: Date = Date()) -> Bool {
+        guard (-84.9...84.9).contains(lat), (-180...180).contains(lon),
+              (0...2_000).contains(accuracy), (-5...90).contains(now.timeIntervalSince(timestamp)),
+              now.timeIntervalSince(saved) >= 120 else { return false }
+        return distance(latitude: lat, longitude: lon) + accuracy >= radius
+    }
+
+    private func distance(latitude lat: Double, longitude lon: Double) -> Double {
+        var delta = lon - longitude
+        if delta > 180 { delta -= 360 }
+        if delta < -180 { delta += 360 }
+        return hypot(delta * scale, (lat - latitude) * Projection.meters)
+    }
+
     public enum Trigger: Sendable { case visit, exit }
     public enum Decision: Sendable { case keep, refresh, retryOnVisit }
 
@@ -28,11 +46,7 @@ public struct AreaRefresh: Sendable, Equatable {
               (-5...90).contains(now.timeIntervalSince(timestamp)) else { return .retryOnVisit }
         let age = now.timeIntervalSince(saved)
         if trigger == .visit && age >= 7 * 86_400 { return .refresh }
-        var delta = lon - longitude
-        if delta > 180 { delta -= 360 }
-        if delta < -180 { delta += 360 }
-        let distance = hypot(delta * scale, (lat - latitude) * Projection.meters)
-        guard distance >= radius else { return .keep }
+        guard distance(latitude: lat, longitude: lon) >= radius else { return .keep }
         // Repeated boundary exits in a fast vehicle must not turn into
         // continuous requests. A visit to Maps bypasses this cooldown.
         if trigger == .exit && age < 120 && age >= 0 { return .retryOnVisit }

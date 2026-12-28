@@ -97,6 +97,27 @@ extension Fixture {
             Location.deliver(CLLocation(longitude: 0.001))
             model.resume()
             check(app.outstanding.isEmpty && NearbyMaps.requests == 0 && Location.requests.count == 1, "stale or duplicate exit")
+        case "movementBeforeUnlock":
+            try Fixture.store(true)
+            savedBoundary(age: 30)
+            app.isProtectedDataAvailable = false
+            model.configure(link)
+            await Task { @MainActor in }.value
+            check(Fake.opens == 0 && Location.movementStarts == 1,
+                  "locked cold start did not arm a separate movement wake")
+            Location.move(CLLocation(longitude: 0.03))
+            await until(NearbyMaps.pending[1] != nil)
+            check(Location.requests.isEmpty && app.outstanding.count == 1,
+                  "movement wake did not use fresh precise fix")
+            NearbyMaps.finish()
+            await until(Fixture.current == 30_000 && app.outstanding.isEmpty)
+            check(Fake.opens == 0 && link.messages.last?.1["op"] as? String == "areaReady",
+                  "background replacement depended on unlock or did not signal readiness")
+            await unlock()
+            await until(Fake.streams == 1)
+            let circle = Fake.rows[Fake.id]?.condition as? CLMonitor.CircularGeographicCondition
+            check(Fake.rows.count == 1 && circle?.center.longitude == 0.03 && Location.movementStarts == 1,
+                  "unlock reinstalled old circle or duplicated wake subscription")
         case "rebind":
             try Fixture.store(true)
             model.configure(link)

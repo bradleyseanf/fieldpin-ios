@@ -121,6 +121,13 @@ protocol CLLocationManagerDelegate: AnyObject {
     static var accuracy = CLAccuracyAuthorization.fullAccuracy
     static var created: [CLLocationManager] = []
     static var requests: [CLLocationManager] = []
+    static var movement: CLLocationManager?
+    static var movementStarts = 0, movementStops = 0
+    static func significantLocationChangeMonitoringAvailable() -> Bool { true }
+    static func move(_ location: CLLocation = CLLocation()) {
+        guard let movement else { preconditionFailure("Missing significant-change subscription") }
+        movement.delegate?.locationManager(movement, didUpdateLocations: [location])
+    }
     static var alwaysPrompts = 0, foregroundPrompts = 0
     static var promptCount: Int { alwaysPrompts + foregroundPrompts }
     static func change(_ status: CLAuthorizationStatus, accuracy: CLAccuracyAuthorization = .fullAccuracy) {
@@ -141,6 +148,14 @@ protocol CLLocationManagerDelegate: AnyObject {
     func requestWhenInUseAuthorization() { Self.foregroundPrompts += 1 }
     func requestAlwaysAuthorization() { Self.alwaysPrompts += 1 }
     func requestLocation() { Self.requests.append(self) }
+    func startMonitoringSignificantLocationChanges() {
+        Self.movement = self
+        Self.movementStarts += 1
+    }
+    func stopMonitoringSignificantLocationChanges() {
+        if Self.movement === self { Self.movement = nil }
+        Self.movementStops += 1
+    }
     func stopUpdatingLocation() {}
 }
 
