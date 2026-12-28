@@ -6,10 +6,9 @@ const nav = document.querySelectorAll('nav a');
 
 function showPage() {
   const page = pages.find(item => '#' + item.id === location.hash) || pages[0];
-  const tab = page.id === 'workout' ? 'wayloom' : page.id;
   for (const item of pages) item.hidden = item !== page;
   for (const link of nav) {
-    if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#' + page.id) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   document.title = page.querySelector('h1').textContent + ' | Fieldpin for Garmin watches';
