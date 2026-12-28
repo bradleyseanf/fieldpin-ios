@@ -8,12 +8,12 @@ Add your watch in [Garmin Connect](https://apps.apple.com/app/id583446403) and s
 
 ## On your watch
 
-Choose only the apps you want. Open the listing in Connect IQ, tap **Install**, then sync in Garmin Connect. The links may be unavailable during Garmin review.
+Choose only the downloads you want. Open each listing in Connect IQ, tap **Install** when available, then sync in Garmin Connect. Garmin review is complete; check the listing for availability on your watch. Wayloom and Wayloom Workout are independent: installing one does not install the other.
 
 | Connect IQ | What it does |
 | --- | --- |
-| [Wayloom](https://apps.garmin.com/apps/608603db-51bb-4feb-8157-151a5f462a45) | Shows your GPS trail and saved streets. |
-| [Wayloom Workout](https://apps.garmin.com/apps/743b9615-a5d4-4a7c-8662-09d160ec1c02) | Adds a map to Run or Walk. [Workout setup](ROUTES.md#during-a-garmin-workout) |
+| [Wayloom](https://apps.garmin.com/apps/608603db-51bb-4feb-8157-151a5f462a45) | Standalone app from your watch’s app list. Shows your GPS trail and optional saved streets. |
+| [Wayloom Workout](https://apps.garmin.com/apps/743b9615-a5d4-4a7c-8662-09d160ec1c02) | Separate activity data field. Adds a map screen to Garmin’s native Run or Walk; no standalone Wayloom app required. [Workout setup](ROUTES.md#during-a-garmin-workout) |
 | [Stillcue](https://apps.garmin.com/apps/799e2635-d4a8-4829-9fa4-aff3f39fd952) | Controls Fieldpin’s camera. |
 | [Roomtap](https://apps.garmin.com/apps/01de8160-8d2b-46c3-bc3c-032e045e9646) | Controls selected Home Assistant devices. |
 | [Thermlet](https://apps.garmin.com/apps/6cdc0493-a0ca-4983-b8e7-6560962c509d) | Checks the watch sensor without a phone. |
@@ -28,7 +28,13 @@ If Garmin Connect opens without a choice, sync the watch there and return to Fie
 
 ## Maps
 
-Open **Maps** and tap **Use my area** once. Allow location, keep Fieldpin open and open Wayloom on your wrist. After **Map saved** you can leave your phone behind. Wayloom also draws a live trail without downloaded streets. Turn on **Automatic map sync** if you want to replace your area as you travel. [Map help](ROUTES.md)
+### Wayloom (standalone)
+
+Open **Maps** and tap **Use my area** once. Allow location, keep Fieldpin open and open Wayloom on your wrist. After **Map saved** you can leave your phone behind. Wayloom also draws a live trail without downloaded streets.
+
+### Wayloom Workout (activity data field)
+
+Install Wayloom Workout separately and [add the screen](ROUTES.md#during-a-garmin-workout) to each Garmin activity you use. For optional streets, save your area in Maps and turn on **Workout map**. Show the field near your phone until Fieldpin says **Map synced**. Each install has its own saved map. Turn on **Automatic map sync** if you want to replace your area as you travel; that setting does not install or configure a Garmin data field. [Map help](ROUTES.md)
 
 ## Camera
 

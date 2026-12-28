@@ -10,9 +10,9 @@ Use an iPhone with a current Garmin Connect installation and test both Venu 4 si
 | --- | --- |
 | Setup | Cancel, select, confirm, relaunch and forget a watch. A replacement watch needs a new sharing choice. |
 | Privacy | Deny each permission, then restore it. Verify that the UI remains usable. No camera access after leaving the viewfinder. |
-| Wayloom | Download a public area, interrupt and resume the transfer, get a fresh outdoor fix, disconnect the phone and exit the map with Back. |
+| Wayloom | With only the standalone watch app installed, download a public area, interrupt and resume the transfer, get a fresh outdoor fix, disconnect the phone and exit the map with Back. |
 | Maps on the move | Check a street, a trail and an ambiguous intersection. Pan away and recenter. Test an upgrade from a nameless area. Check opt-in, foreground-only updates, a real boundary crossing, a locked phone, switching watches and opting out. |
-| Wayloom Workout | Turn on Workout map. Show the one-field screen in an activity. Check the sync confirmation and verify Garmin records only one activity. Turn the switch off, replace the area and confirm the field keeps its old map. |
+| Wayloom Workout | With only the data field installed, verify a GPS trail in a native Garmin activity. Turn on Workout map. Show the one-field screen in an activity. Check the sync confirmation and verify Garmin records only one activity. Then install both and confirm each keeps its own map. Turn the switch off, replace the area and confirm the field keeps its old map. |
 | Stillcue | Test selfie, rear lens, the dial, local tap focus, timer, shutter, Photos, silent video and microphone. Check live view after slow delivery, stop, reconnect and lock. |
 | Roomtap | Use a separate safe test system. Verify sign-in, cancellation, a dimmer, color selection, a delayed light response, lost connectivity, token renewal and sign-out. |
 | Accessibility | Check VoiceOver, larger Dynamic Type, high contrast, Reduce Motion, and light and dark appearance. |
@@ -30,4 +30,4 @@ The free app works without a product in App Store Connect. [Test and prepare the
 5. In App Review notes, explain the watch pairing steps, external hardware and Bluetooth background mode. Apple needs [access to account-based and hardware-dependent features](https://developer.apple.com/app-store/review/guidelines/). Arrange isolated reviewer access or agree on a review method with Apple. Keep credentials out of the repository and public metadata.
 6. Validate with Xcode Organizer. Upload only with the account owner’s approval. Start with [internal TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/), then request external beta review before sharing a public testing link. App Store review is separate.
 
-Review [Garmin’s submission process](https://developer.garmin.com/connect-iq/submit-an-app/) separately for the four watch products and optional data field. A signed Connect IQ package stays with its publisher until submission.
+Review [Garmin’s submission process](https://developer.garmin.com/connect-iq/submit-an-app/) separately for all five Connect IQ listings: the four standalone watch products and the separately installed Wayloom Workout data field. A signed Connect IQ package stays with its publisher until submission.
