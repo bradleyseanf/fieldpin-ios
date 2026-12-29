@@ -57,23 +57,7 @@ struct MapsPage: View {
         .background(Color.paper.ignoresSafeArea())
         .sheet(isPresented: $about) { MapHelp() }
         .sheet(isPresented: $workout) {
-            NavigationStack {
-                List {
-                    WorkoutMap(model: model, link: link) { target in
-                        workout = false
-                        tab = target
-                    }
-                }
-                .scrollContentBackground(.hidden).background(Color.paper)
-                .alert("Workout map", isPresented: Binding(get: { model.problem != nil },
-                                                          set: { if !$0 { model.problem = nil } })) {
-                    Button("OK") { model.problem = nil }
-                } message: { Text(model.problem ?? "") }
-                .navigationTitle("Wayloom Workout").navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { workout = false }
-                } }
-            }.tint(.pine).presentationDetents([.medium, .large])
+            WorkoutSettings(link: link, model: model) { tab = $0 }
         }
         .sheet(isPresented: $plans, onDismiss: { routes.stop() }) {
             NavigationStack {
@@ -117,9 +101,13 @@ struct MapsPage: View {
         model.installed(.wayrun) && link.installed[Peer.wayrun.id] != false
     }
 
+    private var workoutOnly: Bool {
+        link.installed[Peer.wayloom.id] == false && link.installed[Peer.wayrun.id] == true
+    }
+
     private var heading: String {
         if model.jobs[.wayloom] != nil { return "Sending map" }
-        if model.installed(.wayloom) { return "On your watch" }
+        if !workoutOnly && model.installed(.wayloom) { return "On your watch" }
         if hasWorkoutMap { return "Workout map ready" }
         return "Your area"
     }
@@ -128,6 +116,11 @@ struct MapsPage: View {
         if model.jobs[.wayloom] != nil { return "Keep your watch nearby." }
         if link.model == nil { return "Pair your watch to use this map offline." }
         if !model.authorized { return "Send this map to your selected watch." }
+        if workoutOnly {
+            if hasWorkoutMap { return "Scroll to the map in Run or Walk." }
+            return model.workoutSync ? "Show the map in Run or Walk to sync streets." :
+                "Turn on Workout map below to send streets to Run or Walk."
+        }
         if model.installed(.wayloom) {
             if model.map?.supportsNames == false { return "Update once to add street and trail names." }
             return "A blue dot means GPS is ready."
@@ -193,10 +186,10 @@ struct MapsPage: View {
                         Button("Set up watch") { tab = .watch }.buttonStyle(StrongAction())
                     } else if !model.authorized {
                         Button("Send to watch") { model.send() }.buttonStyle(StrongAction())
-                    } else if link.connected && link.installed[Peer.wayloom.id] == false && !model.workoutSync {
+                    } else if !workoutOnly && link.connected && link.installed[Peer.wayloom.id] == false && !model.workoutSync {
                         Link("View Wayloom in Connect IQ", destination: WatchProduct.wayloom.listing)
                             .buttonStyle(StrongAction())
-                    } else if !model.installed(.wayloom) && link.connected &&
+                    } else if !workoutOnly && !model.installed(.wayloom) && link.connected &&
                                 (!model.workoutSync || link.installed[Peer.wayloom.id] == true) {
                         Button("Open Wayloom") { model.send() }.buttonStyle(StrongAction())
                     } else {
@@ -239,7 +232,7 @@ private struct MapHelp: View {
                 Section {
                     Text("Tap Use my area and open Wayloom on your watch. The map transfers automatically. Once saved, you can leave your phone behind.")
                     Text("Automatic map sync is off by default. Turn it on to replace this area as you travel. With Always access, iOS can wake Fieldpin near the edge. Otherwise, open Maps to check.")
-                    Text("Turn on Workout map to sync streets with Wayloom Workout. Keep the map screen visible on your watch during the transfer.")
+                    Text("For Run or Walk, choose Map options → Workout map. Wayloom Workout works on its own.")
                 } header: { Text("Before heading out").foregroundStyle(Color.quietInk) }
                 Section {
                     Text("The blue dot shows your GPS position. A green line traces your walk until you exit. Drag to look around. Tap the target to return.")

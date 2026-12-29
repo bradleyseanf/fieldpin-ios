@@ -33,15 +33,17 @@ Background delivery can be delayed by iOS, especially if you force-quit Fieldpin
 
 ## During a Garmin workout
 
-Wayloom Workout is an independent data field, not a separate workout recorder or an extension bundled into Wayloom. Install it even if you already have the standalone app. You do not need the standalone app to use the field.
+Wayloom Workout works without the standalone Wayloom app. Garmin records your workout and handles any sync to Strava.
 
-1. Install [Wayloom Workout in Connect IQ](https://apps.garmin.com/apps/743b9615-a5d4-4a7c-8662-09d160ec1c02). Choose Run or Walk if Garmin asks, then sync in Garmin Connect.
-2. Open the map screen inside your native activity. A trail works without downloaded streets.
-3. For optional streets, save your area with **Use my area** in Fieldpin’s Maps, then turn on **Workout map** in **Watch → Wayloom** or **Maps**. Show the map screen near your iPhone until Fieldpin says **Map synced**. Your saved streets now work offline.
+1. Install [Wayloom Workout in Connect IQ](https://apps.garmin.com/apps/743b9615-a5d4-4a7c-8662-09d160ec1c02) and sync your watch. If Garmin asks, select **Run** or **Walk**. Your watch adds a map screen to the selected activities.
+2. Scroll to the map during your activity. The GPS trail works without a phone.
+3. For streets, save your area in Fieldpin’s **Maps** and turn on **Watch → Wayloom Workout → Workout map**. Keep the map visible near your iPhone until Fieldpin says **Map synced**.
 
-If the screen is missing, open the activity settings on your watch. Under **Data Screens**, add a one-field screen. Tap its field and choose **Connect IQ Fields → Wayloom Workout**. Repeat for each activity you want.
+### Map screen missing?
 
-Garmin records the activity and handles any Strava connection. Workout map shares streets with that field, separately from the standalone app. A map saved in Wayloom does not automatically exist in the workout field. **Automatic map sync** separately controls when the phone updates the area. Turning off Workout map stops future transfers and leaves the last copy on your watch.
+On your watch, open **Run or Walk → Settings → Data Screens → Add New**. Choose a one-field layout, tap the field and select **Connect IQ Fields → Wayloom Workout**. Repeat once for each activity missing a map. Menu names vary by watch. [Garmin’s data field guide](https://support.garmin.com/en-US/?faq=gyywAozBuAAGlvfzvR9VZ8)
+
+Fieldpin shows these steps under **Watch → Wayloom Workout → Map screen missing?** and **Maps → Map options → Workout map**. The switch sends streets to the field. Turning it off leaves the saved copy on your watch.
 
 ## Map data
 

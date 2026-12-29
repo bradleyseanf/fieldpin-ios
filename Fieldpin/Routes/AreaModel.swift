@@ -251,7 +251,7 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
                                   longitude: location.coordinate.longitude, accuracy: location.horizontalAccuracy,
                                   stamp: Int(location.timestamp.timeIntervalSince1970)) else { return }
         setMarker(hint)
-        if jobs[.wayloom] == nil {
+        if link.installed[Peer.wayloom.id] != false && jobs[.wayloom] == nil {
             link.send(["op": "areaReady", "v": 1, "t": Packet.now], to: .wayloom, transient: true)
         }
     }
@@ -438,15 +438,19 @@ final class AreaModel: NSObject, ObservableObject, @preconcurrency CLLocationMan
 
     func notifyWatch(open: Bool = false, forcePrimary: Bool = false) {
         guard authorized, let link, link.connected else { return }
-        if jobs[.wayloom] == nil && (open || forcePrimary || !installed(.wayloom)) {
+        // A workout-only watch can receive streets without a standalone app launch.
+        let standalone = link.installed[Peer.wayloom.id] != false
+        if standalone && jobs[.wayloom] == nil && (open || forcePrimary || !installed(.wayloom)) {
             link.send(["op": "areaReady", "t": Packet.now, "v": 1], to: .wayloom, transient: true)
         }
         if open || !installed(.wayrun) { notifyWorkout() }
         guard open else { return }
         openTask?.cancel()
+        guard standalone else { return }
         openTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled, let self, self.authorized, self.jobs.isEmpty,
+                  self.link?.installed[Peer.wayloom.id] != false,
                   UIApplication.shared.applicationState == .active else { return }
             self.link?.openMap()
         }

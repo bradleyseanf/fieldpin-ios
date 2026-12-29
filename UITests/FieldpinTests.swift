@@ -67,7 +67,10 @@ final class FieldpinTests: XCTestCase {
         tap(app.buttons["Map options"])
         tap(app.buttons["maps.workout"])
         XCTAssertTrue(app.switches["area.workout"].waitForExistence(timeout: 4))
-        tap(app.buttons["Done"])
+        XCTAssertTrue(app.staticTexts["workout.automatic"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["watch.store.workout"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["watch.store.wayloom"].exists)
+        tap(app.buttons["workout.done"])
         tap(app.buttons["Map options"])
         tap(app.buttons["Planned routes"])
         XCTAssertTrue(app.buttons["routes.import"].waitForExistence(timeout: 6))
@@ -110,7 +113,29 @@ final class FieldpinTests: XCTestCase {
         tap(destinations["Watch"])
         XCTAssertTrue(app.buttons["watch.choose"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["setup.explore"].exists)
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'watch.product.'")).count, 4)
+        let workout = app.buttons["watch.product.workout"]
+        if !workout.isHittable { app.swipeUp() }
+        tap(workout)
+        XCTAssertTrue(app.staticTexts["workout.automatic"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["No Wayloom app required."].exists)
+        XCTAssertFalse(app.switches["area.workout"].isEnabled)
+        capture("Workout setup")
+        let manual = app.buttons["Map screen missing?"]
+        if !manual.isHittable { app.swipeUp() }
+        XCTAssertFalse(app.staticTexts["workout.layout"].exists)
+        tap(manual)
+        let layout = app.staticTexts["workout.layout"]
+        if !layout.waitForExistence(timeout: 2) { app.swipeUp() }
+        XCTAssertTrue(layout.waitForExistence(timeout: 4))
+        XCTAssertTrue(app.otherElements["Run or Walk, then Settings"].exists)
+        XCTAssertTrue(app.otherElements["Data Screens, then Add New"].exists)
+        let lastStep = app.otherElements["Connect IQ Fields, then Wayloom Workout"]
+        if !lastStep.isHittable { app.swipeUp() }
+        XCTAssertTrue(lastStep.waitForExistence(timeout: 4))
+        capture("Workout steps")
+        if !app.buttons["workout.done"].isHittable { app.swipeDown() }
+        tap(app.buttons["workout.done"])
+        XCTAssertTrue(app.buttons["watch.product.wayloom"].waitForExistence(timeout: 5))
         capture("Watch")
         if !app.buttons["watch.install"].isHittable { app.swipeUp() }
         tap(app.buttons["watch.install"])
@@ -123,6 +148,8 @@ final class FieldpinTests: XCTestCase {
         }
         let files = NSPredicate(format: "label CONTAINS[c] 'USB' OR label CONTAINS[c] '.zip' OR label CONTAINS[c] '.prg'")
         XCTAssertFalse(app.staticTexts.matching(files).firstMatch.exists)
+        if !manual.isHittable { app.swipeUp() }
+        XCTAssertTrue(manual.waitForExistence(timeout: 4))
         capture("Connect IQ")
         if !app.buttons["Done"].isHittable { app.swipeDown() }
         tap(app.buttons["Done"])
@@ -136,7 +163,8 @@ final class FieldpinTests: XCTestCase {
         if !app.buttons["workout.help"].isHittable { app.swipeUp() }
         tap(app.buttons["workout.help"])
         XCTAssertTrue(app.descendants(matching: .any)["watch.store.workout"].waitForExistence(timeout: 4))
-        capture("Workout setup")
+        XCTAssertTrue(app.staticTexts["workout.automatic"].exists)
+        capture("Workout from Wayloom")
         tap(app.buttons["workout.done"])
         if !app.buttons["Open Maps"].isHittable { app.swipeDown() }
         tap(app.buttons["Open Maps"])

@@ -59,6 +59,21 @@ extension Tests {
             model.notifyWorkout()
             workoutHint()
             noLocationWork()
+        case "workoutOnly":
+            link.installed = [Peer.wayloom.id: false, Peer.wayrun.id: true]
+            try configured(false)
+            model.notifyWatch(open: true)
+            check(link.messages.isEmpty, "install alone must not opt in to street sharing")
+            model.setWorkoutSync(true)
+            workoutHint()
+            link.messages.removeAll()
+            model.send()
+            workoutHint()
+            try await Task.sleep(for: .seconds(1.7))
+            check(link.opens == 0, "workout-only sync tried to launch Wayloom")
+            model.handle(request, link: link)
+            check(model.jobs[.wayrun] != nil && model.jobs[.wayloom] == nil, "field cannot sync independently")
+            noLocationWork()
         case "workoutEarly":
             model.configure(link)
             model.setWorkoutSync(true)

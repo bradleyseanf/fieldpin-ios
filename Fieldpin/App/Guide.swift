@@ -116,10 +116,9 @@ private struct InstallContent: View {
             }
             Section {
                 storeRow(.workout)
+                WorkoutScreenSetup()
             } header: {
                 Text("During a workout").foregroundStyle(Color.quietInk)
-            } footer: {
-                Text("Add this field to a single-field screen in Run or Walk to see your map while recording.")
             }
         }.navigationTitle("Install watch apps").navigationBarTitleDisplayMode(.inline)
     }

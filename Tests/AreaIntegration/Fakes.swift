@@ -185,6 +185,7 @@ protocol CLLocationManagerDelegate: AnyObject {
 @MainActor final class WatchLink {
     var identity: Data? = Fixture.identity
     var connected = true
+    var installed: [UUID: Bool] = [:]
     var opens = 0
     var messages: [(Peer, [String: Any])] = []
     func openMap() { opens += 1 }

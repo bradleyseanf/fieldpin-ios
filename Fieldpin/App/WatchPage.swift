@@ -64,7 +64,7 @@ struct WatchPage: View {
                         }
                     }
                     Section {
-                        ForEach(WatchProduct.primary) { item in
+                        ForEach(WatchProduct.all) { item in
                             WatchProductRow(product: item, installed: link.installed[item.id]) {
                                 if !item.hasWorkoutSettings && link.installed[item.id] == false { openURL(item.listing) }
                                 else { selected = item }
@@ -99,7 +99,11 @@ struct WatchPage: View {
         .sheet(isPresented: $info) { Guide() }
         .sheet(isPresented: $installing) { InstallGuide() }
         .sheet(item: $selected) { product in
-            WatchAppDetail(product: product, link: link, maps: maps, tab: $tab)
+            if product.id == WatchProduct.workout.id {
+                WorkoutSettings(link: link, model: maps) { tab = $0 }
+            } else {
+                WatchAppDetail(product: product, link: link, maps: maps, tab: $tab)
+            }
         }
         .confirmationDialog("Forget this watch?", isPresented: $removing, titleVisibility: .visible) {
             Button("Forget watch", role: .destructive) {

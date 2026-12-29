@@ -34,7 +34,9 @@ Open **Maps** and tap **Use my area** once. Allow location, keep Fieldpin open a
 
 ### Wayloom Workout (activity data field)
 
-Install Wayloom Workout separately and [add the screen](ROUTES.md#during-a-garmin-workout) to each Garmin activity you use. For optional streets, save your area in Maps and turn on **Workout map**. Show the field near your phone until Fieldpin says **Map synced**. Each install has its own saved map. Turn on **Automatic map sync** if you want to replace your area as you travel; that setting does not install or configure a Garmin data field. [Map help](ROUTES.md)
+In Fieldpin, open **Watch → Wayloom Workout**. Install the data field and sync in Garmin Connect. If the watch prompts you, select **Run** or **Walk** and Garmin adds the map screen. If you can’t find it, tap **Map screen missing?** in Fieldpin for the [manual steps](ROUTES.md#during-a-garmin-workout).
+
+For optional streets, save your area in Maps and turn on **Workout map**. Show the field near your phone until Fieldpin says **Map synced**. Each download keeps its own saved map. Turn on **Automatic map sync** to refresh your area as you travel. [Map help](ROUTES.md)
 
 ## Camera
 

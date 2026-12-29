@@ -8,7 +8,7 @@ struct WatchProduct: Identifiable {
     let destination: AppTab?
     let key: String
 
-    var hasWorkoutSettings: Bool { id == Peer.wayloom.id }
+    var hasWorkoutSettings: Bool { id == Peer.wayloom.id || id == Peer.wayrun.id }
     var image: String { "Icon" + name.replacingOccurrences(of: " ", with: "") }
     // Connect IQ uses the manifest ID for messages and a separate listing ID
     // for the store. WatchRadio reads the same mapping when it binds a device.
@@ -31,9 +31,9 @@ struct WatchProduct: Identifiable {
                      id: UUID(uuidString: "adc19f90-f7b6-4b38-ba62-9b2d98f397ef")!,
                      destination: nil, key: "thermlet")
     ]
-    static let workout = WatchProduct(name: "Wayloom Workout", subtitle: "Optional data field",
+    static let workout = WatchProduct(name: "Wayloom Workout", subtitle: "Map in Run or Walk",
                                       id: Peer.wayrun.id, destination: .routes, key: "workout")
-    static let all = primary + [workout]
+    static let all = [wayloom, workout] + primary.dropFirst()
 }
 
 struct WatchProductRow: View {

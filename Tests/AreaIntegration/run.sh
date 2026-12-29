@@ -54,7 +54,7 @@ scenarios=(
     transferSuccess transferFailure expiredFix revokedFix offDuringFix forgetDuringFix
     outOfOrder failMonitor lateReceipt doubleFailure keyNilLocked keyMismatchLocked
     keyErrorPersists protectedMissing preferenceAlert manualRetry
-    workoutDefault workoutOn workoutEarly workoutUnshared workoutPeer workoutReceipt
+    workoutDefault workoutOn workoutOnly workoutEarly workoutUnshared workoutPeer workoutReceipt
     workoutCancel workoutStale workoutReplace workoutForgetBeforeArea workoutLegacy
     workoutOldWatch workoutLocked workoutKeyRead workoutKeySave workoutDisk
     workoutDisableDisk workoutDisableKey workoutDisableBoth workoutOffline
