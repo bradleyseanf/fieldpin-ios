@@ -14,4 +14,4 @@ Fieldpin signs in through Home Assistant with a fresh state value and a PKCE cha
 
 Watch requests are limited to the selected device and app, a short-lived session, supported actions and selected favorites. Use current phone and watch versions together. Check [Privacy](PRIVACY.md) for storage and removal details.
 
-Build and sign locally. The Xcode project omits personal teams. Public CI uses no Apple signing identity, registered device or provisioning profile. The Garmin iOS SDK is pinned by commit. Keep keys, clips, logs from real devices and private archives outside the repository.
+The Xcode project omits personal teams. GitHub Actions runs unsigned builds without Apple credentials. Xcode Cloud signs release archives and distributes them to internal TestFlight. Only trusted maintainers should have permission to push release tags. The Garmin iOS SDK is pinned by commit. Keep keys, profiles, clips, device logs and private archives outside the repository.

@@ -56,9 +56,17 @@ Home Assistant uses a commit-pinned [client registration file](home-assistant.ht
 
 Push to `dev` for [checks](../.github/workflows/ios.yml). Both `dev` and `main` run the secret scanner, source checks, Swift tests, Xcode builds, simulator UI test and app bundle checks. Tip tests run in an isolated simulator when an iOS 27.1 or newer runtime is available. The build log flags a skip on older runners. Pull requests run the checks without uploading a build. Push builds keep the simulator artifacts for seven days. GitHub’s macOS and Ubuntu hosted runners need no custom infrastructure.
 
-For a source release, update the version, build date and build number, regenerate the project and update [the release notes](RELEASE.md). After `dev` passes, fast-forward `main` to the same commit. A successful owner push to `main` automatically publishes the source release after the build job passes. The job verifies both branch heads, the successful `dev` run and the current `main` build. It leaves existing tags in place. The owner can retry with **Publish Fieldpin source** on `main`. It uses only the job’s short-lived repository token. Apple signing stays on the Mac.
-
 Dependabot groups GitHub Actions updates and checks the local Swift package each Monday. The Garmin SDK is pinned separately in Xcode, so [the SDK check](../scripts/check-sdk.py) compares that revision with Garmin’s latest stable tag. Review any changes before updating the XcodeGen spec and lockfile. CodeQL checks Swift, workflow files and Python on pushes, pull requests and a weekly schedule.
+
+## Release to TestFlight
+
+1. Update the version, date and build number in `project.yml`. Check the next build number in Xcode Cloud, regenerate the project and update [the release notes](RELEASE.md).
+2. After `dev` passes, fast-forward `main` to the same commit. On an owner push, [the release job](../scripts/publish.py) checks both branch heads and builds before creating the GitHub release and its `v` tag. It leaves existing tags alone. The owner can retry **Publish Fieldpin source** on `main`.
+3. Check **Fieldpin Release** in Xcode Cloud. A new tag beginning with `v` starts a clean iOS archive of the shared `Fieldpin` scheme. Apple prepares it for App Store Connect and sends it to **Fieldpin Internal** on TestFlight. Branches and pull requests use GitHub Actions.
+
+Reserve `v` tags for releases. A manually pushed tag also triggers Xcode Cloud. To retry, check whether Apple already received the build, then select the existing tag in **Start Build** if needed. Apple assigns the next Cloud build number on each run. [External testing and App Review](DISTRIBUTION.md#apple-distribution) are separate decisions.
+
+Apple stores this workflow in Xcode Cloud. The [shared manifest](../Fieldpin.xcodeproj/xcshareddata/xcodecloud/manifest.json) identifies the project and target. Forks can configure their own [Xcode Cloud workflow](https://developer.apple.com/documentation/xcode/getting-started-with-xcode-cloud) with their own app and team.
 
 ## Design
 
